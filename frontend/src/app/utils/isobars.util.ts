@@ -33,6 +33,27 @@ export async function decodeGrid(f: GridField): Promise<Float32Array> {
     return v;
 }
 
+/** The highest latitude a Web Mercator map shows; nothing is drawn beyond it. */
+export const MERCATOR_LAT = 85;
+
+/** A grid that goes round the whole world: its last column is one step before the first one again. */
+export function isGlobal(f: GridField): boolean {
+    return Math.abs(f.nx * f.dlon - 360) < f.dlon / 2;
+}
+
+/**
+ * A world grid with its first column repeated at the end (180 W = 180 E), so that colours, isobars and sampled values run on to the
+ * date line instead of stopping one grid step before it.
+ */
+export function closeGlobe(f: GridField, v: Float32Array): Float32Array {
+    const out = new Float32Array((f.nx + 1) * f.ny);
+    for (let y = 0; y < f.ny; y++) {
+        out.set(v.subarray(y * f.nx, (y + 1) * f.nx), y * (f.nx + 1));
+        out[y * (f.nx + 1) + f.nx] = v[y * f.nx];
+    }
+    return out;
+}
+
 /** A part of a grid, in grid indices (inclusive). */
 export interface GridWindow { x0: number; x1: number; y0: number; y1: number; }
 
@@ -111,6 +132,22 @@ function windowExtreme(src: Float32Array, nx: number, ny: number, rx: number, ry
  * every point of its window, which took a second for the 390 x 390 points of the KNMI grid.
  */
 export function findExtremes(v: Float32Array, f: GridField, degrees = 4, minProminence = 2): Extreme[] {
+    if (Math.abs((f.nx - 1) * f.dlon - 360) < f.dlon / 2) return globeExtremes(v, f, degrees, minProminence);
+    return boxExtremes(v, f, degrees, minProminence);
+}
+
+// The world (closed at the date line, see closeGlobe): the grid is searched with a strip of the other side added at both ends, so
+// a high or low on the date line is found too; every one is kept once.
+function globeExtremes(v: Float32Array, f: GridField, degrees: number, minProminence: number): Extreme[] {
+    const n = f.nx - 1, pad = Math.ceil(2 * degrees / f.dlon) + 1, nx = n + 2 * pad;
+    const wide = new Float32Array(nx * f.ny);
+    for (let y = 0; y < f.ny; y++) for (let x = 0; x < nx; x++) wide[y * nx + x] = v[y * f.nx + (x - pad + n) % n];
+    return boxExtremes(wide, { ...f, nx }, degrees, minProminence)
+        .map(e => ({ ...e, x: e.x - pad }))
+        .filter(e => e.x >= 0 && e.x < n && Math.abs(f.lat0 - e.y * f.dlat) < 80);
+}
+
+function boxExtremes(v: Float32Array, f: GridField, degrees: number, minProminence: number): Extreme[] {
     const rx = Math.max(2, Math.round(Math.min(degrees, 0.25 * (f.nx - 1) * f.dlon) / f.dlon));
     const ry = Math.max(2, Math.round(Math.min(degrees, 0.25 * (f.ny - 1) * f.dlat) / f.dlat));
     const n = f.nx * f.ny;

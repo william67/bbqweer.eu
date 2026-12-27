@@ -3,13 +3,14 @@ import { firstValueFrom } from 'rxjs';
 import * as L from 'leaflet';
 import { WeatherMapsService } from 'src/app/services/weather-maps.service';
 import { WeatherMapModel, WeatherMapField, WeatherMapFrame } from 'src/app/api/weather-maps';
-import { decodeGrid, isoSegments, findExtremes, GridWindow } from 'src/app/utils/isobars.util';
+import { decodeGrid, isoSegments, findExtremes, isGlobal, closeGlobe, MERCATOR_LAT, GridWindow } from 'src/app/utils/isobars.util';
 import { WIND_BANDS, sampleBilinear, sampleNearest, buildSpeedImage, buildColourImage } from 'src/app/utils/wind.util';
 import { TEMP_LEGEND, RAIN_BANDS, RainBand, SNOW_BANDS, MIX_BANDS, FREEZING_BANDS, SNOW_RATIO, SNOW_CM_PER_MM, PRECIP_NAMES, tempColour, tempRgb, rainColour, precipColour, encodePrecip } from 'src/app/utils/layers.util';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { SavedView, loadView as loadSavedView, saveView as saveSavedView, pickExtra, watchResize } from 'src/app/utils/map-view.util';
 
 const MODEL_NAMES: Record<string, string> = { 'ecmwf': 'ECMWF IFS', 'gfs': 'NOAA GFS', 'icon-eu': 'DWD ICON-EU', 'harmonie': 'KNMI HARMONIE', 'dmi': 'DMI HARMONIE DINI' };
+const GRID_NOTES: Record<string, string> = { 'ecmwf/0.5': ' wereld', 'gfs/0.5': ' wereld', 'ecmwf/0.25': ' Europa', 'gfs/0.25': ' Europa' };   // the same model on two areas
 const DEFAULT_ID = 'gfs/0.25';
 const REFRESH_MS = 5 * 60 * 1000;        // a new run is picked up by asking the model list again
 const PLAY_MS = 1200;
@@ -119,7 +120,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
 
     ngAfterViewInit(): void {
         const saved = this.savedView;
-        this.map = L.map(this.mapEl.nativeElement, { center: saved ? [saved.lat, saved.lng] : [52, 8], zoom: saved ? saved.zoom : 5, zoomSnap: 0.25 });
+        this.map = L.map(this.mapEl.nativeElement, { center: saved ? [saved.lat, saved.lng] : [52, 8], zoom: saved ? saved.zoom : 5, zoomSnap: 0.25, worldCopyJump: true });   // worldCopyJump: panning round the world stays on the copy that has the data
         if (saved) this.fitted = true;                  // the user's position and zoom win over fitting to the data
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Modeldata: ECMWF Open Data (CC BY 4.0), DWD ICON-EU, NOAA GFS, KNMI HARMONIE (CC BY 4.0)',
@@ -159,7 +160,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             next: (models) => {
                 const before = this.current;
                 this.models = models;
-                this.modelOptions = models.map(m => ({ label: `${MODEL_NAMES[m.model] ?? m.model} ${m.grid}°`, value: m.id }));
+                this.modelOptions = models.map(m => ({ label: `${MODEL_NAMES[m.model] ?? m.model} ${m.grid}°${GRID_NOTES[m.id] ?? ''}`, value: m.id }));
                 if (!this.selectedId || !models.some(m => m.id === this.selectedId)) {
                     this.selectedId = models.find(m => m.id === DEFAULT_ID)?.id ?? models[0]?.id ?? null;
                 }
@@ -282,6 +283,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             field = await firstValueFrom(this.svc.getField(m.model, m.grid, f.run, f.step, param));
             const t1 = performance.now();
             values = await decodeGrid(field);
+            if (isGlobal(field)) { values = closeGlobe(field, values); field = { ...field, nx: field.nx + 1 }; }
             this.stat.fetch += t1 - t0;
             this.stat.decode += performance.now() - t1;
             this.stat.n++;
@@ -686,10 +688,11 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             }).addTo(this.isoLayer);
         }
         this.stat.hl = performance.now() - th;
-        const south = f.lat0 - (f.ny - 1) * f.dlat, east = f.lon0 + (f.nx - 1) * f.dlon;
-        if (f.nodata === undefined) L.rectangle([[south, f.lon0], [f.lat0, east]], { renderer: this.svgRenderer, color: '#64748b', weight: 1, fill: false, dashArray: '4 4', interactive: false }).addTo(this.isoLayer);
+        const north = Math.min(MERCATOR_LAT, f.lat0), south = Math.max(-MERCATOR_LAT, f.lat0 - (f.ny - 1) * f.dlat), east = f.lon0 + (f.nx - 1) * f.dlon;
+        if (east - f.lon0 >= 360) { /* the whole world has no edge */ }
+        else if (f.nodata === undefined) L.rectangle([[south, f.lon0], [f.lat0, east]], { renderer: this.svgRenderer, color: '#64748b', weight: 1, fill: false, dashArray: '4 4', interactive: false }).addTo(this.isoLayer);
         if (!this.fitted) {
-            this.map.fitBounds([[south, f.lon0], [f.lat0, east]]);
+            this.map.fitBounds([[south, f.lon0], [north, east]]);
             this.fitted = true;
         }
         this.validLabel = this.fmtLocal(frame.valid);
@@ -704,7 +707,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
         const b = this.map.getBounds().pad(pad);
         return {
             x0: Math.max(0, Math.floor((b.getWest() - f.lon0) / f.dlon)), x1: Math.min(f.nx - 1, Math.ceil((b.getEast() - f.lon0) / f.dlon)),
-            y0: Math.max(0, Math.floor((f.lat0 - b.getNorth()) / f.dlat)), y1: Math.min(f.ny - 1, Math.ceil((f.lat0 - b.getSouth()) / f.dlat))
+            y0: Math.max(0, Math.floor((f.lat0 - Math.min(MERCATOR_LAT, b.getNorth())) / f.dlat)), y1: Math.min(f.ny - 1, Math.ceil((f.lat0 - Math.max(-MERCATOR_LAT, b.getSouth())) / f.dlat))
         };
     }
 

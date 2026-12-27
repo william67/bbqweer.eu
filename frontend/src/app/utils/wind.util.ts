@@ -2,7 +2,7 @@
 // colour image of the wind speed. The grids come from the weather-maps service (see isobars.util.ts), u10 and v10 are
 // the 10 m wind components in m/s (u towards the east, v towards the north).
 
-import { GridField } from './isobars.util';
+import { GridField, MERCATOR_LAT } from './isobars.util';
 
 export interface WindBand { min: number; rgb: [number, number, number]; alpha: number; }
 
@@ -54,7 +54,8 @@ export type Rgba = [number, number, number, number];
  */
 export function buildColourImage(f: GridField, value: (lat: number, lon: number) => number | null,
                                  colour: (v: number) => Rgba | null): { url: string; bounds: [[number, number], [number, number]] } {
-    const north = f.lat0, south = f.lat0 - (f.ny - 1) * f.dlat, west = f.lon0, east = f.lon0 + (f.nx - 1) * f.dlon;
+    const north = Math.min(MERCATOR_LAT, f.lat0), south = Math.max(-MERCATOR_LAT, f.lat0 - (f.ny - 1) * f.dlat);   // a world grid goes on to the poles
+    const west = f.lon0, east = f.lon0 + (f.nx - 1) * f.dlon;
     const w = Math.min(1400, f.nx * 2);
     const spanY = mercY(north) - mercY(south), spanX = ((east - west) * Math.PI) / 180;
     const h = Math.max(2, Math.round((w * spanY) / spanX));
