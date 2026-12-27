@@ -29,7 +29,8 @@ class Gfs(Source):
     only the five fields are fetched with range requests from the .idx. Every step GFS has: hourly to +120 h, then
     3-hourly to +384 h (209 steps)."""
     model = 'gfs'
-    grids = {'0.25': 1}
+    grids = {'0.25': 1, '0.5': 2}        # 0.25: the Europe box; 0.5: the whole world with every 2nd point (720 x 361)
+    whole = ('0.5',)
 
     def __init__(self, workers=4):
         self.workers = workers

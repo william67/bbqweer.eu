@@ -13,6 +13,6 @@ def get(cfg, section, key, default=None):
 
 
 def box(cfg):
-    """Europe box (lat_min, lat_max, lon_min, lon_max) cut out of the large grids."""
+    """Europe box (lat_min, lat_max, lon_min, lon_max) cut out of the 0.25 degree grids of ECMWF and GFS."""
     return (float(get(cfg, 'maps', 'lat_min', '35')), float(get(cfg, 'maps', 'lat_max', '70')),
             float(get(cfg, 'maps', 'lon_min', '-25')), float(get(cfg, 'maps', 'lon_max', '45')))

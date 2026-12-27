@@ -31,7 +31,7 @@ workers = 2
 ; complete runs kept per model and grid (about 250 MB per run of every model; the short ICON-EU and ECMWF runs are merged
 ; with the older long run into one timeline)
 keep_runs = 2
-; Europe box that is cut out of the global / large grids (ICON-EU is cut to it as well, HARMONIE is kept whole)
+; Europe box that is cut out of the global / large grids (ICON-EU and HARMONIE are kept whole)
 lat_min = 35
 lat_max = 70
 lon_min = -25
@@ -42,6 +42,8 @@ harmonie_run_every_hours = 6
 skip_grids = 0.125,0.029
 ; consecutive failed rounds for one source before an ntfy alert
 alert_after_failures = 3
+; a source that finds no complete run for this many hours counts as failed (an alert after alert_after_failures rounds)
+stale_hours = 6
 
 ; The radar frames (precipitation, echo top, hail probability, KNMI Open Data API) in MongoDB: 'radar' in [maps] sources switches it on.
 ; The Open Data key is SHARED with wo-ict.nl (1000 calls an hour for both): the steady state is about 135 calls an hour.

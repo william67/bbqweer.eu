@@ -27,10 +27,11 @@ PTYPE_CLASS = {1: 1, 2: 1, 11: 1, 4: 2, 6: 2, 7: 2, 5: 3, 8: 3, 9: 3, 10: 3, 3: 
 
 
 class Ecmwf(Source):
-    """ECMWF open data, IFS HRES 0.25 degrees, global files cut to the Europe box. Only the five fields are read, with
+    """ECMWF open data, IFS HRES 0.25 degrees, global files, stored as the Europe box and as a coarser world grid. Only the five fields are read, with
     HTTP range requests from the byte offsets in the .index file (one whole step file is about 100 MB)."""
     model = 'ecmwf'
-    grids = {'0.25': 1}
+    grids = {'0.25': 1, '0.5': 2}        # 0.25: the Europe box; 0.5: the whole world with every 2nd point (720 x 361)
+    whole = ('0.5',)
 
     def __init__(self, workers=4):
         self.workers = workers

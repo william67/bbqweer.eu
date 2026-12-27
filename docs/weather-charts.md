@@ -26,15 +26,18 @@ KNMI / ECMWF / DWD / NOAA  -->  weather-maps (Python, eccodes)  -->  MongoDB `we
 
 ## The light set
 
-Kept small to fit the VPS (about 0.6 GB of grids; all grids and 4 runs would be about 1.3 GB):
+Kept small to fit the VPS (about 0.7 GB of grids before the world grids below; all grids and 4 runs would be about 1.3 GB):
 
 | Model | Grid kept | Dropped (`skip_grids`) |
 |---|---|---|
-| ECMWF | 0.25° | |
-| GFS | 0.25° | |
-| ICON-EU | 0.25° (every 4th native point) | 0.125° |
+| ECMWF | 0.25° Europe box and 0.5° whole world (every 2nd point, 720 x 361) | |
+| GFS | 0.25° Europe box and 0.5° whole world (every 2nd point, 720 x 361) | |
+| ICON-EU | 0.25° (every 4th native point), **the whole model area** (29.5-70.5°N, 23.5°W-62.5°E, no box) | 0.125° |
 | HARMONIE | 0.058° x 0.036° (every 2nd native point) | 0.029° |
 
+- **World grids (2026-12-27):** ECMWF and GFS also store `0.5` (`whole = ('0.5',)` in the source, not cut to the Europe box; same download, only every 2nd point). Measured per run: GFS 477 MB, ECMWF 103 MB for a 06z run (about 180 MB for a 00z/12z run); with `keep_runs = 2` about 1.25 GB extra on the VPS. A GFS round went from 195 s to about 15 minutes locally. Existing runs do not get the grid afterwards: it appears with the next new run. The page closes a world grid at the date line (`closeGlobe`), stops at 85° (`MERCATOR_LAT`) and finds highs/lows across the date line. **Deploy the frontend before the sync.** Rollback: delete the documents with `grid: '0.5'` in `weather_grids`, drop the `0.5` runs from `weather_grid_runs` and take `0.5` out of `grids` in `ecmwf.py`/`gfs.py`. Pressure above high mountains gives wiggles and false H/L marks: that comes from the model (wo-ict.nl tried hiding isobars above 1500 m and following the valleys, both removed again).
+- **DWD layout change (found 2026-12-27):** ICON-EU stood still since 2026-12-03: DWD moved the files to `opendata.dwd.de/weather/nwp/v1/m/<model>/p/<PARAM>/r/<run>/s/PT<step>H00M.grib2`, plain GRIB2 (no bz2) on the native triangular grid (768,608 cells). `maps/sources/dwd.py` (copied from wo-ict.nl) maps every field to the old regular grid (0.0625°, 657 x 1377, nearest cell via `scipy` cKDTree), so stored grids and page are unchanged. A short run (03, 09, 15, 21 UTC) goes to +51 h and counts as complete only when step 51 exists. Tested: 364 fields and 52 steps for a short run, pressure at De Bilt within 0.4 hPa of Open-Meteo.
+- **Stale alarm:** a source that finds no complete run for `[maps] stale_hours` (default 6) counts as failed; after `alert_after_failures` rounds the normal ntfy alert follows. Without it the silence above went unnoticed for 24 days (the sync only logged "no complete run found").
 - `keep_runs = 2` complete runs per model and grid (4 would double the size).
 - `harmonie_run_every_hours = 6`: HARMONIE is only fetched for every 6th hourly run (each tar is about 900 MB).
 - The page lists whatever `/models` returns, so a dropped grid simply does not appear in the dropdown.

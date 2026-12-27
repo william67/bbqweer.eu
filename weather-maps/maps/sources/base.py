@@ -77,7 +77,8 @@ class Source:
     value * mult + add (hPa, degrees C, mm). grids maps a grid id to the stride that is applied to the native grid."""
     model = ''
     grids = {}
-    use_box = True
+    use_box = True              # cut the grids to the Europe box of the config
+    whole = ()                  # grid ids that are kept whole although use_box is True (the world grids of ECMWF and GFS)
 
     def latest_run(self):
         raise NotImplementedError

@@ -92,7 +92,7 @@ def write_run(src, store, box, keep, run, only=None, steps=None):
         lats, lons, vals = msg if isinstance(msg, tuple) else grid.read_field(msg)     # HARMONIE delivers the gust ready made
         vals = vals * mult + add
         for grid_id, stride in src.grids.items():
-            la, lo, v = grid.cut(lats, lons, vals, box if src.use_box else None, stride)
+            la, lo, v = grid.cut(lats, lons, vals, box if src.use_box and grid_id not in src.whole else None, stride)
             store.put({'model': src.model, 'grid': grid_id, 'run': run, 'step': step, 'param': param,
                        'units': UNITS[param], **grid.pack(la, lo, v)})
         done_steps.add(step)
@@ -172,6 +172,8 @@ def main():
     forced = [datetime.strptime(r.strip(), '%Y%m%d%H') for r in args.runs.split(',')] if args.runs else [None]
     only = {p.strip() for p in args.params.split(',') if p.strip()} if args.params else None
     failures = {s.model: 0 for s in sources}
+    stale_s = float(cfgmod.get(cfg, 'maps', 'stale_hours', '6')) * 3600     # no complete run for this long = a failure (an alert after alert_after rounds)
+    no_run = {}                                          # model -> when it first found no complete run (cleared by a run)
     fill_failed = {}
     stop = threading.Event()
 
@@ -214,6 +216,12 @@ def main():
                     text = ' / '.join(sync_source(src, store, box, keep, r) for r in forced)
                     filled = fill_gaps(src, store, box, keep, fill_failed)       # parameters that were added to the code
                     text = f'{text} | {filled}' if filled else text
+                if text.startswith('no complete run found'):     # a source that changed its layout looks exactly like this (ICON, December 2026)
+                    since = no_run.setdefault(src.model, time.time())
+                    if time.time() - since > stale_s:
+                        raise RuntimeError(f'no complete run found for {(time.time() - since) / 3600:.0f} h')
+                else:
+                    no_run.pop(src.model, None)
                 failures[src.model] = 0
                 ok += 1
             except Exception as e:
