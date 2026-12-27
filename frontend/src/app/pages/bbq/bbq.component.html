@@ -1,0 +1,104 @@
+<div class="bbq">
+
+  <section class="hero" [class.wet]="selected && selected.rain > 0.2" [style.--heat]="(selected?.score ?? 0) / 10">
+    <div class="hero-text">
+      <div class="place">
+        <span><i class="pi pi-map-marker"></i> {{ location.label }}</span>
+        <button type="button" (click)="useMyLocation()" [disabled]="locating">{{ locating ? 'Plaats zoeken…' : 'Mijn plaats' }}</button>
+        <button type="button" (click)="openMap()">Kies op kaart</button>
+      </div>
+
+      @if (selected) {
+        <h1>{{ selected.name }} {{ selected.verdict }}</h1>
+        <p class="reason">{{ selected.reason }}</p>
+
+        <div class="score" role="img" [attr.aria-label]="'BBQ-cijfer ' + selected.score + ' van 10'">
+          <span class="number">{{ selected.score }}</span>
+          <span class="briquettes">
+            @for (i of briquettes; track i) { <span class="briquette" [class.lit]="i < selected.score"></span> }
+          </span>
+        </div>
+      } @else if (loading) {
+        <h1>Even de lucht bekijken…</h1>
+      } @else {
+        <h1>Geen verwachting</h1>
+        <p class="reason">Het weer kon niet worden opgehaald.</p>
+        <button type="button" class="retry" (click)="load()">Opnieuw proberen</button>
+      }
+
+      @if (message) { <p class="message">{{ message }}</p> }
+    </div>
+
+    <svg class="kettle" viewBox="0 0 240 260" aria-hidden="true">
+      <g class="smoke">
+        <path d="M96 86c-14-18 12-26 0-46" />
+        <path d="M122 80c-14-20 14-32 0-58" />
+        <path d="M148 86c-14-18 12-26 0-46" />
+      </g>
+      <g class="drops">
+        <path d="M40 30v16M72 8v16M178 20v16M206 56v16M24 90v16M222 110v16" />
+      </g>
+      <ellipse class="glow" cx="120" cy="108" rx="100" ry="34" />
+      <path class="bowl" d="M28 108h184c0 52-42 82-92 82s-92-30-92-82z" />
+      <ellipse class="rim" cx="120" cy="108" rx="92" ry="17" />
+      <g class="coals">
+        <circle cx="70" cy="108" r="9" /><circle cx="92" cy="104" r="11" /><circle cx="117" cy="110" r="12" />
+        <circle cx="143" cy="104" r="11" /><circle cx="167" cy="108" r="9" /><circle cx="104" cy="115" r="8" />
+        <circle cx="134" cy="117" r="8" />
+      </g>
+      <path class="grate" d="M36 103h168M44 112h152M70 96v24M120 92v32M170 96v24" />
+      <path class="legs" d="M74 176l-24 68M166 176l24 68M120 190v48" />
+      <circle class="wheel" cx="50" cy="244" r="11" /><circle class="wheel" cx="190" cy="244" r="11" />
+    </svg>
+  </section>
+
+  @if (selected) {
+    <section class="window">
+      <h2>{{ selected.name }} van 17 tot 19 uur</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Tijd</th><th scope="col">Regen</th><th scope="col">Voelt als</th><th scope="col">Wind</th><th scope="col">Bewolking</th></tr>
+        </thead>
+        <tbody>
+          @for (hour of selected.hours; track hour.time) {
+            <tr>
+              <th scope="row">{{ hour.time }}</th>
+              <td>{{ hour.rain > 0 ? (hour.rain | number:'1.1-1') + ' mm' : 'droog' }}</td>
+              <td>{{ hour.feels | number:'1.0-0' }} °C</td>
+              <td>{{ beaufort(hour.wind) }} Bft</td>
+              <td>{{ hour.clouds }}%</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="week">
+      <h2>De komende avonden</h2>
+      <div class="evenings">
+        @for (e of evenings; track e.date) {
+          <button type="button" class="evening" [class.selected]="e === selected" [attr.aria-pressed]="e === selected" (click)="selected = e">
+            <span class="day">{{ e.shortName }}</span>
+            <span class="bar"><span [style.height.%]="e.score * 10"></span></span>
+            <span class="mark">{{ e.score }}</span>
+            <span class="detail">{{ e.feels | number:'1.0-0' }}° · {{ e.rain > 0 ? (e.rain | number:'1.1-1') + ' mm' : 'droog' }}</span>
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  <p class="source">
+    Weergegevens van <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (model KNMI Seamless).
+    Alle uren op een rij staan bij <a routerLink="/forecast">de verwachting</a>.
+  </p>
+</div>
+
+<p-dialog header="Plaats kiezen" [(visible)]="mapDialogVisible" [modal]="true" [style]="{ width: 'min(600px, 95vw)' }"
+  (onShow)="onMapShow()" (onHide)="destroyMap()">
+  <div #mapEl class="map"></div>
+  <ng-template pTemplate="footer">
+    <p-button label="Annuleren" severity="secondary" (onClick)="mapDialogVisible = false" />
+    <p-button label="Opslaan" icon="pi pi-check" (onClick)="confirmMap()" />
+  </ng-template>
+</p-dialog>

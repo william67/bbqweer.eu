@@ -7,7 +7,7 @@ const BASE = 'https://api.open-meteo.com/v1/forecast';
 const PARAMS = [
     'temperature_2m', 'precipitation', 'windspeed_10m', 'winddirection_10m', 'wind_gusts_10m',
     'weathercode', 'cloud_cover', 'relativehumidity_2m', 'pressure_msl', 'snowfall',
-    'global_tilted_irradiance', 'temperature_850hPa', 'temperature_500hPa'
+    'global_tilted_irradiance', 'apparent_temperature', 'temperature_850hPa', 'temperature_500hPa'
 ].join(',');
 
 @Injectable({ providedIn: 'root' })

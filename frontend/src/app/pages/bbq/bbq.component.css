@@ -1,0 +1,103 @@
+.bbq {
+    --dusk: #1f3a5f;
+    --coal: #2b2a2e;
+    --ember: #ff6a1f;
+    --flame: #ffc247;
+    --smoke: #e8edf2;
+    max-width: 1100px;
+    margin: 0 auto;
+    color: var(--coal);
+}
+h1, h2, .number, .mark { font-family: 'Bricolage Grotesque', 'Nunito', sans-serif; font-weight: 800; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 1rem; }
+
+.hero {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 2rem;
+    align-items: center;
+    padding: 2.5rem;
+    border-radius: 24px 24px 4px 4px;
+    background: linear-gradient(170deg, #132844, var(--dusk) 60%, #5a4a6b);
+    border-bottom: 6px solid var(--ember);
+    color: #fff;
+}
+.place { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; font-weight: 700; }
+.place button, .retry {
+    font: inherit;
+    font-size: 0.9rem;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    cursor: pointer;
+}
+.place button:hover, .retry:hover { background: rgba(255, 255, 255, 0.24); }
+button:focus-visible { outline: 3px solid var(--flame); outline-offset: 2px; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.02; margin: 1.5rem 0 0.75rem; color: #fff; text-wrap: balance; }
+.reason { font-size: 1.2rem; margin: 0 0 1.5rem; }
+.message { margin: 1rem 0 0; color: var(--flame); }
+
+.score { display: flex; align-items: center; gap: 1.25rem; }
+.number { font-size: 5rem; line-height: 1; color: var(--flame); min-width: 1.4em; }
+.briquettes { display: flex; flex-wrap: wrap; gap: 6px; }
+.briquette { width: 26px; height: 34px; border-radius: 11px 9px 12px 8px; background: #46454c; }
+.briquette.lit {
+    background: radial-gradient(circle at 50% 75%, var(--flame), var(--ember) 55%, #a3330f);
+    box-shadow: 0 0 14px rgba(255, 106, 31, 0.7);
+}
+
+.kettle { width: 100%; max-width: 300px; fill: none; stroke-linecap: round; }
+.bowl { fill: var(--coal); }
+.rim { fill: #141316; stroke: #55535c; stroke-width: 4; }
+.coals { fill: color-mix(in srgb, var(--ember) calc(var(--heat) * 100%), #6b6970); }
+.glow { fill: var(--ember); filter: blur(18px); opacity: calc(var(--heat) * 0.75); animation: breathe 4s ease-in-out infinite; }
+.grate { stroke: #c9ced6; stroke-width: 2.5; }
+.legs { stroke: #c9ced6; stroke-width: 7; }
+.wheel { fill: var(--coal); stroke: #c9ced6; stroke-width: 4; }
+.smoke { stroke: #fff; stroke-width: 7; opacity: calc(var(--heat) * 0.45); }
+.drops { stroke: #8fc7ff; stroke-width: 5; opacity: 0; }
+.wet .drops { opacity: 1; }
+.wet .smoke { opacity: 0; }
+@keyframes breathe { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+
+table { width: 100%; border-collapse: collapse; background: var(--smoke); }
+th, td { padding: 0.8rem 1rem; text-align: left; }
+thead th { font-size: 0.85rem; font-weight: 600; color: #5b6470; }
+tbody tr { border-top: 2px solid #fff; }
+tbody td { font-size: 1.15rem; font-weight: 700; }
+
+.evenings { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; }
+.evening {
+    font: inherit;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 0.25rem;
+    background: var(--smoke);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.evening.selected { border-color: var(--dusk); background: #fff; }
+.day { font-weight: 700; }
+.bar { display: flex; align-items: flex-end; width: 18px; height: 80px; border-radius: 9px; background: #d3dae3; overflow: hidden; }
+.bar span { width: 100%; background: linear-gradient(var(--flame), var(--ember)); }
+.mark { font-size: 1.6rem; }
+.detail { font-size: 0.8rem; color: #5b6470; }
+
+.map { height: 400px; }
+.source { margin-top: 2rem; font-size: 0.8rem; color: #5b6470; }
+.source a { color: inherit; }
+
+@media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; padding: 1.5rem; }
+    .kettle { max-width: 200px; justify-self: center; grid-row: 1; }
+    .evenings { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    th, td { padding: 0.6rem 0.4rem; }
+    tbody td { font-size: 1rem; }
+}

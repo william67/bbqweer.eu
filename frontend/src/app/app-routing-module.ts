@@ -7,7 +7,11 @@ const routes: Routes = [
         path: '',
         component: AppLayoutComponent,
         children: [
-            { path: '', redirectTo: 'forecast', pathMatch: 'full' },
+            { path: '', redirectTo: 'bbq', pathMatch: 'full' },
+            {
+                path: 'bbq',
+                loadChildren: () => import('./pages/bbq/bbq.module').then(m => m.BbqModule)
+            },
             {
                 path: 'knmidata',
                 loadChildren: () => import('./pages/knmidata/knmidata.module').then(m => m.KnmiDataModule)
@@ -46,7 +50,7 @@ const routes: Routes = [
             }
         ]
     },
-    { path: '**', redirectTo: 'forecast' }
+    { path: '**', redirectTo: 'bbq' }
 ];
 
 @NgModule({

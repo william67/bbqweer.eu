@@ -24,3 +24,12 @@
     url("../fonts/nunito-v12-latin-ext_latin-700.woff2") format('woff2'),
     url("../fonts/nunito-v12-latin-ext_latin-700.woff") format('woff');
 }
+
+// Display face of the BBQ start page (SIL Open Font License), self-hosted
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url("../fonts/bricolage-800.woff2") format('woff2');
+}
