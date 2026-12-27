@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, retry, throwError, timer } from 'rxjs';
+
+const RETRY_DELAY_MS = 3000;
 
 const BASE = 'https://api.open-meteo.com/v1/forecast';
 
@@ -25,6 +27,14 @@ export class ForecastService {
             tilt:          0,
             azimuth:       0,
             timezone:      'UTC'
-        }});
+        }}).pipe(
+            // Open-Meteo answers 503 now and then (mostly around :00 and :30): try a 429, 5xx or network error (status 0) once more
+            retry({
+                count: 1,
+                delay: (err: HttpErrorResponse) => err.status === 0 || err.status === 429 || err.status >= 500
+                    ? timer(RETRY_DELAY_MS)
+                    : throwError(() => err),
+            })
+        );
     }
 }

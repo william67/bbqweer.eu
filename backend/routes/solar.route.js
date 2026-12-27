@@ -7,6 +7,20 @@ const mySqlPoolKnmi = require('../helpers/mysqlpool-knmi.helper');
 
 const DEFAULT_STN = 260; // De Bilt
 
+const RETRY_DELAY_MS = 3000;
+
+// Open-Meteo answers 503 now and then (mostly around :00 and :30): try a 429, 5xx or network error once more
+async function getWithRetry(url, options) {
+    try {
+        return await axios.get(url, options);
+    } catch (err) {
+        const status = err.response?.status;
+        if (status && status !== 429 && status < 500) throw err;
+        await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+        return axios.get(url, options);
+    }
+}
+
 // ─── station coordinates (lat/lon not stored in DB) ──────────────────────────
 const STATION_COORDS = {
     209: { lat: 52.465, lon: 4.518 }, 210: { lat: 52.178, lon: 4.418 },
@@ -404,7 +418,7 @@ router.get('/tomorrow', async (req, res) => {
 
         // One Open-Meteo call per flat array (different tilt/azimuth) — run in parallel
         const fetches = await Promise.all(flatArrays.map(arr =>
-            axios.get(url, {
+            getWithRetry(url, {
                 params: {
                     latitude:      lat,
                     longitude:     lon,
@@ -421,7 +435,7 @@ router.get('/tomorrow', async (req, res) => {
 
         // Global radiation as shown on the forecast page (horizontal plane, KNMI Seamless): the W/m² column shows this
         // one-to-one; the yield itself is still calculated from the tilted GTI of the arrays above
-        const horizontal = await axios.get(url, {
+        const horizontal = await getWithRetry(url, {
             params: {
                 latitude: lat, longitude: lon,
                 hourly: 'global_tilted_irradiance,temperature_2m,cloud_cover', models: 'knmi_seamless', tilt: 0, azimuth: 0,
