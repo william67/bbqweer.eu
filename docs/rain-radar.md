@@ -28,7 +28,7 @@ KNMI Open Data API  -->  weather-maps (radar thread, h5py)  -->  MongoDB `weathe
   completely, so a restart does not scan the window again) and `radar_forecast` (the 2-hour forecast of the newest run, **precipitation
   only**, 24 steps of 5 minutes). Details of the fields: wo-ict.nl `docs/radar-grids.md`.
 - **Retention** `[radar] keep_days = 14` (about 7 MB a day). The Mongo cache was doubled to `--wiredTigerCacheSizeGB 0.5`
-  (`mem_limit` 768m) for this; the container sits around 580 of 768 MB, **watch the memory** (`/var/log/container-mem.log`, see
+  (`mem_limit` 1g since 2026-12-27, was 768m) for this, **watch the memory** (`/var/log/container-mem.log`, see
   `weather-charts.md` "Operations").
 - **The KNMI Open Data key is shared with wo-ict.nl** (1000 calls an hour for both). Steady state is about 135 calls an hour per process;
   the back-fill only runs while the API reports more than `reserve_requests` (700) calls left, so wo-ict.nl keeps its share. `maps/quota.py`

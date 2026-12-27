@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
     # No ports: only reachable on the compose network (the database has no password). Holds the weather-maps grids.
     command: ["mongod", "--wiredTigerCacheSizeGB", "0.5"]
-    mem_limit: 768m
+    mem_limit: 1g
     volumes:
       - mongodb_data:/data/db
     logging: *default-logging
