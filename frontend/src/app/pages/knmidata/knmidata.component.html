@@ -12,8 +12,12 @@
         </div>
       </div>
 
+      <!-- phones only: the selectors fold away to leave room for the output -->
+      <p-button class="filter-toggle" [label]="filtersOpen ? 'Filters verbergen' : 'Filters tonen'" icon="pi pi-filter"
+        size="small" severity="secondary" (onClick)="filtersOpen = !filtersOpen" />
+
       <!-- Dataset + timebase selector -->
-      <div class="flex align-items-end gap-3 flex-wrap mb-3">
+      <div class="flex align-items-end gap-3 flex-wrap mb-3 knmi-filters" [class.collapsed]="!filtersOpen">
 
         <div style="display:flex;flex-direction:column">
           <label class="text-xs text-color-secondary mb-1">Categorie</label>
@@ -77,7 +81,7 @@
         <!-- Action buttons — always right-aligned -->
         <div style="display:flex;flex-direction:column;margin-left:auto">
           <label class="text-xs text-color-secondary mb-1">&nbsp;</label>
-          <div style="display:flex;gap:0.5rem">
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
             <p-button label="Export" icon="pi pi-upload" severity="help" size="small"
               (onClick)="exportExcel()" [disabled]="!rawRows.length" />
             <p-button label="Standaard instellingen" icon="pi pi-sliders-h" severity="secondary" size="small"

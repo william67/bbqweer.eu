@@ -3,3 +3,7 @@
     height: calc(100vh - 360px);
     min-height: 400px;
 }
+
+@media (max-width: 768px) {
+    .chart-wrapper { height: 65dvh; min-height: 320px; }
+}

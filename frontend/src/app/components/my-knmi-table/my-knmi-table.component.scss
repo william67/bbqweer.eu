@@ -21,3 +21,15 @@
   width: 100%;
   overflow-x: auto;
 }
+
+// phones: equal fixed columns and a horizontal scroll; the inline flex widths are overruled
+@media (max-width: 768px) {
+  :host ::ng-deep .p-datatable-table {
+    min-width: max-content;
+  }
+
+  :host ::ng-deep .p-datatable-thead > tr > th,
+  :host ::ng-deep .p-datatable-tbody > tr > td {
+    flex: 0 0 13rem !important;
+  }
+}

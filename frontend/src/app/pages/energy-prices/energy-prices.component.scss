@@ -126,3 +126,8 @@
     text-align: right;
     margin-top: 0.5rem;
 }
+
+@media (max-width: 768px) {
+    .energie-page { padding: 0; }
+    .historical-header { flex-wrap: wrap; }
+}

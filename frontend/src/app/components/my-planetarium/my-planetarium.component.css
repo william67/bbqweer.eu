@@ -9,3 +9,12 @@
 .canvas-wrapper::-webkit-scrollbar-track  { background: #080818; }
 .canvas-wrapper::-webkit-scrollbar-thumb  { background: #1a1a2e; border-radius: 4px; }
 .canvas-wrapper::-webkit-scrollbar-thumb:hover { background: #2a2a40; }
+
+@media (max-width: 768px) {
+    .sat-panel { width: 100% !important; overflow: auto !important; }
+    .passes-head { flex-wrap: wrap; }
+    .pl-controls { right: 8px; left: 8px !important; flex-wrap: wrap; gap: 4px !important; pointer-events: none; }
+    .pl-controls > * { pointer-events: auto; }
+    canvas.dome { margin-top: 130px !important; }
+    .pl-status { white-space: normal !important; }
+}

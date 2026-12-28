@@ -188,3 +188,22 @@
 ::ng-deep .wc-legend .wc-cell i { width: 100%; height: 10px; margin: 0; }
 ::ng-deep .wc-cell small { font-size: 10px; line-height: 1.1; white-space: nowrap; }
 ::ng-deep .wc-legend i { display: inline-block; width: 16px; height: 10px; margin-right: 6px; vertical-align: middle; opacity: 0.8; }
+
+@media (max-width: 500px) {
+    .wc-date { gap: 8px; padding: 4px 8px; }
+    .wc-date-main { font-size: 1.05rem; }
+    .wc-nav { width: 2.1rem; height: 2.1rem; }
+    .wc-toolbar { left: 50px; max-width: calc(100% - 56px); }
+    .wc-tb-row { gap: 6px; }
+    :host ::ng-deep .wc-toolbar .p-select { min-width: 7.5rem !important; }
+}
+
+/* the info panel is hidden on a narrow map, but an error message has to stay visible */
+@container wc (max-width: 768px) {
+    .wc-info:has(p-message) { display: block; top: auto; bottom: 26px; left: 10px; right: 10px; max-width: none; }
+}
+
+/* a smaller legend leaves more of a phone map free */
+@media (max-width: 500px) {
+    ::ng-deep .wc-legend { zoom: 0.75; }
+}

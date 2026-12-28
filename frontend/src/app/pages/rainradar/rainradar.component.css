@@ -302,3 +302,24 @@
 ::ng-deep .radar-layer-item { display: inline-flex; align-items: center; gap: 8px; }
 ::ng-deep .radar-layer-opt { display: flex; flex-direction: column; max-width: 20rem; white-space: normal; }
 ::ng-deep .radar-layer-tip { color: #6b7280; font-size: 0.75rem; }
+
+@media (max-width: 768px) {
+    .show-markers-container {
+        right: 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+        pointer-events: none;
+    }
+    .show-markers-container ::ng-deep .p-button,
+    .show-markers-container ::ng-deep .p-select { pointer-events: auto; }
+    :host ::ng-deep .show-markers-container .p-select { min-width: 9rem !important; }
+}
+
+@media (max-width: 500px) {
+    .rr-date { gap: 8px; padding: 4px 8px; }
+    .rr-date-main { font-size: 1.05rem; }
+    .rr-nav { width: 2.1rem; height: 2.1rem; }
+    .radar-head { grid-template-columns: 1fr; }
+    .radar-head-title { display: none; }
+    .radar-head .radar-day { grid-column: 1; }
+}

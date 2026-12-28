@@ -10,3 +10,7 @@
     width: 100%;
     flex-grow: 1;
 }
+
+@media (max-width: 768px) {
+    .chart-wrapper { height: 65dvh; min-height: 320px; }
+}

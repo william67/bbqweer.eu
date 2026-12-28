@@ -24,9 +24,11 @@ const FILTER_TYPES = [
 @Component({
     selector: 'app-knmidata',
     templateUrl: './knmidata.component.html',
+    styleUrls: ['./knmidata.component.css'],
     standalone: false
 })
 export class KnmiDataComponent implements OnInit, OnDestroy {
+    filtersOpen = true;
 
     @ViewChild('configFileInput') configFileInput!: ElementRef<HTMLInputElement>;
 

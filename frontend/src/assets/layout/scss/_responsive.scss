@@ -151,3 +151,118 @@
         }
     }
 }
+
+/* ---- Menu: below this width the links do not fit on one row (estimate) ---- */
+.layout-topbar .nav-toggle,
+.layout-topbar .nav-backdrop {
+    display: none;
+}
+
+@media screen and (max-width: 1399px) {
+    .layout-topbar {
+        position: relative;
+        z-index: 1100; /* above the maps and their floating buttons */
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        padding: 0 0.75rem;
+
+        .topbar-left {
+            width: auto;
+            padding: 0;
+            border-bottom: 0;
+            margin-right: auto;
+        }
+
+        .topbar-right {
+            width: auto;
+            padding: 0 0.75rem;
+        }
+
+        .nav-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.75rem;
+            height: 2.75rem;
+            border: 0;
+            border-radius: var(--border-radius);
+            background: transparent;
+            color: var(--text-color);
+            cursor: pointer;
+
+            i {
+                font-size: 1.4rem;
+            }
+        }
+
+        .nav-backdrop {
+            display: block;
+            position: fixed;
+            inset: 4rem 0 0 0;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .topbar-nav {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: min(20rem, 100%);
+            max-height: calc(100dvh - 4rem);
+            overflow-y: auto;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+            padding: 0.5rem;
+            background: var(--surface-card);
+            border: 1px solid var(--surface-border);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            z-index: 1;
+
+            &.open {
+                display: flex;
+            }
+
+            .topbar-nav-link {
+                padding: 0.85rem 1rem;
+                font-size: 1rem;
+            }
+        }
+    }
+}
+
+/* ---- Phones ---- */
+@media screen and (max-width: 768px) {
+    .layout-wrapper {
+        min-height: 100dvh;
+    }
+
+    .layout-content {
+        padding: 0.75rem;
+    }
+
+    .card .flex.justify-content-between {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .p-dialog {
+        max-width: 95vw !important;
+        max-height: 90dvh !important;
+    }
+
+    .p-dialog-footer {
+        flex-wrap: wrap;
+    }
+
+    /* the area list has a fixed place and size on a wide screen */
+    .p-dialog.areas-list-dialog {
+        position: static !important;
+        height: auto !important;
+    }
+
+    .p-datatable-table-container {
+        overflow-x: auto !important;
+    }
+}

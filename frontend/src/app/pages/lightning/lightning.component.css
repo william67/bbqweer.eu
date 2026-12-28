@@ -148,3 +148,37 @@
     z-index: 1001;
     white-space: nowrap;
 }
+
+@media (max-width: 768px) {
+    .toolbar-container {
+        top: 52px;
+        right: 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+        pointer-events: none;
+    }
+    .toolbar-container ::ng-deep .p-button { pointer-events: auto; }
+    .zoom-pill {
+        max-width: calc(100% - 64px);
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .zoom-pill .pill-label { display: none; }
+}
+
+@media (max-width: 768px) {
+    .counter-pill {
+        top: auto;
+        bottom: 26px;
+        left: 10px;
+        right: 10px;
+        margin-inline: auto;
+        width: fit-content;
+        transform: none;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .counter-pill .pill-label,
+    .counter-pill .legend,
+    .counter-pill .divider { display: none; }
+}

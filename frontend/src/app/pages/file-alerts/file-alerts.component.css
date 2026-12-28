@@ -104,3 +104,20 @@
     padding: 1px 8px;
     cursor: default;
 }
+
+@media (max-width: 768px) {
+    .toolbar-container {
+        top: 52px;
+        right: 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+        pointer-events: none;
+    }
+    .toolbar-container ::ng-deep .p-button { pointer-events: auto; }
+    .zoom-pill {
+        max-width: calc(100% - 64px);
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .zoom-pill .pill-label { display: none; }
+}

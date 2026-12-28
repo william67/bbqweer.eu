@@ -99,6 +99,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     domeViewAlt  = 90;
 
     isDragging = false;
+    private pinchDistance = 0;
     private dragStartX      = 0;
     private dragStartY      = 0;
     private dragStartAz     = 0;
@@ -605,7 +606,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         const hitSat = this.plottedSats.find(s => Math.hypot(s.x - mx, s.y - my) <= 10);
         const newHoveredSat = hitSat?.sat ?? null;
         if (newHoveredSat !== this.hoveredSat) { this.hoveredSat = newHoveredSat; this.draw(); }
-        this.tooltipX = event.clientX + 14;
+        this.tooltipX = Math.min(event.clientX + 14, window.innerWidth - 200);
         this.tooltipY = event.clientY - 10;
     }
 
@@ -634,9 +635,46 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     onWheel(event: WheelEvent): void {
         if (this.viewMode !== 'horizon') return;
         event.preventDefault();
+        this.zoomHorizon(event.deltaY > 0 ? 1.12 : 0.89);
+    }
+
+    // one finger drags like the mouse, two fingers zoom the horizon view
+    onTouchStart(event: TouchEvent): void {
+        if (event.touches.length === 1) {
+            this.onMouseDown(event.touches[0] as unknown as MouseEvent);
+        } else {
+            this.isDragging = false;
+            this.pinchDistance = this.touchDistance(event);
+        }
+    }
+
+    onTouchMove(event: TouchEvent): void {
+        if (event.touches.length === 1) {
+            if (this.isDragging) this.onMouseMove(event.touches[0] as unknown as MouseEvent);
+            return;
+        }
+        const distance = this.touchDistance(event);
+        if (this.viewMode === 'horizon' && this.pinchDistance && distance) {
+            this.zoomHorizon(this.pinchDistance / distance);
+        }
+        this.pinchDistance = distance;
+    }
+
+    onTouchEnd(event: TouchEvent): void {
+        this.pinchDistance = 0;
+        // from two fingers back to one: start a new drag from where that finger is
+        if (event.touches.length === 1) this.onMouseDown(event.touches[0] as unknown as MouseEvent);
+        else this.isDragging = false;
+    }
+
+    private touchDistance(event: TouchEvent): number {
+        const [a, b] = [event.touches[0], event.touches[1]];
+        return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
+
+    private zoomHorizon(factor: number): void {
         const oldScale = this.HRZ_W / this.horizonFov;
         const altAtCentre = this.viewAlt + this.HRZ_H / (2 * oldScale);
-        const factor = event.deltaY > 0 ? 1.12 : 0.89;
         this.horizonFov = Math.min(180, Math.max(5, this.horizonFov * factor));
         const newScale = this.HRZ_W / this.horizonFov;
         this.viewAlt = Math.max(0, altAtCentre - this.HRZ_H / (2 * newScale));

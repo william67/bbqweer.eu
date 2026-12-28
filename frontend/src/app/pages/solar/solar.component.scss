@@ -504,3 +504,11 @@
         color: var(--text-color);
     }
 }
+
+@media (max-width: 768px) {
+    .solar-page { padding: 0; }
+    .header-main { flex-direction: column; }
+    .location-header { flex-wrap: wrap; }
+    .config-card { padding: 0.75rem; }
+    .day-tab { min-width: 90px; padding: 0.5rem; }
+}
