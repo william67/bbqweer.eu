@@ -2,7 +2,7 @@
 
 const https = require('https');
 const mySqlPoolKnmi = require('../helpers/mysqlpool-knmi.helper');
-const { taskStart, taskFinish, taskError, taskProgress } = require('../helpers/server-tasks');
+const { taskAddBytes, taskStart, taskFinish, taskError, taskProgress } = require('../helpers/server-tasks');
 
 const GROUPS = ['visual', 'weather', 'noaa'];
 
@@ -13,7 +13,7 @@ function fetchTles(group) {
         const url = `https://celestrak.org/NORAD/elements/gp.php?GROUP=${group}&FORMAT=tle`;
         https.get(url, (response) => {
             let data = '';
-            response.on('data', chunk => data += chunk);
+            response.on('data', chunk => { data += chunk; taskAddBytes(TASK_CODE, chunk.length); });
             response.on('end', () => resolve(data));
         }).on('error', reject);
     });

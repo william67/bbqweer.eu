@@ -7,7 +7,7 @@ from datetime import datetime
 import eccodes as ec
 import numpy as np
 
-from maps import grid, quota
+from maps import grid, quota, traffic
 from .base import Source, http_get
 
 log = logging.getLogger('maps.harmonie')
@@ -25,6 +25,18 @@ PARAMS = {
 }
 GUST_U, GUST_V = 162, 163              # the 10 m gust as u and v components (the maximum of the last hour), m/s
 STEPS = list(range(0, 61))             # every forecast hour
+
+
+class _Counted:
+    """Counts what tarfile reads from the stream: http_get cannot see the size of a streamed download."""
+
+    def __init__(self, raw):
+        self.raw = raw
+
+    def read(self, size=-1):
+        data = self.raw.read(size)
+        traffic.add('weather-maps-sync', len(data))
+        return data
 
 
 class Harmonie(Source):
@@ -63,7 +75,7 @@ class Harmonie(Source):
         if meta.status_code != 200:
             raise RuntimeError(f'KNMI download url: HTTP {meta.status_code}')
         with http_get(meta.json()['temporaryDownloadUrl'], stream=True, timeout=300) as resp, \
-                tarfile.open(fileobj=resp.raw, mode='r|') as tf:
+                tarfile.open(fileobj=_Counted(resp.raw), mode='r|') as tf:
             for member in tf:
                 step = int(member.name.rsplit('_', 2)[-2][:3])             # HA43_N20_202610230500_02400_GB -> 24
                 if step not in STEPS or (steps is not None and step not in steps):

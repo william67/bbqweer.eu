@@ -19,8 +19,8 @@ import time
 from datetime import datetime
 
 from maps import config as cfgmod
-from maps import grid, quota
-from maps.db import TaskStatus
+from maps import grid, quota, traffic
+from maps.db import TASK_CODE, TaskStatus
 from maps.ntfy import Ntfy
 from maps.radar import Radar, radar_loop
 from maps.radar_store import RadarStore
@@ -86,7 +86,14 @@ def write_run(src, store, box, keep, run, only=None, steps=None):
     """Download the fields of a run (only the parameters in `only` and the forecast steps in `steps`, None = all), store
     them and add them to the run in weather_grid_runs (merged with what that run has already). Returns (fields, steps,
     seconds)."""
-    t0 = time.time()
+    t0, before = time.time(), traffic.peek(TASK_CODE)
+    try:
+        return _write_run(src, store, box, keep, run, only, steps, t0)
+    finally:                                             # also for a failed download: the bytes did come in
+        traffic.add_part(TASK_CODE, src.model, traffic.peek(TASK_CODE) - before, t0, time.time())
+
+
+def _write_run(src, store, box, keep, run, only, steps, t0):
     done_steps, params, n = set(), set(), 0
     for step, param, msg, mult, add in src.messages(run, only, steps):
         lats, lons, vals = msg if isinstance(msg, tuple) else grid.read_field(msg)     # HARMONIE delivers the gust ready made

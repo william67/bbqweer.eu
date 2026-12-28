@@ -4,12 +4,14 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 import requests
 
+from .. import traffic
+
 log = logging.getLogger('maps.source')
 
 UA = {'User-Agent': 'bbqweer.eu weather-maps sync (https://bbqweer.eu)'}
 
 
-def http_get(url, headers=None, stream=False, tries=4, timeout=120):
+def http_get(url, headers=None, stream=False, tries=4, timeout=120, scope='weather-maps-sync'):
     """GET with a few retries (network errors, 429 and 5xx). Other 4xx are returned to the caller."""
     last = None
     for attempt in range(tries):
@@ -19,6 +21,8 @@ def http_get(url, headers=None, stream=False, tries=4, timeout=120):
                 last = f'HTTP {r.status_code}'
                 r.close()
             else:
+                if not stream:          # a stream is counted by its reader (HARMONIE)
+                    traffic.add(scope, len(r.content))
                 return r
         except requests.RequestException as e:
             last = repr(e)

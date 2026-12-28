@@ -8,7 +8,7 @@ const https  = require('https');
 const axios  = require('axios').create({ httpsAgent: new https.Agent({ maxSockets: 5 }) });
 const AdmZip = require('adm-zip');
 const pool   = require('../helpers/mysqlpool-knmi.helper');
-const { taskStart, taskProgress, taskFinish, taskError } = require('../helpers/server-tasks');
+const { taskStart, taskProgress, taskFinish, taskError, taskAddPart } = require('../helpers/server-tasks');
 
 let running = false;
 const db = pool.promise();
@@ -440,6 +440,9 @@ async function processFile(fileRow, fullSync = false) {
     return { error: false, bytes: downloadedBytes };
 }
 
+// FILETYPE of datafiles -> the part name in the run log
+const DATASETS = { E: 'etmgeg', U: 'uurgeg', N: 'neerslaggeg' };
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 async function syncKnmiDataV4(fullSync = false) {
@@ -453,7 +456,9 @@ async function syncKnmiDataV4(fullSync = false) {
 
         let progress = 0, errors = 0, totalBytes = 0;
         for (const fileRow of files) {
+            const t0 = Date.now();
             const { error, bytes } = await processFile(fileRow, fullSync);
+            taskAddPart('knmidata-sync', DATASETS[fileRow.FILETYPE] || 'other', bytes, Date.now() - t0);
             if (error) errors++;
             totalBytes += bytes;
             await taskProgress('knmidata-sync', ++progress);

@@ -76,6 +76,7 @@ C:\Apps\bbqweer.eu\
 │   └── updates/            — one-off migrations for databases that already exist (not run by Docker; `01-schema.sql` has the end state)
 │       ├── knmi-updatehistory-no-op-upsert-20261012.sql — UpdateHistory upserts instead of TRUNCATE; applied to prod 2026-10-12
 │       ├── weather-maps-sync-task-20261024.sql, radar-maps-sync-task-20261101.sql — status rows of the weather-maps service (both applied)
+│       ├── server-tasks-runs-20261228.sql — run log tables, see "Background Tasks"
 │       └── server-tasks-last-error-20261101.sql — `server-tasks.lastErrorAt` + `lastErrorMessage`; applied to prod 2026-11-01
 ├── docs/                   — Documentation
 │   ├── system-architecture.md
@@ -228,6 +229,8 @@ Scheduled in `backend/app.js` via `node-cron`:
 | Task | What it is | Errors counted on |
 |------|-----------|-------------------|
 | `blitzortung-service` | The Blitzortung WSS listener in `backend/socket/blitzortung.js` (`initBlitzortung`) — ingests lightning strikes into Redis. Named to match wo-ict.nl's own `-service` naming convention for this kind of always-running listener (`database/init/15-rename-lightning-service-task.sql` renamed it from `lightning-service`) — see `c:\Apps\dev-standards\backend\server-monitoring.md`. | Redis connect failure, Redis runtime error, WSS disconnect (auto-reconnects after 5s regardless), WSS error |
+
+**Run log** (2026-12-28): `server-tasks` is the current state; the history is `server_tasks_runs` (one row per run: start, finish, duration, status, message, errors, items, bytes downloaded) and `server_tasks_run_parts` (one row per part that downloaded something: weather model in `weather-maps-sync`, dataset etmgeg/uurgeg/neerslaggeg in `knmidata-sync`; with start, finish, duration, bytes). Kept 30 days, pruned by the helpers. Written by `backend/helpers/server-tasks.js` (`taskAddBytes`, `taskAddPart`, `responseBytes`) and `weather-maps/maps/db.py` + `traffic.py`. Not logged: persistent services and `strike-area-alerts` (every 15 s). `bytesDownloaded` of the model sync counts only what its runs downloaded, not the listings; sizes are after decompression. SQL: `database/updates/server-tasks-runs-20261228.sql` (before the code). No API or page yet.
 
 Manual trigger:
 ```powershell

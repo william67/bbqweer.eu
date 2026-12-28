@@ -4,7 +4,7 @@ const fs = require('fs');
 const ini = require('ini');
 const axios = require('axios');
 const cron = require('node-cron');
-const { taskStart, taskFinish, taskError } = require('./server-tasks');
+const { taskStart, taskFinish, taskError, taskAddBytes, responseBytes } = require('./server-tasks');
 
 const configFile = fs.existsSync('config.local.ini') ? 'config.local.ini' : 'config.ini';
 const config = ini.parse(fs.readFileSync(configFile, 'utf-8'));
@@ -67,6 +67,7 @@ async function refreshIncidents() {
                 key: TOMTOM_API_KEY
             }
         });
+        taskAddBytes(TASK_CODE, responseBytes(response));
         incidentsData = response.data;
         lastRefreshMs = Date.now();
         lastError = null;

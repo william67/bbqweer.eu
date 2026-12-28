@@ -2,7 +2,7 @@
 
 const https = require('https');
 const mySqlPoolKnmi = require('../helpers/mysqlpool-knmi.helper');
-const { taskStart, taskFinish, taskError } = require('../helpers/server-tasks');
+const { taskAddBytes, taskStart, taskFinish, taskError } = require('../helpers/server-tasks');
 
 const TASK_CODE = 'energy-prices-sync';
 const SOURCE    = 'energyzero';
@@ -19,7 +19,7 @@ function fetchPrices(fromDate, tillDate) {
         const url = `https://api.energyzero.nl/v1/energyprices?${params}`;
         https.get(url, { headers: { Accept: 'application/json' } }, (res) => {
             let data = '';
-            res.on('data', chunk => data += chunk);
+            res.on('data', chunk => { data += chunk; taskAddBytes(TASK_CODE, chunk.length); });
             res.on('end', () => {
                 try { resolve(JSON.parse(data)); }
                 catch (e) { reject(new Error('Invalid JSON from energyzero')); }

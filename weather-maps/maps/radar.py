@@ -138,6 +138,9 @@ class Budget:
                 raise Stopping()
 
 
+SCOPE = 'radar-maps-sync'                # the server-tasks code the downloads count for
+
+
 class Radar:
     def __init__(self, key, store, stop, keep_days=30, max_per_hour=600, reserve=150, workers=2,
                  sets=None, from_day=None, live=True, live_floor=25, own_reserve=None):
@@ -164,7 +167,7 @@ class Radar:
     def _get(self, url, live):
         self.budget.acquire(live)
         try:
-            r = http_get(url, headers={'Authorization': self.key}, timeout=60)
+            r = http_get(url, headers={'Authorization': self.key}, timeout=60, scope=SCOPE)
         except RuntimeError as e:                        # http_get gave up on repeated 429s
             if '429' in str(e):
                 self.budget.blocked_until = time.time() + 900
@@ -204,7 +207,7 @@ class Radar:
             return None
         if r.status_code != 200:
             raise RuntimeError(f'{dataset} download url of {filename}: HTTP {r.status_code}')
-        d = http_get(r.json()['temporaryDownloadUrl'], timeout=300)
+        d = http_get(r.json()['temporaryDownloadUrl'], timeout=300, scope=SCOPE)
         if d.status_code != 200:
             raise RuntimeError(f'{dataset} download of {filename}: HTTP {d.status_code}')
         return d.content

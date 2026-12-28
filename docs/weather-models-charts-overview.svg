@@ -1,0 +1,379 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1869" height="1465" viewBox="0 0 1869 1465" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">bbqweer.eu: weather charts and weather models</title>
+<desc id="d">Three parts on one page: the four gridded chart models behind the Weerkaarten page (grids, size, runs, download, storage and parameters), the KNMI rain radar layers, and the Open-Meteo requests of the forecast pages.</desc>
+<rect width="1869" height="1465" fill="#ffffff"/>
+<text x="20" y="30" font-size="22" fill="#1b2430" font-weight="700">Weather charts: grids, download and storage</text>
+<text x="20" y="52" font-size="13" fill="#5b6675">Gridded model data kept by the weather-maps service of bbqweer.eu in MongoDB (weather_grids). Stored sizes and times measured on production 2026-12-27/28.</text>
+<rect x="20" y="64" width="1829" height="60" fill="#1f2a37"/>
+<text x="28" y="98.5" font-size="13" fill="#ffffff" font-weight="600">Model</text>
+<text x="165" y="90.0" font-size="13" fill="#ffffff" font-weight="600">What we download</text>
+<text x="165" y="107.0" font-size="13" fill="#ffffff" font-weight="600">(native grid)</text>
+<text x="345" y="98.5" font-size="13" fill="#ffffff" font-weight="600">Grid</text>
+<text x="440" y="90.0" font-size="13" fill="#ffffff" font-weight="600">How we</text>
+<text x="440" y="107.0" font-size="13" fill="#ffffff" font-weight="600">make it</text>
+<text x="575" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Pixels</text>
+<text x="575" y="107.0" font-size="13" fill="#ffffff" font-weight="600">(nx x ny)</text>
+<text x="705" y="98.5" font-size="13" fill="#ffffff" font-weight="600">Area</text>
+<text x="845" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Size of</text>
+<text x="845" y="107.0" font-size="13" fill="#ffffff" font-weight="600">ONE run</text>
+<text x="965" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Para-</text>
+<text x="965" y="107.0" font-size="13" fill="#ffffff" font-weight="600">meters</text>
+<text x="1045" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Runs a day</text>
+<text x="1045" y="107.0" font-size="13" fill="#ffffff" font-weight="600">(UTC)</text>
+<text x="1185" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Time span</text>
+<text x="1185" y="107.0" font-size="13" fill="#ffffff" font-weight="600">(steps)</text>
+<text x="1305" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Step</text>
+<text x="1305" y="107.0" font-size="13" fill="#ffffff" font-weight="600">interval</text>
+<text x="1415" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Fields</text>
+<text x="1415" y="107.0" font-size="13" fill="#ffffff" font-weight="600">per run</text>
+<text x="1485" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Download</text>
+<text x="1485" y="107.0" font-size="13" fill="#ffffff" font-weight="600">per run</text>
+<text x="1578" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Download</text>
+<text x="1578" y="107.0" font-size="13" fill="#ffffff" font-weight="600">per day</text>
+<text x="1665" y="90.0" font-size="13" fill="#ffffff" font-weight="600">In our DB</text>
+<text x="1665" y="107.0" font-size="13" fill="#ffffff" font-weight="600">after run</text>
+<text x="1775" y="90.0" font-size="13" fill="#ffffff" font-weight="600">Stored,</text>
+<text x="1775" y="107.0" font-size="13" fill="#ffffff" font-weight="600">2 runs</text>
+<rect x="20" y="124" width="1829" height="100" fill="#f5f7fa"/>
+<rect x="20" y="124" width="5" height="100" fill="#2a78d4"/>
+<text x="34" y="178.5" font-size="13" fill="#1b2430" font-weight="700">ECMWF IFS</text>
+<text x="165" y="161.5" font-size="13" fill="#1b2430">0.25° lat-lon, world</text>
+<text x="165" y="178.5" font-size="13" fill="#44505e">1440 x 721</text>
+<text x="165" y="195.5" font-size="13" fill="#44505e">= 1,038,240 points</text>
+<text x="345" y="145.0" font-size="13" fill="#1b2430" font-weight="700">0.25°</text>
+<text x="345" y="162.0" font-size="13" fill="#44505e">Europe</text>
+<text x="440" y="145.0" font-size="13" fill="#1b2430">cut out of the</text>
+<text x="440" y="162.0" font-size="13" fill="#44505e">download</text>
+<text x="575" y="145.0" font-size="13" fill="#1b2430">281 x 141</text>
+<text x="575" y="162.0" font-size="13" fill="#44505e">= 39,621</text>
+<text x="705" y="145.0" font-size="13" fill="#1b2430">35-70°N</text>
+<text x="705" y="162.0" font-size="13" fill="#44505e">25°W-45°E</text>
+<text x="845" y="145.0" font-size="13" fill="#1b2430">long 32 MB</text>
+<text x="845" y="162.0" font-size="13" fill="#44505e">short 18 MB</text>
+<line x1="337" y1="174.0" x2="955" y2="174.0" stroke="#b4becb" stroke-width="1"/>
+<text x="345" y="195.0" font-size="13" fill="#1b2430" font-weight="700">0.5°</text>
+<text x="345" y="212.0" font-size="13" fill="#44505e">world</text>
+<text x="440" y="195.0" font-size="13" fill="#1b2430">every 2nd point</text>
+<text x="440" y="212.0" font-size="13" fill="#44505e">of the download</text>
+<text x="575" y="195.0" font-size="13" fill="#1b2430">720 x 361</text>
+<text x="575" y="212.0" font-size="13" fill="#44505e">= 259,920</text>
+<text x="705" y="203.5" font-size="13" fill="#1b2430">whole world</text>
+<text x="845" y="195.0" font-size="13" fill="#1b2430">long 181 MB</text>
+<text x="845" y="212.0" font-size="13" fill="#44505e">short 103 MB</text>
+<text x="965" y="178.5" font-size="13" fill="#1b2430" font-weight="700">8</text>
+<text x="1045" y="145.0" font-size="13" fill="#1b2430" font-weight="700">2x LONG</text>
+<text x="1045" y="162.0" font-size="13" fill="#44505e">at 00 and 12</text>
+<text x="1185" y="145.0" font-size="13" fill="#1b2430">+360 h (15 days)</text>
+<text x="1185" y="162.0" font-size="13" fill="#44505e">85 steps</text>
+<text x="1305" y="145.0" font-size="13" fill="#1b2430">3 h to +144 h,</text>
+<text x="1305" y="162.0" font-size="13" fill="#44505e">6 h to +360 h</text>
+<text x="1415" y="153.5" font-size="13" fill="#1b2430">680</text>
+<text x="1485" y="153.5" font-size="13" fill="#1b2430">~393 MB</text>
+<text x="1578" y="153.5" font-size="13" fill="#1b2430">~0.8 GB</text>
+<text x="1665" y="145.0" font-size="13" fill="#1b2430">~8 h 45</text>
+<text x="1665" y="162.0" font-size="13" fill="#44505e">sync 31-46 min</text>
+<line x1="1037" y1="174.0" x2="1767" y2="174.0" stroke="#b4becb" stroke-width="1"/>
+<text x="1045" y="195.0" font-size="13" fill="#1b2430" font-weight="700">2x SHORT</text>
+<text x="1045" y="212.0" font-size="13" fill="#44505e">at 06 and 18</text>
+<text x="1185" y="195.0" font-size="13" fill="#1b2430">+144 h (6 days)</text>
+<text x="1185" y="212.0" font-size="13" fill="#44505e">49 steps</text>
+<text x="1305" y="203.5" font-size="13" fill="#1b2430">3 h</text>
+<text x="1415" y="203.5" font-size="13" fill="#1b2430">392</text>
+<text x="1485" y="203.5" font-size="13" fill="#1b2430">~220 MB</text>
+<text x="1578" y="203.5" font-size="13" fill="#1b2430">~0.4 GB</text>
+<text x="1665" y="195.0" font-size="13" fill="#1b2430">~6 h 30</text>
+<text x="1665" y="212.0" font-size="13" fill="#44505e">sync ~4 min</text>
+<text x="1775" y="170.0" font-size="13" fill="#1b2430" font-weight="700">~0.33 GB</text>
+<text x="1775" y="187.0" font-size="13" fill="#44505e">long+short</text>
+<rect x="20" y="224" width="1829" height="100" fill="#ffffff"/>
+<rect x="20" y="224" width="5" height="100" fill="#1f9d6b"/>
+<text x="34" y="278.5" font-size="13" fill="#1b2430" font-weight="700">NOAA GFS</text>
+<text x="165" y="261.5" font-size="13" fill="#1b2430">0.25° lat-lon, world</text>
+<text x="165" y="278.5" font-size="13" fill="#44505e">1440 x 721</text>
+<text x="165" y="295.5" font-size="13" fill="#44505e">= 1,038,240 points</text>
+<text x="345" y="245.0" font-size="13" fill="#1b2430" font-weight="700">0.25°</text>
+<text x="345" y="262.0" font-size="13" fill="#44505e">Europe</text>
+<text x="440" y="245.0" font-size="13" fill="#1b2430">cut out of the</text>
+<text x="440" y="262.0" font-size="13" fill="#44505e">download</text>
+<text x="575" y="245.0" font-size="13" fill="#1b2430">281 x 141</text>
+<text x="575" y="262.0" font-size="13" fill="#44505e">= 39,621</text>
+<text x="705" y="245.0" font-size="13" fill="#1b2430">35-70°N</text>
+<text x="705" y="262.0" font-size="13" fill="#44505e">25°W-45°E</text>
+<text x="845" y="253.5" font-size="13" fill="#1b2430">84 MB</text>
+<line x1="337" y1="274.0" x2="955" y2="274.0" stroke="#b4becb" stroke-width="1"/>
+<text x="345" y="295.0" font-size="13" fill="#1b2430" font-weight="700">0.5°</text>
+<text x="345" y="312.0" font-size="13" fill="#44505e">world</text>
+<text x="440" y="295.0" font-size="13" fill="#1b2430">every 2nd point</text>
+<text x="440" y="312.0" font-size="13" fill="#44505e">of the download</text>
+<text x="575" y="295.0" font-size="13" fill="#1b2430">720 x 361</text>
+<text x="575" y="312.0" font-size="13" fill="#44505e">= 259,920</text>
+<text x="705" y="303.5" font-size="13" fill="#1b2430">whole world</text>
+<text x="845" y="303.5" font-size="13" fill="#1b2430">477 MB</text>
+<text x="965" y="278.5" font-size="13" fill="#1b2430" font-weight="700">8</text>
+<text x="1045" y="270.0" font-size="13" fill="#1b2430" font-weight="700">4x, all the same</text>
+<text x="1045" y="287.0" font-size="13" fill="#44505e">at 00, 06, 12, 18</text>
+<text x="1185" y="270.0" font-size="13" fill="#1b2430">+384 h (16 days)</text>
+<text x="1185" y="287.0" font-size="13" fill="#44505e">209 steps</text>
+<text x="1305" y="270.0" font-size="13" fill="#1b2430">1 h to +120 h,</text>
+<text x="1305" y="287.0" font-size="13" fill="#44505e">3 h to +384 h</text>
+<text x="1415" y="278.5" font-size="13" fill="#1b2430">1,671</text>
+<text x="1485" y="278.5" font-size="13" fill="#1b2430">~1.1 GB</text>
+<text x="1578" y="278.5" font-size="13" fill="#1b2430">~4.6 GB</text>
+<text x="1665" y="270.0" font-size="13" fill="#1b2430">~5 h 30</text>
+<text x="1665" y="287.0" font-size="13" fill="#44505e">sync ~16 min</text>
+<text x="1775" y="278.5" font-size="13" fill="#1b2430" font-weight="700">~1.1 GB</text>
+<rect x="20" y="324" width="1829" height="100" fill="#f5f7fa"/>
+<rect x="20" y="324" width="5" height="100" fill="#d98a1f"/>
+<text x="34" y="378.5" font-size="13" fill="#1b2430" font-weight="700">DWD ICON-EU</text>
+<text x="165" y="361.5" font-size="13" fill="#1b2430">triangles of ~6.5 km</text>
+<text x="165" y="378.5" font-size="13" fill="#44505e">768,608 triangles</text>
+<text x="165" y="395.5" font-size="13" fill="#44505e">(put on 0.0625°)</text>
+<text x="345" y="370.0" font-size="13" fill="#1b2430" font-weight="700">0.25°</text>
+<text x="345" y="387.0" font-size="13" fill="#44505e">one grid</text>
+<text x="440" y="370.0" font-size="13" fill="#1b2430">every 4th point</text>
+<text x="440" y="387.0" font-size="13" fill="#44505e">of the 0.0625°</text>
+<text x="575" y="370.0" font-size="13" fill="#1b2430">345 x 165</text>
+<text x="575" y="387.0" font-size="13" fill="#44505e">= 56,925</text>
+<text x="705" y="370.0" font-size="13" fill="#1b2430">29.5-70.5°N</text>
+<text x="705" y="387.0" font-size="13" fill="#44505e">23.5°W-62.5°E</text>
+<text x="845" y="370.0" font-size="13" fill="#1b2430">long 53 MB</text>
+<text x="845" y="387.0" font-size="13" fill="#44505e">short 29 MB</text>
+<text x="965" y="378.5" font-size="13" fill="#1b2430" font-weight="700">7</text>
+<text x="1045" y="345.0" font-size="13" fill="#1b2430" font-weight="700">4x LONG</text>
+<text x="1045" y="362.0" font-size="13" fill="#44505e">at 00, 06, 12, 18</text>
+<text x="1185" y="345.0" font-size="13" fill="#1b2430">+120 h (5 days)</text>
+<text x="1185" y="362.0" font-size="13" fill="#44505e">93 steps</text>
+<text x="1305" y="345.0" font-size="13" fill="#1b2430">1 h to +78 h,</text>
+<text x="1305" y="362.0" font-size="13" fill="#44505e">3 h to +120 h</text>
+<text x="1415" y="353.5" font-size="13" fill="#1b2430">651</text>
+<text x="1485" y="353.5" font-size="13" fill="#1b2430">~536 MB</text>
+<text x="1578" y="353.5" font-size="13" fill="#1b2430">~2.1 GB</text>
+<text x="1665" y="345.0" font-size="13" fill="#1b2430">~3 h 20</text>
+<text x="1665" y="362.0" font-size="13" fill="#44505e">sync ~2.5 min</text>
+<line x1="1037" y1="374.0" x2="1767" y2="374.0" stroke="#b4becb" stroke-width="1"/>
+<text x="1045" y="395.0" font-size="13" fill="#1b2430" font-weight="700">4x SHORT</text>
+<text x="1045" y="412.0" font-size="13" fill="#44505e">at 03, 09, 15, 21</text>
+<text x="1185" y="395.0" font-size="13" fill="#1b2430">+51 h (2 days)</text>
+<text x="1185" y="412.0" font-size="13" fill="#44505e">52 steps</text>
+<text x="1305" y="403.5" font-size="13" fill="#1b2430">1 h</text>
+<text x="1415" y="403.5" font-size="13" fill="#1b2430">364</text>
+<text x="1485" y="403.5" font-size="13" fill="#1b2430">~293 MB</text>
+<text x="1578" y="403.5" font-size="13" fill="#1b2430">~1.1 GB</text>
+<text x="1665" y="395.0" font-size="13" fill="#1b2430">~3 h</text>
+<text x="1665" y="412.0" font-size="13" fill="#44505e">sync ~1.5 min</text>
+<text x="1775" y="370.0" font-size="13" fill="#1b2430" font-weight="700">~0.08 GB</text>
+<text x="1775" y="387.0" font-size="13" fill="#44505e">long+short</text>
+<rect x="20" y="424" width="1829" height="64" fill="#ffffff"/>
+<rect x="20" y="424" width="5" height="64" fill="#c2412d"/>
+<text x="34" y="460.5" font-size="13" fill="#1b2430" font-weight="700">KNMI HARMONIE</text>
+<text x="165" y="443.5" font-size="13" fill="#1b2430">0.029° x 0.018° (~2 km)</text>
+<text x="165" y="460.5" font-size="13" fill="#44505e">390 x 390</text>
+<text x="165" y="477.5" font-size="13" fill="#44505e">= 152,100 points</text>
+<text x="345" y="452.0" font-size="13" fill="#1b2430" font-weight="700">0.058°</text>
+<text x="345" y="469.0" font-size="13" fill="#44505e">one grid</text>
+<text x="440" y="452.0" font-size="13" fill="#1b2430">every 2nd point</text>
+<text x="440" y="469.0" font-size="13" fill="#44505e">of the download</text>
+<text x="575" y="452.0" font-size="13" fill="#1b2430">195 x 195</text>
+<text x="575" y="469.0" font-size="13" fill="#44505e">= 38,025</text>
+<text x="705" y="452.0" font-size="13" fill="#1b2430">49.0-56.0°N</text>
+<text x="705" y="469.0" font-size="13" fill="#44505e">0-11.3°E</text>
+<text x="845" y="460.5" font-size="13" fill="#1b2430">22 MB</text>
+<text x="965" y="460.5" font-size="13" fill="#1b2430" font-weight="700">7</text>
+<text x="1045" y="452.0" font-size="13" fill="#1b2430" font-weight="700">4x, every 6th</text>
+<text x="1045" y="469.0" font-size="13" fill="#44505e">at 00, 06, 12, 18 *</text>
+<text x="1185" y="452.0" font-size="13" fill="#1b2430">+60 h (2.5 days)</text>
+<text x="1185" y="469.0" font-size="13" fill="#44505e">61 steps</text>
+<text x="1305" y="460.5" font-size="13" fill="#1b2430">1 h</text>
+<text x="1415" y="460.5" font-size="13" fill="#1b2430">425</text>
+<text x="1485" y="460.5" font-size="13" fill="#1b2430">~910 MB</text>
+<text x="1578" y="460.5" font-size="13" fill="#1b2430">~3.6 GB</text>
+<text x="1665" y="452.0" font-size="13" fill="#1b2430">~2 h 45</text>
+<text x="1665" y="469.0" font-size="13" fill="#44505e">sync ~35 s</text>
+<text x="1775" y="460.5" font-size="13" fill="#1b2430" font-weight="700">~0.04 GB</text>
+<rect x="20" y="488" width="1829" height="50" fill="#e6ebf2"/>
+<line x1="20" y1="488" x2="1849" y2="488" stroke="#1f2a37" stroke-width="1.5"/>
+<text x="34" y="518" font-size="13" fill="#1b2430" font-weight="700">Total</text>
+<text x="345" y="518" font-size="13" fill="#1b2430" font-weight="700">6 grids</text>
+<text x="1045" y="518" font-size="13" fill="#1b2430" font-weight="700">20 runs a day</text>
+<text x="1578" y="510" font-size="13" fill="#1b2430" font-weight="700">~12.6 GB</text>
+<text x="1578" y="527" font-size="12" fill="#44505e">~380 GB/month</text>
+<text x="1775" y="510" font-size="13" fill="#1b2430" font-weight="700">~1.55 GB</text>
+<text x="1775" y="527" font-size="12" fill="#44505e">(BSON)</text>
+<text x="20" y="558" font-size="12" fill="#5b6675">A field is one parameter at one time step: fields per run = parameters x steps, a few less when a parameter does not exist at step 0. Every run is stored on every grid of its model (ECMWF long: 680 fields x 2 grids = 1,360 documents).</text>
+<text x="20" y="578" font-size="12" fill="#5b6675">* KNMI publishes a HARMONIE run every hour, we take every sixth (harmonie_run_every_hours = 6). The grids 0.125° (ICON-EU) and 0.029° (HARMONIE) are not stored (skip_grids). On disk MongoDB uses more than the BSON size.</text>
+<text x="20" y="598" font-size="12" fill="#5b6675">Download sizes are the measurements of wo-ict.nl (2026-12-26/27) on the same sources with the same fields and steps; they were not measured again here. Details: docs/weather-charts.md</text>
+<text x="20" y="640" font-size="17" fill="#1b2430" font-weight="700">Parameters per model: downloaded and stored</text>
+<text x="20" y="659" font-size="12" fill="#5b6675">"1" = downloaded and stored as it is. "2 &gt; 1" = two or more fields combined into one that we store. "-" = we do not download it.</text>
+<rect x="20" y="669" width="1829" height="44" fill="#1f2a37"/>
+<text x="28" y="695.5" font-size="13" fill="#ffffff" font-weight="600">Model</text>
+<text x="190" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Pressure</text>
+<text x="190" y="704.0" font-size="13" fill="#ffffff" font-weight="600">msl</text>
+<text x="290" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Temperature</text>
+<text x="290" y="704.0" font-size="13" fill="#ffffff" font-weight="600">t2m</text>
+<text x="390" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Wind E-W</text>
+<text x="390" y="704.0" font-size="13" fill="#ffffff" font-weight="600">u10</text>
+<text x="480" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Wind N-S</text>
+<text x="480" y="704.0" font-size="13" fill="#ffffff" font-weight="600">v10</text>
+<text x="570" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Gusts</text>
+<text x="570" y="704.0" font-size="13" fill="#ffffff" font-weight="600">gust</text>
+<text x="670" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Precipitation</text>
+<text x="670" y="704.0" font-size="13" fill="#ffffff" font-weight="600">precip</text>
+<text x="785" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Snow</text>
+<text x="785" y="704.0" font-size="13" fill="#ffffff" font-weight="600">snow</text>
+<text x="890" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Rain rate</text>
+<text x="890" y="704.0" font-size="13" fill="#ffffff" font-weight="600">prate</text>
+<text x="1000" y="687.0" font-size="13" fill="#ffffff" font-weight="600">Precip. type</text>
+<text x="1000" y="704.0" font-size="13" fill="#ffffff" font-weight="600">ptype</text>
+<text x="1200" y="687.0" font-size="13" fill="#ffffff" font-weight="600">DOWNLOADED</text>
+<text x="1200" y="704.0" font-size="13" fill="#ffffff" font-weight="600">per time step</text>
+<text x="1380" y="687.0" font-size="13" fill="#ffffff" font-weight="600">STORED</text>
+<text x="1380" y="704.0" font-size="13" fill="#ffffff" font-weight="600">per time step</text>
+<rect x="20" y="713" width="1829" height="30" fill="#f5f7fa"/>
+<rect x="20" y="713" width="5" height="30" fill="#2a78d4"/>
+<text x="34" y="733" font-size="13" fill="#1b2430" font-weight="700">ECMWF IFS</text>
+<text x="190" y="733" font-size="13" fill="#1b2430">1</text>
+<text x="290" y="733" font-size="13" fill="#1b2430">1</text>
+<text x="390" y="733" font-size="13" fill="#1b2430">1</text>
+<text x="480" y="733" font-size="13" fill="#1b2430">1</text>
+<text x="570" y="733" font-size="13" fill="#1b2430">1</text>
+<text x="670" y="733" font-size="13" fill="#1b2430">1</text>
+<text x="785" y="733" font-size="13" fill="#9aa5b3">-</text>
+<text x="890" y="733" font-size="13" fill="#1b2430">1</text>
+<text x="1000" y="733" font-size="13" fill="#1b2430">1</text>
+<text x="1200" y="733" font-size="13" fill="#1b2430" font-weight="700">8</text>
+<text x="1380" y="733" font-size="13" fill="#1b2430" font-weight="700">8</text>
+<rect x="20" y="743" width="1829" height="30" fill="#ffffff"/>
+<rect x="20" y="743" width="5" height="30" fill="#1f9d6b"/>
+<text x="34" y="763" font-size="13" fill="#1b2430" font-weight="700">NOAA GFS</text>
+<text x="190" y="763" font-size="13" fill="#1b2430">1</text>
+<text x="290" y="763" font-size="13" fill="#1b2430">1</text>
+<text x="390" y="763" font-size="13" fill="#1b2430">1</text>
+<text x="480" y="763" font-size="13" fill="#1b2430">1</text>
+<text x="570" y="763" font-size="13" fill="#1b2430">1</text>
+<text x="670" y="763" font-size="13" fill="#1b2430">1</text>
+<text x="785" y="763" font-size="13" fill="#9aa5b3">-</text>
+<text x="890" y="763" font-size="13" fill="#1b2430">1</text>
+<text x="1000" y="763" font-size="13" fill="#1b2430" font-weight="700">4 &gt; 1</text>
+<text x="1200" y="763" font-size="13" fill="#1b2430" font-weight="700">11</text>
+<text x="1380" y="763" font-size="13" fill="#1b2430" font-weight="700">8</text>
+<rect x="20" y="773" width="1829" height="30" fill="#f5f7fa"/>
+<rect x="20" y="773" width="5" height="30" fill="#d98a1f"/>
+<text x="34" y="793" font-size="13" fill="#1b2430" font-weight="700">DWD ICON-EU</text>
+<text x="190" y="793" font-size="13" fill="#1b2430">1</text>
+<text x="290" y="793" font-size="13" fill="#1b2430">1</text>
+<text x="390" y="793" font-size="13" fill="#1b2430">1</text>
+<text x="480" y="793" font-size="13" fill="#1b2430">1</text>
+<text x="570" y="793" font-size="13" fill="#1b2430">1</text>
+<text x="670" y="793" font-size="13" fill="#1b2430">1</text>
+<text x="785" y="793" font-size="13" fill="#1b2430" font-weight="700">2 &gt; 1</text>
+<text x="890" y="793" font-size="13" fill="#9aa5b3">-</text>
+<text x="1000" y="793" font-size="13" fill="#9aa5b3">-</text>
+<text x="1200" y="793" font-size="13" fill="#1b2430" font-weight="700">8</text>
+<text x="1380" y="793" font-size="13" fill="#1b2430" font-weight="700">7</text>
+<rect x="20" y="803" width="1829" height="30" fill="#ffffff"/>
+<rect x="20" y="803" width="5" height="30" fill="#c2412d"/>
+<text x="34" y="823" font-size="13" fill="#1b2430" font-weight="700">KNMI HARMONIE</text>
+<text x="190" y="823" font-size="13" fill="#1b2430">1</text>
+<text x="290" y="823" font-size="13" fill="#1b2430">1</text>
+<text x="390" y="823" font-size="13" fill="#1b2430">1</text>
+<text x="480" y="823" font-size="13" fill="#1b2430">1</text>
+<text x="570" y="823" font-size="13" fill="#1b2430" font-weight="700">2 &gt; 1</text>
+<text x="670" y="823" font-size="13" fill="#1b2430">1</text>
+<text x="785" y="823" font-size="13" fill="#1b2430">1</text>
+<text x="890" y="823" font-size="13" fill="#9aa5b3">-</text>
+<text x="1000" y="823" font-size="13" fill="#9aa5b3">-</text>
+<text x="1200" y="823" font-size="13" fill="#1b2430" font-weight="700">49 (we use 8)</text>
+<text x="1380" y="823" font-size="13" fill="#1b2430" font-weight="700">7</text>
+<line x1="20" y1="863" x2="1849" y2="863" stroke="#c9d1db" stroke-width="1"/>
+<text x="20" y="907" font-size="22" fill="#1b2430" font-weight="700">Rain radar (KNMI): layers and storage</text>
+<text x="20" y="929" font-size="13" fill="#5b6675">Page /rainradar. A thread of the same weather-maps container, KNMI Open Data (HDF5), collections radar_grids and radar_forecast. Measured on production 2026-12-28.</text>
+<rect x="20" y="941" width="1829" height="52" fill="#1f2a37"/>
+<text x="28" y="971.5" font-size="13" fill="#ffffff" font-weight="600">Layer</text>
+<text x="250" y="971.5" font-size="13" fill="#ffffff" font-weight="600">Value</text>
+<text x="440" y="963.0" font-size="13" fill="#ffffff" font-weight="600">Grid</text>
+<text x="440" y="980.0" font-size="13" fill="#ffffff" font-weight="600">(cols x rows)</text>
+<text x="640" y="963.0" font-size="13" fill="#ffffff" font-weight="600">Interval</text>
+<text x="640" y="980.0" font-size="13" fill="#ffffff" font-weight="600">(frames a day)</text>
+<text x="820" y="971.5" font-size="13" fill="#ffffff" font-weight="600">Forecast</text>
+<text x="1040" y="963.0" font-size="13" fill="#ffffff" font-weight="600">Frames stored</text>
+<text x="1040" y="980.0" font-size="13" fill="#ffffff" font-weight="600">(14 days)</text>
+<text x="1260" y="963.0" font-size="13" fill="#ffffff" font-weight="600">Per frame</text>
+<text x="1260" y="980.0" font-size="13" fill="#ffffff" font-weight="600">(average)</text>
+<text x="1460" y="971.5" font-size="13" fill="#ffffff" font-weight="600">Stored</text>
+<text x="1650" y="971.5" font-size="13" fill="#ffffff" font-weight="600">Live check</text>
+<rect x="20" y="993" width="1829" height="30" fill="#f5f7fa"/>
+<rect x="20" y="993" width="5" height="30" fill="#2a78d4"/>
+<text x="34" y="1013" font-size="13" fill="#1b2430" font-weight="700">Precipitation</text>
+<text x="250" y="1013" font-size="13" fill="#1b2430">mm/h</text>
+<text x="440" y="1013" font-size="13" fill="#1b2430">700 x 765, 1 km</text>
+<text x="640" y="1013" font-size="13" fill="#1b2430">5 min (288)</text>
+<text x="820" y="1013" font-size="13" fill="#1b2430">+2 h, 24 steps</text>
+<text x="1040" y="1013" font-size="13" fill="#1b2430">4,139</text>
+<text x="1260" y="1013" font-size="13" fill="#1b2430">~16 KB</text>
+<text x="1460" y="1013" font-size="13" fill="#1b2430">66 MB</text>
+<text x="1650" y="1013" font-size="13" fill="#1b2430">every 2 min</text>
+<rect x="20" y="1023" width="1829" height="30" fill="#ffffff"/>
+<rect x="20" y="1023" width="5" height="30" fill="#7a4fc4"/>
+<text x="34" y="1043" font-size="13" fill="#1b2430" font-weight="700">Echo top</text>
+<text x="250" y="1043" font-size="13" fill="#1b2430">height in km</text>
+<text x="440" y="1043" font-size="13" fill="#1b2430">700 x 765, 1 km</text>
+<text x="640" y="1043" font-size="13" fill="#1b2430">5 min (288)</text>
+<text x="820" y="1043" font-size="13" fill="#1b2430">-</text>
+<text x="1040" y="1043" font-size="13" fill="#1b2430">4,129</text>
+<text x="1260" y="1043" font-size="13" fill="#1b2430">~19 KB</text>
+<text x="1460" y="1043" font-size="13" fill="#1b2430">76 MB</text>
+<text x="1650" y="1043" font-size="13" fill="#1b2430">every 2 min</text>
+<rect x="20" y="1053" width="1829" height="30" fill="#f5f7fa"/>
+<rect x="20" y="1053" width="5" height="30" fill="#0e8fa8"/>
+<text x="34" y="1073" font-size="13" fill="#1b2430" font-weight="700">Hail</text>
+<text x="250" y="1073" font-size="13" fill="#1b2430">probability in %</text>
+<text x="440" y="1073" font-size="13" fill="#1b2430">700 x 765, 1 km</text>
+<text x="640" y="1073" font-size="13" fill="#1b2430">5 min (288)</text>
+<text x="820" y="1073" font-size="13" fill="#1b2430">-</text>
+<text x="1040" y="1073" font-size="13" fill="#1b2430">4,129</text>
+<text x="1260" y="1073" font-size="13" fill="#1b2430">~4 KB</text>
+<text x="1460" y="1073" font-size="13" fill="#1b2430">18 MB</text>
+<text x="1650" y="1073" font-size="13" fill="#1b2430">every 2 min</text>
+<rect x="20" y="1083" width="1829" height="34" fill="#e6ebf2"/>
+<line x1="20" y1="1083" x2="1849" y2="1083" stroke="#1f2a37" stroke-width="1.5"/>
+<text x="34" y="1105" font-size="13" fill="#1b2430" font-weight="700">Total</text>
+<text x="1040" y="1105" font-size="13" fill="#1b2430" font-weight="700">12,397</text>
+<text x="1460" y="1105" font-size="13" fill="#1b2430" font-weight="700">~160 MB (BSON)</text>
+<text x="20" y="1137" font-size="12" fill="#5b6675">The KNMI Open Data key is shared with wo-ict.nl (1000 calls an hour together); the back-fill pauses when fewer than 700 are left. Details: docs/rain-radar.md</text>
+<line x1="20" y1="1167" x2="1849" y2="1167" stroke="#c9d1db" stroke-width="1"/>
+<text x="20" y="1211" font-size="22" fill="#1b2430" font-weight="700">Point forecasts (Open-Meteo): fetched on request, nothing stored</text>
+<text x="20" y="1233" font-size="13" fill="#5b6675">No sync service: the request is made when a visitor opens the page. A 429, 5xx or network error is tried once more after 3 s.</text>
+<rect x="20" y="1245" width="1829" height="52" fill="#1f2a37"/>
+<text x="28" y="1275.5" font-size="13" fill="#ffffff" font-weight="600">Page</text>
+<text x="250" y="1275.5" font-size="13" fill="#ffffff" font-weight="600">Model</text>
+<text x="620" y="1275.5" font-size="13" fill="#ffffff" font-weight="600">Time span</text>
+<text x="900" y="1275.5" font-size="13" fill="#ffffff" font-weight="600">Hourly variables</text>
+<text x="1120" y="1275.5" font-size="13" fill="#ffffff" font-weight="600">Which</text>
+<text x="1600" y="1275.5" font-size="13" fill="#ffffff" font-weight="600">Fetched by</text>
+<rect x="20" y="1297" width="1829" height="48" fill="#f5f7fa"/>
+<rect x="20" y="1297" width="5" height="48" fill="#2a78d4"/>
+<text x="34" y="1325.5" font-size="13" fill="#1b2430" font-weight="700">Weersverwachting</text>
+<text x="250" y="1325.5" font-size="13" fill="#1b2430">knmi_seamless</text>
+<text x="620" y="1325.5" font-size="13" fill="#1b2430">11 days + yesterday</text>
+<text x="900" y="1325.5" font-size="13" fill="#1b2430">14</text>
+<text x="1120" y="1317.0" font-size="13" fill="#1b2430">temperature, apparent, humidity, pressure, rain, snow, wind, gusts,</text>
+<text x="1120" y="1334.0" font-size="13" fill="#44505e">direction, weather code, clouds, radiation, 850 and 500 hPa temp.</text>
+<text x="1600" y="1325.5" font-size="13" fill="#1b2430">browser</text>
+<rect x="20" y="1345" width="1829" height="48" fill="#ffffff"/>
+<rect x="20" y="1345" width="5" height="48" fill="#1f9d6b"/>
+<text x="34" y="1373.5" font-size="13" fill="#1b2430" font-weight="700">BBQ-weer</text>
+<text x="250" y="1373.5" font-size="13" fill="#1b2430">knmi_seamless</text>
+<text x="620" y="1373.5" font-size="13" fill="#1b2430">11 days + yesterday</text>
+<text x="900" y="1373.5" font-size="13" fill="#1b2430">14</text>
+<text x="1120" y="1373.5" font-size="13" fill="#1b2430">same request as Weersverwachting</text>
+<text x="1600" y="1373.5" font-size="13" fill="#1b2430">browser</text>
+<rect x="20" y="1393" width="1829" height="48" fill="#f5f7fa"/>
+<rect x="20" y="1393" width="5" height="48" fill="#d98a1f"/>
+<text x="34" y="1421.5" font-size="13" fill="#1b2430" font-weight="700">Zonne-energie</text>
+<text x="250" y="1413.0" font-size="13" fill="#1b2430">default model, one call per panel array</text>
+<text x="250" y="1430.0" font-size="13" fill="#44505e">+ one call knmi_seamless</text>
+<text x="620" y="1421.5" font-size="13" fill="#1b2430">4 days + yesterday</text>
+<text x="900" y="1421.5" font-size="13" fill="#1b2430">3</text>
+<text x="1120" y="1421.5" font-size="13" fill="#1b2430">radiation (tilted), temperature, clouds</text>
+<text x="1600" y="1421.5" font-size="13" fill="#1b2430">backend</text>
+</svg>
