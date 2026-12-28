@@ -9,6 +9,10 @@ const routes: Routes = [
         children: [
             { path: '', redirectTo: 'bbq', pathMatch: 'full' },
             {
+                path: 'downloads',
+                loadChildren: () => import('./pages/downloads/downloads.module').then(m => m.DownloadsModule)
+            },
+            {
                 path: 'bbq',
                 loadChildren: () => import('./pages/bbq/bbq.module').then(m => m.BbqModule)
             },

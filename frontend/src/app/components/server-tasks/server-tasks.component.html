@@ -24,6 +24,7 @@
                 <th style="width:140px">Gestart</th>
                 <th style="width:140px">Klaar</th>
                 <th style="min-width:24rem;max-width:24rem">Bericht</th>
+                <th style="width:60px">Historie</th>
             </tr>
         </ng-template>
         <ng-template pTemplate="body" let-t>
@@ -55,10 +56,16 @@
                 <td class="text-sm">{{ t.startedAt | date:'dd-MM-yy HH:mm:ss' }}</td>
                 <td class="text-sm">{{ t.finishedAt | date:'dd-MM-yy HH:mm:ss' }}</td>
                 <td><small class="text-color-secondary">{{ t.lastMessage }}</small></td>
+                <td>
+                    @if (hasHistory(t.taskCode)) {
+                        <p-button icon="pi pi-history" severity="secondary" [text]="true" size="small"
+                                  pTooltip="Historie van de runs" (onClick)="openRuns(t.taskCode)"></p-button>
+                    }
+                </td>
             </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">
-            <tr><td colspan="10" class="text-center text-color-secondary p-3">Geen taken gevonden</td></tr>
+            <tr><td colspan="11" class="text-center text-color-secondary p-3">Geen taken gevonden</td></tr>
         </ng-template>
     </p-table>
 
@@ -66,4 +73,70 @@
         <small class="text-color-secondary">Ververst elke 2 seconden</small>
         <p-button label="Sluiten" [text]="true" (onClick)="close()"></p-button>
     </ng-template>
+</p-dialog>
+
+<!-- Run history of one task: one row per run, with the parts (model, KNMI dataset) that downloaded something -->
+<p-dialog [(visible)]="runsVisible" [header]="'Historie · ' + runsTask" [modal]="true" [dismissableMask]="true"
+          [style]="{ width: '1200px' }" [breakpoints]="{ '1280px': '95vw' }" appendTo="body">
+    <div class="flex flex-wrap align-items-center gap-3 mb-3">
+        <p-selectbutton [options]="rangeOptions" [(ngModel)]="runsRange" optionLabel="label" optionValue="value"
+                        [allowEmpty]="false" (onChange)="loadRuns()" />
+        <span class="flex align-items-center gap-2">
+            <p-checkbox [(ngModel)]="runsOnlyDownloads" [binary]="true" inputId="runsOnlyDownloads" (onChange)="loadRuns()" />
+            <label for="runsOnlyDownloads" class="cursor-pointer">Alleen runs met een download</label>
+        </span>
+    </div>
+
+    @if (runsError) {
+        <div class="mb-3 p-3 border-round surface-100 text-red-500">{{ runsError }}</div>
+    }
+
+    @if (runsData) {
+        <div class="text-sm mb-2" [class.opacity-60]="runsLoading">
+            <b>{{ runsData.totals.runs }}</b> runs · <b>{{ runsData.totals.withDownload }}</b> met download
+            · <b>{{ runsData.totals.failed }}</b> mislukt · <b>{{ runsData.totals.partial }}</b> deels
+            · gedownload <b>{{ formatBytes(runsData.totals.bytes) }}</b>
+            · duur gemiddeld <b>{{ formatDuration(runsData.totals.avgDurationSec) }}</b>, langste <b>{{ formatDuration(runsData.totals.maxDurationSec) }}</b>
+            @if (runsData.truncated) { <span class="text-color-secondary"> (de nieuwste {{ runsData.runs.length }} staan in de lijst)</span> }
+        </div>
+        <p-table [value]="runsData.runs" [scrollable]="true" scrollHeight="26rem" styleClass="p-datatable-sm p-datatable-gridlines">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th style="width:10rem">Gestart</th>
+                    <th style="width:10rem">Klaar</th>
+                    <th style="width:6rem">Duur</th>
+                    <th style="width:6rem">Status</th>
+                    <th style="width:5rem">Items</th>
+                    <th style="width:7rem">Download</th>
+                    <th style="min-width:22rem">Bericht</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-r>
+                <tr>
+                    <td class="text-sm white-space-nowrap">{{ r.startedAt | date:'dd-MM-yy HH:mm:ss' }}</td>
+                    <td class="text-sm white-space-nowrap">{{ r.finishedAt ? (r.finishedAt | date:'dd-MM-yy HH:mm:ss') : '—' }}</td>
+                    <td class="text-sm">{{ formatDuration(r.durationSec) }}</td>
+                    <td>
+                        <p-tag [value]="r.finishedAt ? (r.status ?? '—') : 'running'"
+                               [severity]="r.finishedAt ? statusSeverity({ lastStatus: r.status }) : 'info'"></p-tag>
+                    </td>
+                    <td class="text-sm">{{ r.items ?? '—' }}</td>
+                    <td class="text-sm white-space-nowrap">{{ formatBytes(r.bytesDownloaded) }}</td>
+                    <td class="text-sm" style="word-break: break-word">
+                        @for (p of r.parts; track p.part) {
+                            <div><b>{{ p.part }}</b>: {{ formatBytes(p.bytesDownloaded) }} in {{ formatDuration(p.durationSec) }}
+                                ({{ p.startedAt | date:'HH:mm:ss' }} – {{ p.finishedAt | date:'HH:mm:ss' }})</div>
+                        }
+                        <span class="text-color-secondary">{{ r.message }}</span>
+                        @if (r.lastErrorMessage) { <div class="text-red-500">{{ r.lastErrorMessage }}</div> }
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr><td colspan="7" class="text-center text-color-secondary p-3">Geen runs in deze periode</td></tr>
+            </ng-template>
+        </p-table>
+    } @else if (!runsError) {
+        <div class="p-4 text-center text-color-secondary">Laden...</div>
+    }
 </p-dialog>

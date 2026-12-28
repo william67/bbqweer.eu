@@ -1,0 +1,104 @@
+<div class="grid">
+  <div class="col-12">
+    <div class="card mb-0">
+      <div class="flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h5 class="m-0">Downloads</h5>
+          <span class="text-sm text-color-secondary">Wat de geplande taken hebben gedownload, uit de runlog (30 dagen bewaard). Opvragingen door bezoekers tellen niet mee.</span>
+        </div>
+        @if (loggedIn) {
+          <div class="flex flex-wrap align-items-center gap-3">
+            <span class="flex align-items-center gap-2">
+              <p-checkbox [(ngModel)]="withoutCharts" [binary]="true" inputId="withoutCharts" (onChange)="build()" />
+              <label for="withoutCharts" class="cursor-pointer">Zonder weerkaarten</label>
+            </span>
+            <p-selectbutton [options]="rangeOptions" [(ngModel)]="range" optionLabel="label" optionValue="value"
+                            [allowEmpty]="false" (onChange)="buildRange()" />
+            <p-button icon="pi pi-refresh" severity="secondary" [text]="true" size="small" [loading]="loading" (click)="load()" />
+          </div>
+        }
+      </div>
+      @if (!loggedIn) {
+        <div class="mt-3 p-3 border-round surface-100">Log in om de downloads te zien.</div>
+      }
+      @if (errorMessage) {
+        <div class="mt-3 p-3 border-round surface-100 text-red-500">{{ errorMessage }}</div>
+      }
+    </div>
+  </div>
+
+  @if (loggedIn) {
+    @for (tile of tiles; track tile.title) {
+      <div class="col-12 sm:col-6 xl:col-3">
+        <div class="card mb-0 h-full">
+          <div class="text-color-secondary font-semibold mb-2">{{ tile.title }}</div>
+          <div class="text-3xl font-bold">{{ tile.value }}</div>
+          <div class="text-sm text-color-secondary mt-1">{{ tile.note }}</div>
+        </div>
+      </div>
+    }
+
+    <div class="col-12">
+      <div class="card mb-0">
+        <h5 class="mb-1">Per dag</h5>
+        <div class="text-sm text-color-secondary mb-3">Klik op een dag voor de uren.</div>
+        <div style="height: 22rem">
+          <p-chart type="bar" [data]="dayData" [options]="dayOptions" style="display:block; height:100%" />
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card mb-0">
+        <h5 class="mb-3">Per uur · {{ selectedDate | date:'dd-MM-yyyy' }}</h5>
+        <div style="height: 18rem">
+          <p-chart type="bar" [data]="hourData" [options]="hourOptions" style="display:block; height:100%" />
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 xl:col-8">
+      <div class="card mb-0 h-full">
+        <h5 class="mb-3">Per onderdeel · laatste {{ range }} dagen</h5>
+        <p-table [value]="shares" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Onderdeel</th>
+              <th class="text-right">Totaal</th>
+              <th class="text-right">Per dag</th>
+              <th style="width: 40%">Aandeel</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-s>
+            <tr>
+              <td>
+                <span class="inline-block border-round mr-2" style="width: .75rem; height: .75rem" [style.background]="s.color"></span>{{ s.label }}
+              </td>
+              <td class="text-right white-space-nowrap">{{ formatBytes(s.total) }}</td>
+              <td class="text-right white-space-nowrap">{{ formatBytes(s.perDay) }}</td>
+              <td>
+                <div class="flex align-items-center gap-2">
+                  <div class="flex-1 surface-200 border-round" style="height: .5rem">
+                    <div class="border-round" style="height: .5rem" [style.width.%]="s.share" [style.background]="s.color"></div>
+                  </div>
+                  <span class="text-sm text-right" style="width: 3.5rem">{{ s.share | number:'1.1-1' }}%</span>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="4" class="text-center text-color-secondary">Nog geen downloads in de runlog.</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+    <div class="col-12 xl:col-4">
+      <div class="card mb-0 h-full flex align-items-center justify-content-center">
+        <div style="height: 20rem; width: 100%">
+          <p-chart type="doughnut" [data]="shareData" [options]="shareOptions" style="display:block; height:100%" />
+        </div>
+      </div>
+    </div>
+  }
+</div>

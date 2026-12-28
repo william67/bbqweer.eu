@@ -24,6 +24,8 @@ import { ServerTasksComponent } from '../components/server-tasks/server-tasks.co
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { CheckboxModule } from 'primeng/checkbox';
 
 @NgModule({
     declarations: [
@@ -52,7 +54,9 @@ import { ProgressBarModule } from 'primeng/progressbar';
         MenuModule,
         TableModule,
         TagModule,
-        ProgressBarModule
+        ProgressBarModule,
+        SelectButtonModule,
+        CheckboxModule
     ],
     providers: [
         MessageService

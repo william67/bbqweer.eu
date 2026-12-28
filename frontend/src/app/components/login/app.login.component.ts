@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MenuItem } from 'primeng/api';
+import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
 import { ServerTasksComponent } from '../server-tasks/server-tasks.component';
@@ -31,7 +32,8 @@ export class AppLoginComponent implements OnInit, OnDestroy {
 
     constructor(
         public authService: AuthService,
-        private messageService: MessageServiceWrapper
+        private messageService: MessageServiceWrapper,
+        private router: Router
     ) {}
 
     ngOnInit() {
@@ -48,6 +50,7 @@ export class AppLoginComponent implements OnInit, OnDestroy {
             this.menuItems = [
                 { label: 'Edit Profile', icon: 'pi pi-user-edit', command: () => this.openEditProfileDialog() },
                 { label: 'Taakstatus', icon: 'pi pi-server', command: () => this.serverTasksDialog.open() },
+                { label: 'Downloads', icon: 'pi pi-download', command: () => this.router.navigate(['/downloads']) },
                 { separator: true },
                 { label: 'Logout', icon: 'pi pi-power-off', command: () => this.logout() }
             ];

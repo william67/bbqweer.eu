@@ -2,6 +2,8 @@ import { Component, OnDestroy } from '@angular/core';
 import { ServerTasksService } from 'src/app/services/server-tasks.service';
 import { NtfyService } from 'src/app/services/ntfy.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
+import { ServerTaskRunsService, TaskRunRange, TaskRunsResponse } from 'src/app/services/server-task-runs.service';
+import { formatBytes, formatDuration } from 'src/app/utils/format.util';
 
 @Component({
     selector: 'app-server-tasks',
@@ -14,15 +16,34 @@ export class ServerTasksComponent implements OnDestroy {
     tasks: any[] = [];
     private pollTimer: any;
 
+    // Run history of one task
+    private tasksWithRuns = new Set<string>();
+    runsVisible = false;
+    runsTask = '';
+    runsRange: TaskRunRange = '24h';
+    runsOnlyDownloads = false;
+    runsData: TaskRunsResponse | null = null;
+    runsError = '';
+    runsLoading = false;
+    rangeOptions = [{ label: '24 uur', value: '24h' }, { label: '7 dagen', value: '7d' }, { label: '30 dagen', value: '30d' }];
+
+    readonly formatBytes = formatBytes;
+    readonly formatDuration = formatDuration;
+
     constructor(
         private svc: ServerTasksService,
         private ntfyService: NtfyService,
-        private messageServiceWrapper: MessageServiceWrapper
+        private messageServiceWrapper: MessageServiceWrapper,
+        private runsService: ServerTaskRunsService
     ) {}
 
     open() {
         this.visible = true;
         this.load();
+        this.runsService.getTasksWithRuns().subscribe({
+            next: codes => this.tasksWithRuns = new Set(codes),
+            error: () => {}
+        });
         this.pollTimer = setInterval(() => this.load(), 2000);
     }
 
@@ -35,6 +56,34 @@ export class ServerTasksComponent implements OnDestroy {
         this.svc.getTasks().subscribe({
             next: data => this.tasks = data,
             error: () => {}
+        });
+    }
+
+    hasHistory(taskCode: string): boolean {
+        return this.tasksWithRuns.has(taskCode);
+    }
+
+    openRuns(taskCode: string) {
+        this.runsTask = taskCode;
+        this.runsData = null;
+        this.runsVisible = true;
+        this.loadRuns();
+    }
+
+    loadRuns() {
+        this.runsLoading = true;
+        this.runsError = '';
+        const task = this.runsTask;
+        this.runsService.getRuns(task, this.runsRange, this.runsOnlyDownloads).subscribe({
+            next: data => {
+                if (task !== this.runsTask) return;
+                this.runsData = data;
+                this.runsLoading = false;
+            },
+            error: err => {
+                this.runsLoading = false;
+                this.runsError = err.error?.error || err.message || 'Er is een fout opgetreden';
+            }
         });
     }
 
