@@ -7,6 +7,7 @@ const config = ini.parse(fs.readFileSync(configFile, 'utf-8'));
 console.log(`mySqlPoolKnmi using ${configFile}`);
 
 const mySqlPoolKnmi = mysql.createPool({
+    allowPublicKeyRetrieval: true, // MySQL without TLS (local, Docker network, VPN)
     host:     config.mysql_knmi.host,
     port:     config.mysql_knmi.port || 3306,
     user:     config.mysql_knmi.user,
