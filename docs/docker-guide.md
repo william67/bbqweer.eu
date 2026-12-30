@@ -141,7 +141,7 @@ docker exec -it bbqweer-nodejs sh
 docker exec -it bbqweer-nodejs node callSyncKnmiData.js
 
 # Run a MySQL query
-docker exec -it bbqweer-mysql mysql -ubbqweer_user -pbbqweer_pass_2024 bbqweer
+docker exec -it bbqweer-mysql mysql -ubbqweer_user -p bbqweer
 ```
 
 ---

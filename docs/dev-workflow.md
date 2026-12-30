@@ -102,6 +102,6 @@ The footer shows `bbqweer.eu v1.0003 — YYYY-MM-DD HH:MM:SS`.
 - [ ] Copy `backend/config.local.ini` with `host=127.0.0.1`, `port=3306`
 - [ ] `docker compose up -d mysql` — start MySQL
 - [ ] Wait ~15 seconds for MySQL init scripts to run
-- [ ] `cd backend && node createUser.js` — create first admin user
+- [ ] Create the first admin user (PowerShell): `$env:BBQ_USER_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Password' -AsSecureString)).Password; cd backend; node createUser.js; Remove-Item Env:BBQ_USER_PASSWORD`
 - [ ] `cd backend && node callSyncKnmiData.js --full` — initial data sync (~30–60 min)
 - [ ] `cd frontend && ng serve --open` — start dev server

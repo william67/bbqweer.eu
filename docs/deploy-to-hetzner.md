@@ -200,7 +200,9 @@ docker compose restart nodejs
 
 ```bash
 # Create the first admin user
-docker compose exec nodejs node createUser.js
+read -rs BBQ_USER_PASSWORD && export BBQ_USER_PASSWORD   # type the password, it stays out of the shell history
+docker compose exec -e BBQ_USER_PASSWORD nodejs node createUser.js
+unset BBQ_USER_PASSWORD
 
 # Run full KNMI data sync (takes 30–60 minutes, runs in background)
 docker compose exec nodejs node callSyncKnmiData.js --full
@@ -451,7 +453,10 @@ docker exec -it bbqweer-mysql mysql -u bbqweer_user -p bbqweer
 
 # Run a node script inside the container
 docker compose exec nodejs node callSyncKnmiData.js --full
-docker compose exec nodejs node createUser.js
+# Create a user
+read -rs BBQ_USER_PASSWORD && export BBQ_USER_PASSWORD   # type the password, it stays out of the shell history
+docker compose exec -e BBQ_USER_PASSWORD nodejs node createUser.js
+unset BBQ_USER_PASSWORD
 
 # Check disk usage
 df -h

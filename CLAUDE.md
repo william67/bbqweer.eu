@@ -244,7 +244,9 @@ node callSyncEnergiePrices.js 2025-01-01   # historical backfill from date
 # On VPS (run inside container)
 docker compose exec nodejs node callSyncKnmiData.js --full
 docker compose exec nodejs node callSyncEnergiePrices.js 2025-01-01
-docker compose exec nodejs node createUser.js
+read -rs BBQ_USER_PASSWORD && export BBQ_USER_PASSWORD   # type the password, it stays out of the shell history
+docker compose exec -e BBQ_USER_PASSWORD nodejs node createUser.js
+unset BBQ_USER_PASSWORD
 ```
 
 ## Angular Setup Notes
@@ -426,6 +428,8 @@ angular.json: add `node_modules/leaflet/dist/leaflet.css` to styles array and `"
 - **Windows live reload**: `poll: 1000` in angular.json serve options — without it, file changes may not trigger auto-reload
 - **zone.js is mandatory**: without it, async callbacks (HTTP, geolocation, timers) won't trigger change detection — pages will appear blank until a user click forces a CD cycle
 - **`docker compose restart nodejs` does NOT deploy new backend code** — nodejs is baked into a Docker image, so `restart` just restarts the old image. Always use `docker compose up -d --build nodejs` after a `git pull` to rebuild the image with the new code.
+- **`nginx/nginx.conf` changes need `docker compose restart nginx`** — it is bind-mounted as a single file, so after a `git pull` a reload (also the one in `deploy-hetzner.ps1 -Service nodejs`) still reads the old file. Test first: `docker compose run --rm --no-deps nginx nginx -t`.
+- **Login rate limit**: nginx limits `/api/auth/login` per IP (5/min, burst 5, HTTP 429).
 - **`docker compose restart nginx` IS sufficient for frontend changes** — the frontend dist is bind-mounted into nginx, so a restart picks up the new files immediately.
 - **SSH known_hosts for bbqweer.eu**: run `ssh-keyscan bbqweer.eu >> C:/Users/William/.ssh/known_hosts` once to avoid host key prompts. Without this, automated ssh/scp commands hang waiting for interactive input.
 - **Leaflet default marker icon breaks in production** — Angular's bundler cannot resolve the default icon image paths from node_modules. Fix: `delete (L.Icon.Default.prototype as any)._getIconUrl` + `L.Icon.Default.mergeOptions()` at module level (top of component file). See the Leaflet Map section above.
