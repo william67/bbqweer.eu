@@ -13,7 +13,7 @@ Running locally and deployed to Hetzner VPS at https://bbqweer.eu (HTTPS, Let's 
 - **Stop after coding**: tell the user to test in the browser/app. Do not proceed to committing or further changes until the user has tested and explicitly approved. A clean build is not approval.
 - **Commit only after approval**: never suggest or initiate a commit/push unprompted — the user decides when.
 - **MEMORY.md stays minimal**: it must only contain a single reference to this file — never write project rules, feedback, or feature notes into separate memory files. All project-specific information goes here in CLAUDE.md.
-- **Don't touch the user's dev servers**: the user normally runs `nodemon` (port 3000) and `ng serve` (port 4200) themselves. Default to build-check-only verification and let the user test — don't start your own server instances or kill a process on an occupied port without confirming it isn't theirs.
+- **Don't touch the user's dev servers**: the user normally runs `nodemon` (port 3031) and `ng serve` (port 4331) themselves. Default to build-check-only verification and let the user test — don't start your own server instances or kill a process on an occupied port without confirming it isn't theirs.
 
 ## Project Structure
 ```
@@ -38,7 +38,7 @@ C:\Apps\bbqweer.eu\
 │   │   │                     area.types (shared Area/AreaPoint/AreaCrudService interfaces),
 │   │   │                     tomtom, ntfy
 │   │   └── layout/         — topbar, footer, layout (AppLayoutModule)
-│   └── proxy.conf.json     — deleted; not needed (environment.ts uses full localhost:3000 URL directly)
+│   └── proxy.conf.json     — deleted; not needed (environment.ts uses full localhost:3031 URL directly)
 ├── backend/                — Node.js/Express, CommonJS
 │   ├── app.js              — Express + Socket.IO + node-cron wiring
 │   ├── socket/             — blitzortung.js (WSS → Redis → Socket.IO)
@@ -108,7 +108,7 @@ C:\Apps\bbqweer.eu\
 | bbqweer-mongodb | mongo:7.0.16 | internal only, **no `ports:`** (no password); weather-maps grids; local dev exposes 127.0.0.1:27018 |
 | bbqweer-weather-maps | built from weather-maps/ | — (sync service, 1 GiB limit; local dev behind the `donotstart` profile) |
 | bbqweer-redis | redis:8-alpine | internal only (6379 exposed on host via docker-compose.local.yml) |
-| bbqweer-nodejs | node:20-alpine (built from backend/) | 3000 (internal only) |
+| bbqweer-nodejs | node:22-alpine (built from backend/) | 3000 (internal only) |
 | bbqweer-nginx | nginx:alpine | 80, 443 |
 | bbqweer-certbot | certbot/certbot | — (auto-renew) |
 
@@ -120,10 +120,10 @@ Leave Docker running (MySQL always available). Cron tasks auto-disabled when `co
 cd backend && nodemon app.js      # uses config.local.ini, cron tasks disabled
 
 # Terminal 2
-cd frontend && ng serve --open    # proxies /api/* to localhost:3000, live reload via poll
+cd frontend && ng serve --open    # proxies /api/* to localhost:3031, live reload via poll
 ```
 
-**Claude testing convention**: the user normally keeps `nodemon` (backend, port 3000) and `ng serve` (frontend, port 4200) running locally themselves. For frontend/backend changes, default to verifying with `ng build` / a syntax check only, then hand off for the user to test in their already-running dev environment — do not start additional `node app.js` / `ng serve` instances or run Playwright/browser automation unless explicitly asked. If a needed port is already occupied, assume it's the user's own dev server and ask before touching it — never `taskkill` a process on ports 3000/4200 without confirming it's one you started yourself in the current session.
+**Claude testing convention**: the user normally keeps `nodemon` (backend, port 3031) and `ng serve` (frontend, port 4331) running locally themselves. For frontend/backend changes, default to verifying with `ng build` / a syntax check only, then hand off for the user to test in their already-running dev environment — do not start additional `node app.js` / `ng serve` instances or run Playwright/browser automation unless explicitly asked. If a needed port is already occupied, assume it's the user's own dev server and ask before touching it — never `taskkill` a process on ports 3031/4331 without confirming it's one you started yourself in the current session.
 
 ### Full Docker local (Stage 2 — no HTTPS)
 Uses `docker-compose.local.yml` override — HTTP only, no SSL certs needed.
@@ -260,11 +260,11 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
   - `"polyfills": ["zone.js"]` in `angular.json` build options
   - `provideZoneChangeDetection()` in `src/main.ts` bootstrap options
 - Ten lazy-loaded modules: `BbqModule`, `KnmiDataModule`, `ForecastModule`, `WeatherChartsModule`, `RainRadarMapModule`, `PlanetariumModule`, `EnergyPricesModule`, `SolarModule`, `LightningModule`, `FileAlertsModule`
-- `socket.io-client` installed; added to `allowedCommonJsDependencies`; `environment.wsUrl` points to backend Socket.IO server (`http://localhost:3000` dev, `''` prod)
+- `socket.io-client` installed; added to `allowedCommonJsDependencies`; `environment.wsUrl` points to backend Socket.IO server (`http://localhost:3031` dev, `''` prod)
 - Budget limit raised to `2MB` warn / `3MB` error in `angular.json` (PrimeNG Table/Tag/ProgressBar)
 - `"hmr": false` in `angular.json` serve options — required; HMR is unreliable with NgModule apps
 - `platformBrowserDynamic` (from `@angular/platform-browser-dynamic`) required in `main.ts` — `platformBrowser` breaks live reload
-- No proxy config — `environment.ts` uses `http://localhost:3000/api` directly; backend has `cors()` enabled
+- No proxy config — `environment.ts` uses `http://localhost:3031/api` directly; backend has `cors()` enabled
 - `allowedCommonJsDependencies: [file-saver, crypto-js]` in `angular.json` — suppresses CommonJS warnings
 - `preloading.css` in `angular.json` styles array (not in `index.html`) — avoids build-time path resolution warning
 
@@ -416,10 +416,10 @@ Template: `<div class="location-map mb-3" #mapEl></div>` (use `@if (mapVisible)`
 angular.json: add `node_modules/leaflet/dist/leaflet.css` to styles array and `"leaflet"` to allowedCommonJsDependencies.
 
 ## Environment Files
-- `src/environments/environment.ts` — dev: `apiUrl: 'http://localhost:3000/api'`
+- `src/environments/environment.ts` — dev: `apiUrl: 'http://localhost:3031/api'`
 - `src/environments/environment.production.ts` — prod: `apiUrl: '/api'` (relative, goes through nginx)
 - `angular.json` has `fileReplacements` wired for production build
-- **Never hardcode `localhost:3000` in production** — port 3000 is internal to Docker only
+- **Never hardcode `localhost:3031` in production** — port 3000 is internal to Docker only
 
 ## Known Issues / Gotchas
 - **MySQL case sensitivity**: table names in stored procedures and task SQL must be lowercase (Linux Docker default)

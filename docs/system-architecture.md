@@ -16,7 +16,7 @@ nginx:alpine  (port 80)
   │  static files: Angular dist/
   │  /api/*  → reverse proxy
   ▼
-node:20-alpine  (port 3000, internal only)
+node:22-alpine  (port 3000, internal only)
   │  Express REST API
   │  node-cron background tasks
   ▼

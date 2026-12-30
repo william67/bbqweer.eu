@@ -1,7 +1,9 @@
-FROM node:20-alpine
+FROM node:22-alpine
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev
 COPY . .
+# Containers keep 3000; local dev uses the default in app.js
+ENV PORT=3000
 EXPOSE 3000
 CMD ["node", "app.js"]

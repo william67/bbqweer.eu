@@ -269,7 +269,7 @@ export class LightningService implements OnDestroy {
 ```
 
 Add `wsUrl` to `environment.ts`:
-- dev: `'http://localhost:3000'`
+- dev: `'http://localhost:3031'`
 - prod: `''` (same origin — nginx proxies Socket.IO via `/socket.io/` path)
 
 ### Nginx — add Socket.IO proxy
@@ -356,7 +356,7 @@ location /socket.io/ {
 
 ```typescript
 // environment.ts (dev)
-wsUrl: 'http://localhost:3000'
+wsUrl: 'http://localhost:3031'
 
 // environment.production.ts (prod)
 wsUrl: ''   // same origin

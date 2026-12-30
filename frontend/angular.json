@@ -102,6 +102,7 @@
           },
           "defaultConfiguration": "development",
           "options": {
+            "port": 4331,
             "hmr": false
           }
         },

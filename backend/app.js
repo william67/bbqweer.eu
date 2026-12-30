@@ -14,7 +14,7 @@ const { initBlitzortung, initSocketBlitzortung } = require('./socket/blitzortung
 const app    = express();
 const server = http.createServer(app);
 const io     = new Server(server, { cors: { origin: '*' } });
-const port   = 3000;
+const port   = process.env.PORT || 3031;
 
 app.use(cors());
 app.use(compression());

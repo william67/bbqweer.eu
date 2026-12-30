@@ -11,9 +11,9 @@ MySQL runs in Docker, backend and frontend run directly on your machine. Fastest
 
 ```
 MySQL     → Docker (port 3306 on host)
-Backend   → node app.js in terminal  (port 3000)
-Frontend  → ng serve in terminal     (port 4200)
-Browser   → http://localhost:4200
+Backend   → node app.js in terminal  (port 3031)
+Frontend  → ng serve in terminal     (port 4331)
+Browser   → http://localhost:4331
 ```
 
 Leave Docker running at all times. Cron tasks (knmidata-sync, satellites-sync) are automatically disabled when `config.local.ini` is present.
@@ -33,7 +33,7 @@ You should see:
 ```
 mySqlPoolKnmi using config.local.ini
 mySqlPoolKnmi initiated (127.0.0.1:3306)
-bbqweer backend listening on port 3000
+bbqweer backend listening on port 3031
 Cron tasks disabled (local dev)
 ```
 
@@ -51,7 +51,7 @@ ng serve --open
 - Both files are in `.gitignore` — never committed
 
 ### Notes
-- No proxy config — `environment.ts` points directly to `http://localhost:3000/api`; backend has `cors()` enabled
+- No proxy config — `environment.ts` points directly to `http://localhost:3031/api`; backend has `cors()` enabled
 - `"hmr": false` in `angular.json` — required for live reload to work with NgModule apps
 - `platformBrowserDynamic` in `main.ts` — required for Angular dev server live reload hooks
 
@@ -89,7 +89,7 @@ The footer shows `bbqweer.eu v1.0003 — YYYY-MM-DD HH:MM:SS`.
 
 | | MySQL | Backend | Frontend | URL |
 |---|---|---|---|---|
-| Stage 1 (dev) | Docker :3306 | `node app.js` | `ng serve` | localhost:4200 |
+| Stage 1 (dev) | Docker :3306 | `node app.js` | `ng serve` | localhost:4331 |
 | Stage 2 (local Docker) | Docker | Docker | Docker (nginx) | localhost:80 |
 
 ---

@@ -19,7 +19,7 @@ Three deployment targets — same codebase, same Docker stack, different environ
 |---|---|---|---|
 | **Purpose** | Daily coding | Pre-deploy test | Public internet |
 | **Accessible by** | You only | You only | Everyone |
-| **URL** | localhost:4200 | localhost | bbqweer.eu |
+| **URL** | localhost:4331 | localhost | bbqweer.eu |
 | **Angular** | `ng serve` (live) | Built dist | Built dist |
 | **Backend** | `node app.js` | Docker | Docker |
 | **MySQL** | Docker :3306 | Docker | Docker |
@@ -36,7 +36,7 @@ Three deployment targets — same codebase, same Docker stack, different environ
 **When to use:** daily development — instant live reload, no build step needed.
 
 **Key points:**
-- `ng serve` on port 4200, hot reload on file save
+- `ng serve` on port 4331, hot reload on file save
 - Backend runs as `node app.js`, uses `config.local.ini`
 - Cron tasks auto-disabled (no accidental data syncs during dev)
 - No build needed — changes are visible immediately
