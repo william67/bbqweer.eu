@@ -200,9 +200,10 @@ docker compose restart nodejs
 
 ```bash
 # Create the first admin user
+read -r  BBQ_USER_EMAIL    && export BBQ_USER_EMAIL
 read -rs BBQ_USER_PASSWORD && export BBQ_USER_PASSWORD   # type the password, it stays out of the shell history
-docker compose exec -e BBQ_USER_PASSWORD nodejs node createUser.js
-unset BBQ_USER_PASSWORD
+docker compose exec -e BBQ_USER_EMAIL -e BBQ_USER_PASSWORD nodejs node createUser.js
+unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 
 # Run full KNMI data sync (takes 30–60 minutes, runs in background)
 docker compose exec nodejs node callSyncKnmiData.js --full
@@ -235,7 +236,7 @@ docker run --rm -p 80:80 \
   -v /opt/bbqweer/certbot_certs:/etc/letsencrypt \
   certbot/certbot certonly --standalone \
   -d bbqweer.eu -d www.bbqweer.eu \
-  --email woorschot67@gmail.com --agree-tos --no-eff-email
+  --email <your-email> --agree-tos --no-eff-email
 ```
 
 Certs are saved to `/opt/bbqweer/certbot_certs/` on the host.
@@ -454,9 +455,10 @@ docker exec -it bbqweer-mysql mysql -u bbqweer_user -p bbqweer
 # Run a node script inside the container
 docker compose exec nodejs node callSyncKnmiData.js --full
 # Create a user
+read -r  BBQ_USER_EMAIL    && export BBQ_USER_EMAIL
 read -rs BBQ_USER_PASSWORD && export BBQ_USER_PASSWORD   # type the password, it stays out of the shell history
-docker compose exec -e BBQ_USER_PASSWORD nodejs node createUser.js
-unset BBQ_USER_PASSWORD
+docker compose exec -e BBQ_USER_EMAIL -e BBQ_USER_PASSWORD nodejs node createUser.js
+unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 
 # Check disk usage
 df -h

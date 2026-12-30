@@ -6,13 +6,13 @@ const pool   = require('./helpers/mysqlpool-knmi.helper');
 const USER = {
     firstName: 'William',
     lastName:  'Oorschot',
-    email:     'woorschot67@gmail.com',
+    email:     process.env.BBQ_USER_EMAIL,
     password:  process.env.BBQ_USER_PASSWORD,
     active:    1
 };
 
-if (!USER.password) {
-    console.error('Set the environment variable BBQ_USER_PASSWORD to the password of the new user.');
+if (!USER.email || !USER.password) {
+    console.error('Set the environment variables BBQ_USER_EMAIL and BBQ_USER_PASSWORD for the new user.');
     process.exit(1);
 }
 

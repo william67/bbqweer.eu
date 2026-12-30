@@ -65,7 +65,7 @@
             <tr>
               <th>Onderdeel</th>
               <th class="text-right">Totaal</th>
-              <th class="text-right">Per dag</th>
+              <th class="text-right">Per hele dag</th>
               <th style="width: 40%">Aandeel</th>
             </tr>
           </ng-template>
@@ -75,7 +75,7 @@
                 <span class="inline-block border-round mr-2" style="width: .75rem; height: .75rem" [style.background]="s.color"></span>{{ s.label }}
               </td>
               <td class="text-right white-space-nowrap">{{ formatBytes(s.total) }}</td>
-              <td class="text-right white-space-nowrap">{{ formatBytes(s.perDay) }}</td>
+              <td class="text-right white-space-nowrap">{{ s.perDay === null ? '–' : formatBytes(s.perDay) }}</td>
               <td>
                 <div class="flex align-items-center gap-2">
                   <div class="flex-1 surface-200 border-round" style="height: .5rem">

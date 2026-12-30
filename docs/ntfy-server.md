@@ -180,7 +180,7 @@ docker run --rm -p 80:80 \
   -v /opt/bbqweer/certbot_certs:/etc/letsencrypt \
   certbot/certbot certonly --standalone --expand \
   -d bbqweer.eu -d www.bbqweer.eu -d ntfy.bbqweer.eu \
-  --email woorschot67@gmail.com --agree-tos --no-eff-email
+  --email <your-email> --agree-tos --no-eff-email
 ```
 
 **Note the `--expand` flag** — without it, certbot refuses with "You have an

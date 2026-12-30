@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1869" height="1465" viewBox="0 0 1869 1465" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1869" height="1561" viewBox="0 0 1869 1561" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
 <title id="t">bbqweer.eu: weather charts and weather models</title>
 <desc id="d">Three parts on one page: the four gridded chart models behind the Weerkaarten page (grids, size, runs, download, storage and parameters), the KNMI rain radar layers, and the Open-Meteo requests of the forecast pages.</desc>
-<rect width="1869" height="1465" fill="#ffffff"/>
+<rect width="1869" height="1561" fill="#ffffff"/>
 <text x="20" y="30" font-size="22" fill="#1b2430" font-weight="700">Weather charts: grids, download and storage</text>
 <text x="20" y="52" font-size="13" fill="#5b6675">Gridded model data kept by the weather-maps service of bbqweer.eu in MongoDB (weather_grids). Stored sizes and times measured on production 2026-12-27/28.</text>
 <rect x="20" y="64" width="1829" height="60" fill="#1f2a37"/>
@@ -68,7 +68,7 @@
 <text x="1305" y="145.0" font-size="13" fill="#1b2430">3 h to +144 h,</text>
 <text x="1305" y="162.0" font-size="13" fill="#44505e">6 h to +360 h</text>
 <text x="1415" y="153.5" font-size="13" fill="#1b2430">680</text>
-<text x="1485" y="153.5" font-size="13" fill="#1b2430">~393 MB</text>
+<text x="1485" y="153.5" font-size="13" fill="#1b2430">~388 MB</text>
 <text x="1578" y="153.5" font-size="13" fill="#1b2430">~0.8 GB</text>
 <text x="1665" y="145.0" font-size="13" fill="#1b2430">~8 h 45</text>
 <text x="1665" y="162.0" font-size="13" fill="#44505e">sync 31-46 min</text>
@@ -79,7 +79,7 @@
 <text x="1185" y="212.0" font-size="13" fill="#44505e">49 steps</text>
 <text x="1305" y="203.5" font-size="13" fill="#1b2430">3 h</text>
 <text x="1415" y="203.5" font-size="13" fill="#1b2430">392</text>
-<text x="1485" y="203.5" font-size="13" fill="#1b2430">~220 MB</text>
+<text x="1485" y="203.5" font-size="13" fill="#1b2430">~224 MB</text>
 <text x="1578" y="203.5" font-size="13" fill="#1b2430">~0.4 GB</text>
 <text x="1665" y="195.0" font-size="13" fill="#1b2430">~6 h 30</text>
 <text x="1665" y="212.0" font-size="13" fill="#44505e">sync ~4 min</text>
@@ -118,7 +118,7 @@
 <text x="1305" y="287.0" font-size="13" fill="#44505e">3 h to +384 h</text>
 <text x="1415" y="278.5" font-size="13" fill="#1b2430">1,671</text>
 <text x="1485" y="278.5" font-size="13" fill="#1b2430">~1.1 GB</text>
-<text x="1578" y="278.5" font-size="13" fill="#1b2430">~4.6 GB</text>
+<text x="1578" y="278.5" font-size="13" fill="#1b2430">~4.5 GB</text>
 <text x="1665" y="270.0" font-size="13" fill="#1b2430">~5 h 30</text>
 <text x="1665" y="287.0" font-size="13" fill="#44505e">sync ~16 min</text>
 <text x="1775" y="278.5" font-size="13" fill="#1b2430" font-weight="700">~1.1 GB</text>
@@ -146,7 +146,7 @@
 <text x="1305" y="345.0" font-size="13" fill="#1b2430">1 h to +78 h,</text>
 <text x="1305" y="362.0" font-size="13" fill="#44505e">3 h to +120 h</text>
 <text x="1415" y="353.5" font-size="13" fill="#1b2430">651</text>
-<text x="1485" y="353.5" font-size="13" fill="#1b2430">~536 MB</text>
+<text x="1485" y="353.5" font-size="13" fill="#1b2430">~550 MB</text>
 <text x="1578" y="353.5" font-size="13" fill="#1b2430">~2.1 GB</text>
 <text x="1665" y="345.0" font-size="13" fill="#1b2430">~3 h 20</text>
 <text x="1665" y="362.0" font-size="13" fill="#44505e">sync ~2.5 min</text>
@@ -157,8 +157,8 @@
 <text x="1185" y="412.0" font-size="13" fill="#44505e">52 steps</text>
 <text x="1305" y="403.5" font-size="13" fill="#1b2430">1 h</text>
 <text x="1415" y="403.5" font-size="13" fill="#1b2430">364</text>
-<text x="1485" y="403.5" font-size="13" fill="#1b2430">~293 MB</text>
-<text x="1578" y="403.5" font-size="13" fill="#1b2430">~1.1 GB</text>
+<text x="1485" y="403.5" font-size="13" fill="#1b2430">~301 MB</text>
+<text x="1578" y="403.5" font-size="13" fill="#1b2430">~1.2 GB</text>
 <text x="1665" y="395.0" font-size="13" fill="#1b2430">~3 h</text>
 <text x="1665" y="412.0" font-size="13" fill="#44505e">sync ~1.5 min</text>
 <text x="1775" y="370.0" font-size="13" fill="#1b2430" font-weight="700">~0.08 GB</text>
@@ -192,16 +192,31 @@
 <text x="1775" y="460.5" font-size="13" fill="#1b2430" font-weight="700">~0.04 GB</text>
 <rect x="20" y="488" width="1829" height="50" fill="#e6ebf2"/>
 <line x1="20" y1="488" x2="1849" y2="488" stroke="#1f2a37" stroke-width="1.5"/>
-<text x="34" y="518" font-size="13" fill="#1b2430" font-weight="700">Total</text>
+<text x="34" y="518" font-size="13" fill="#1b2430" font-weight="700">Total, 4 weather models</text>
 <text x="345" y="518" font-size="13" fill="#1b2430" font-weight="700">6 grids</text>
 <text x="1045" y="518" font-size="13" fill="#1b2430" font-weight="700">20 runs a day</text>
 <text x="1578" y="510" font-size="13" fill="#1b2430" font-weight="700">~12.6 GB</text>
 <text x="1578" y="527" font-size="12" fill="#44505e">~380 GB/month</text>
 <text x="1775" y="510" font-size="13" fill="#1b2430" font-weight="700">~1.55 GB</text>
 <text x="1775" y="527" font-size="12" fill="#44505e">(BSON)</text>
+<rect x="20" y="538" width="1829" height="26" fill="#ffffff"/>
+<text x="34" y="556" font-size="13" fill="#1b2430" font-weight="700">KNMI station data</text>
+<text x="345" y="556" font-size="13" fill="#1b2430">daily, hourly and precipitation files; full re-sync at 00:00 UTC</text>
+<text x="1578" y="556" font-size="13" fill="#1b2430">~0.5 GB</text>
+<rect x="20" y="564" width="1829" height="26" fill="#f5f7fa"/>
+<text x="34" y="582" font-size="13" fill="#1b2430" font-weight="700">Rain radar</text>
+<text x="345" y="582" font-size="13" fill="#1b2430">see below; more while the back-fill runs</text>
+<text x="1578" y="582" font-size="13" fill="#1b2430">~0.2 GB</text>
+<rect x="20" y="590" width="1829" height="44" fill="#e6ebf2"/>
+<line x1="20" y1="590" x2="1849" y2="590" stroke="#1f2a37" stroke-width="1.5"/>
+<text x="34" y="617" font-size="13" fill="#1b2430" font-weight="700">All downloads per day</text>
+<text x="345" y="617" font-size="13" fill="#1b2430">satellites, TomTom and energy prices add only a few MB</text>
+<text x="1578" y="612" font-size="13" fill="#1b2430" font-weight="700">~13.3 GB</text>
+<text x="1578" y="628" font-size="12" fill="#44505e">~400 GB/month</text>
+<g transform="translate(0,96)">
 <text x="20" y="558" font-size="12" fill="#5b6675">A field is one parameter at one time step: fields per run = parameters x steps, a few less when a parameter does not exist at step 0. Every run is stored on every grid of its model (ECMWF long: 680 fields x 2 grids = 1,360 documents).</text>
 <text x="20" y="578" font-size="12" fill="#5b6675">* KNMI publishes a HARMONIE run every hour, we take every sixth (harmonie_run_every_hours = 6). The grids 0.125° (ICON-EU) and 0.029° (HARMONIE) are not stored (skip_grids). On disk MongoDB uses more than the BSON size.</text>
-<text x="20" y="598" font-size="12" fill="#5b6675">Download sizes are the measurements of wo-ict.nl (2026-12-26/27) on the same sources with the same fields and steps; they were not measured again here. Details: docs/weather-charts.md</text>
+<text x="20" y="598" font-size="12" fill="#5b6675">Downloads measured on production 2026-12-28/30 (run log, 1 GB = 1024 MB). A retried run comes on top (GFS: +1.1 GB on 29-12). Details: docs/weather-charts.md</text>
 <text x="20" y="640" font-size="17" fill="#1b2430" font-weight="700">Parameters per model: downloaded and stored</text>
 <text x="20" y="659" font-size="12" fill="#5b6675">"1" = downloaded and stored as it is. "2 &gt; 1" = two or more fields combined into one that we store. "-" = we do not download it.</text>
 <rect x="20" y="669" width="1829" height="44" fill="#1f2a37"/>
@@ -376,4 +391,5 @@
 <text x="900" y="1421.5" font-size="13" fill="#1b2430">3</text>
 <text x="1120" y="1421.5" font-size="13" fill="#1b2430">radiation (tilted), temperature, clouds</text>
 <text x="1600" y="1421.5" font-size="13" fill="#1b2430">backend</text>
+</g>
 </svg>

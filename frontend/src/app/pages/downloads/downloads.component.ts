@@ -21,7 +21,7 @@ const COMPONENTS: { key: string; label: string; color: string }[] = [
 const EXTRA_COLOR = '#a0a0a0';
 const CHARTS_PREFIX = 'weather-maps-sync';
 
-interface Share { key: string; label: string; color: string; total: number; perDay: number; share: number; }
+interface Share { key: string; label: string; color: string; total: number; perDay: number | null; share: number; }
 interface Day { key: string; date: Date; byKey: Map<string, number>; hours: Map<string, number>[]; }
 
 @Component({
@@ -41,6 +41,7 @@ export class DownloadsComponent implements OnInit, OnDestroy {
 
     private buckets: DownloadBucket[] = [];
     private days: Day[] = [];                 // the last 30 local days, oldest first
+    private firstLogDay: string | null = null; // the log started during this day
     private dayKeys: string[] = [];           // the days in the chart, for the click
     private authSub?: Subscription;
     selectedDay: string | null = null;
@@ -102,6 +103,8 @@ export class DownloadsComponent implements OnInit, OnDestroy {
             this.days.push(day);
             byDay.set(day.key, day);
         }
+        const first = this.buckets.reduce((min, b) => Math.min(min, new Date(b.hour).getTime()), Infinity);
+        this.firstLogDay = isFinite(first) ? this.dayKey(new Date(first)) : null;
         for (const b of this.buckets) {
             if (this.withoutCharts && b.key.startsWith(CHARTS_PREFIX)) continue;
             const time = new Date(b.hour);
@@ -126,12 +129,16 @@ export class DownloadsComponent implements OnInit, OnDestroy {
             datasets: present.map(c => ({ label: c.label, backgroundColor: c.color, data: days.map(d => d.byKey.get(c.key) ?? 0) }))
         };
 
-        // Average over the days that have data: the log may be younger than the range
-        const withData = days.filter(d => d.byKey.size > 0).length || 1;
+        // Average over whole days only; the log may be younger than the range
+        const whole = days.filter(d => this.isWholeDay(d));
         const totals = present.map(c => ({ ...c, total: days.reduce((s, d) => s + (d.byKey.get(c.key) ?? 0), 0) }));
         const sum = totals.reduce((s, c) => s + c.total, 0) || 1;
         this.shares = totals
-            .map(c => ({ ...c, perDay: c.total / withData, share: c.total / sum * 100 }))
+            .map(c => ({
+                ...c,
+                perDay: whole.length ? whole.reduce((s, d) => s + (d.byKey.get(c.key) ?? 0), 0) / whole.length : null,
+                share: c.total / sum * 100
+            }))
             .sort((a, b) => b.total - a.total);
         this.shareData = {
             labels: this.shares.map(s => s.label),
@@ -153,14 +160,20 @@ export class DownloadsComponent implements OnInit, OnDestroy {
     private buildTiles() {
         const total = (d: Day) => Array.from(d.byKey.values()).reduce((s, v) => s + v, 0);
         const today = this.days[29], yesterday = this.days[28];
-        const week = this.days.slice(22, 29).filter(d => d.byKey.size > 0);
+        const week = this.days.slice(22, 29).filter(d => this.isWholeDay(d));
         const month = this.days.filter(d => d.byKey.size > 0);
         this.tiles = [
             { title: 'Vandaag', value: formatBytes(total(today)), note: 'tot nu toe' },
             { title: 'Gisteren', value: formatBytes(total(yesterday)), note: yesterday.date.toLocaleDateString('nl-NL') },
-            { title: 'Gemiddeld per dag', value: formatBytes(week.reduce((s, d) => s + total(d), 0) / (week.length || 1)), note: 'laatste 7 hele dagen' },
+            { title: 'Gemiddeld per dag', value: week.length ? formatBytes(week.reduce((s, d) => s + total(d), 0) / week.length) : '–',
+              note: week.length === 1 ? '1 hele dag' : `${week.length} hele dagen (max. 7)` },
             { title: 'Totaal', value: formatBytes(month.reduce((s, d) => s + total(d), 0)), note: `${month.length} dagen in de log` },
         ];
+    }
+
+    // Not today (still running) and not the day the log started
+    private isWholeDay(day: Day): boolean {
+        return day.byKey.size > 0 && day !== this.days[29] && day.key !== this.firstLogDay;
     }
 
     private componentsIn(maps: Map<string, number>[]) {

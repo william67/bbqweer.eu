@@ -244,9 +244,10 @@ node callSyncEnergiePrices.js 2025-01-01   # historical backfill from date
 # On VPS (run inside container)
 docker compose exec nodejs node callSyncKnmiData.js --full
 docker compose exec nodejs node callSyncEnergiePrices.js 2025-01-01
+read -r  BBQ_USER_EMAIL    && export BBQ_USER_EMAIL
 read -rs BBQ_USER_PASSWORD && export BBQ_USER_PASSWORD   # type the password, it stays out of the shell history
-docker compose exec -e BBQ_USER_PASSWORD nodejs node createUser.js
-unset BBQ_USER_PASSWORD
+docker compose exec -e BBQ_USER_EMAIL -e BBQ_USER_PASSWORD nodejs node createUser.js
+unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 ```
 
 ## Angular Setup Notes
