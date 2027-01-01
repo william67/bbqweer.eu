@@ -93,7 +93,7 @@ Stored in `database/knmi reports/`:
 | `knmi-zonneschijn-config.json` | Zonneschijn (etmgeg) |
 | `knmi-sneeuw-config.json` | Sneeuwdek (neerslaggeg, SX field) |
 
-After editing chart config via Beheer → Edit AnyChart/Chart.js, always do **Save Config** and commit the updated JSON so the config is version-controlled.
+After editing chart config via Beheer → Edit Chart.js, always do **Save Config** and commit the updated JSON so the config is version-controlled.
 
 ## Deploying to a new environment
 
@@ -102,37 +102,35 @@ After editing chart config via Beheer → Edit AnyChart/Chart.js, always do **Sa
 3. For each config file in `database/knmi reports/`: Beheer → Load Config
 4. Categories and datasets are created automatically if missing
 
-## AnyChart config format (`anychart_config`)
+## Chart.js config format (`chartjs_config`)
 
-Stored as a JSON string on `datasets.anychart_config` or `reports_new.anychart_config` (report-level overrides dataset-level).
-
-Key fields used by `my-knmi-anychart`:
+Stored as a JSON string on `datasets.chartjs_config` or `reports.chartjs_config` (report-level overrides dataset-level). Used by `my-knmi-chartjs`.
 
 ```json
 {
-  "commonSeriesSettings": {
-    "argumentField": "dagLabel",
-    "type": "line"
-  },
-  "title": "Temperatuur",
-  "argumentAxis": { "title": "Dag" },
-  "valueAxis": {
-    "title": "°C",
-    "min": -20,
-    "max": 40
-  },
-  "series": [
-    {
-      "valueField": "TX",
-      "name": "Max temp",
-      "type": "line",
-      "color": "#e74c3c",
-      "skipZero": false
+  "type": "bar",
+  "unit": "mm",
+  "xAxis": { "title": "Dag" },
+  "yAxis": {
+    "title": null,
+    "scale": {
+      "chartMin": 0, "chartMax": 120, "majorTick": 10, "minorTick": 2,
+      "monthlyChartMin": 0, "monthlyChartMax": 450, "monthlyMajorTick": 50, "monthlyMinorTick": 10,
+      "yearlyChartMin": 0, "yearlyChartMax": 1500, "yearlyMajorTick": 100, "yearlyMinorTick": 25
     }
-  ]
+  },
+  "data": {
+    "datasets": [
+      { "dataField": "rh", "label": "RH (mm)", "borderColor": "rgb(75, 192, 192)", "skipZero": true },
+      { "type": "line", "dataField": "rh_norm", "label": "RH Norm", "borderColor": "rgb(166, 166, 166)" }
+    ]
+  }
 }
 ```
 
-`skipZero: true` on a series renders `0` values as gaps (null) — used for rain, snow, sunshine where 0 means nothing happened.
+- `unit` is shown after the y-axis labels and the tooltip values; `xAxis.title` only on the `dag` timebase.
+- `majorTick` gets a label, `minorTick` only a faint grid line. The `monthly*` and `yearly*` keys override on those timebases.
+- `skipZero: true` leaves `0` values out (rain, snow, sunshine).
+- Other dataset keys are passed on to Chart.js as they are.
 
-Scale supports per-timebase overrides: `monthlyChartMin`, `monthlyChartMax`, `yearlyChartMin`, `yearlyChartMax`, `yearlyMajorTick`, etc.
+The `anychart_config` columns and JSON fields are left over from the AnyChart output (removed in 2027-01); the app no longer reads them.

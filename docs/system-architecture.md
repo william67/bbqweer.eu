@@ -142,7 +142,7 @@ Progress is tracked in the `server-tasks` table (`knmidata-sync`, `satellites-sy
 - PrimeNG v21 with Aura/blue preset
 - Hash routing (`/#/knmidata`, `/#/planetarium`)
 - Two lazy-loaded modules: `KnmiDataModule`, `PlanetariumModule`
-- AnyChart loaded via CDN (`AnyChartService` — dynamic script inject)
+- Charts: Chart.js (PrimeNG `p-chart`)
 - `zone.js` polyfill configured in `angular.json` + `provideZoneChangeDetection()` in `main.ts`
 - Production build output: `frontend/dist/frontend/browser/` — served by nginx
 

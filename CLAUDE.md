@@ -18,7 +18,7 @@ Running locally and deployed to Hetzner VPS at https://bbqweer.eu (HTTPS, Let's 
 ## Project Structure
 ```
 C:\Apps\bbqweer.eu\
-├── frontend/               — Angular 19, NgModule-based, PrimeNG v21, AnyChart
+├── frontend/               — Angular 19, NgModule-based, PrimeNG v21, Chart.js
 │   ├── src/app/
 │   │   │   ├── pages/knmidata/ — KnmiDataComponent + ForecastComponent (lazy module)
 │   │   ├── pages/planetarium/ — PlanetariumComponent (lazy module)
@@ -28,11 +28,11 @@ C:\Apps\bbqweer.eu\
 │   │   ├── pages/weathercharts/ — WeatherChartsComponent (lazy module) — public model weather maps (isobars, wind/temp/rain layers)
 │   │   ├── pages/rainradar/ — RainRadarMapComponent (lazy module) — public KNMI radar grids (precipitation, echo top, hail), Live + History, see docs/rain-radar.md
 │   │   ├── pages/file-alerts/ — FileAlertsComponent (lazy module) — traffic jam alert areas; TomTom incidents public, areas login-only
-│   │   ├── components/     — my-map-settings (Settings button + dialog of the map pages), my-knmi-anychart, my-knmi-chartjs, my-knmi-table,
+│   │   ├── components/     — my-map-settings (Settings button + dialog of the map pages), my-knmi-chartjs, my-knmi-table,
 │   │   │                     my-planetarium, login, area-manager (AreaManagerComponent — shared
 │   │   │                     draw/edit/list UI for both file_areas and strike_areas, see "Area
 │   │   │                     management" below)
-│   │   ├── services/       — radar-grid (no token), knmi-reports, forecast, anychart, local-storage,
+│   │   ├── services/       — radar-grid (no token), knmi-reports, forecast, local-storage,
 │   │   │                     stars, planetarium-calc, satellites, satellite-js,
 │   │   │                     energy-prices, solar, lightning, file-areas, strike-areas,
 │   │   │                     area.types (shared Area/AreaPoint/AreaCrudService interfaces),
@@ -253,7 +253,6 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 ## Angular Setup Notes
 - Angular 21.2, NgModule-based (NOT standalone for pages)
 - PrimeNG v21 with Aura/blue preset — configured in `app.module.ts`
-- AnyChart loaded lazily by `AnyChartService` from `https://cdn.anychart.com` (about 900 KB gzip), only when the KNMI page opens the AnyChart output. **No `<script>` tag in `index.html`** (it was there until 2026-11-01 and loaded the bundle on every page)
 - Font: Nunito (Google Fonts)
 - Hash routing (`useHash: true`) — `/#/knmidata`, `/#/planetarium`
 - `zone.js` installed and configured — required for automatic change detection after async ops
@@ -271,7 +270,6 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 ## KNMI Page — Key Patterns
 - No-flash chart updates: `[hidden]="loading && !rawRows.length"`, spinner same condition
 - `onDatasetChange`/`onTimebaseChange`: never pre-clear rows or filterOptions — execute() replaces atomically
-- AnyChart in-place update: `suspendSignalsDispatching` → `series.data()` → `resumeSignalsDispatching(true)`
 - Chart.js: only rebuild `chartOptions` when configJson/timebase changes
 - `filteredRows` is a cached property, never a getter
 - Chart height: `calc(100vh - 360px)`
@@ -339,7 +337,7 @@ shows the count with no drilldown).
 
 ## Pages / Nav
 - BBQ-weer (`/bbq`) — start page, public; BBQ score 0-10 per evening (17:00-19:00) for 7 days, via Open-Meteo. Score rules in `frontend/src/app/utils/bbq-score.ts`; place from the browser or a map pick, shared with the forecast page (`forecast_location`)
-- KNMI Data (`/knmidata`) — weather data charts + admin (Beheer menu); chart-type buttons show text labels (Tabel/AnyChart/Chart.js) with active state highlighted
+- KNMI Data (`/knmidata`) — weather data charts + admin (Beheer menu); chart-type buttons show text labels (Tabel/Chart.js) with active state highlighted
 - Weersverwachting (`/forecast`) — own lazy module (`ForecastModule`); 10-day hourly forecast via Open-Meteo (KNMI Seamless model); columns: temp, humidity, pressure, wind, rain, snow, cloud cover, radiation (GTI); location picked via Leaflet map dialog (saved in `localStorage` key `forecast_location`); Nominatim reverse geocoding resolves city name on save
 - Weerkaarten (`/weathercharts`) — public, no login; model grids (ECMWF, ICON-EU, GFS, HARMONIE) served from MongoDB by `/api/weather-maps` (rate-limited in nginx), drawn client-side (isobars, wind/temperature/rain layers, time slider, tooltip). ECMWF and GFS also as a 0.5° world grid (since 2026-12-27); ICON-EU on the new DWD layout via `weather-maps/maps/sources/dwd.py`, with a stale-source alarm (`stale_hours`). Data attribution in the Leaflet attribution control is required — keep it. Full details and memory notes: `docs/weather-charts.md`
 - Regenradar (`/rainradar`) — public, no login; menu item right after Weerkaarten. Real KNMI radar values from MongoDB (`/api/radar-grid`, rate-limited in nginx, `/frame` cached 1 h by nginx): layers Precipitation (default, with 2-hour forecast), Echo top, Hail; Live and History (14 days, date picker, rain strip), time at the top with ‹ › + play, Player dialog, click on the map for the value, Satellite/Street map button, dashed area outline of the radar picture, Settings (opacity, area outline on/off). Port of wo-ict.nl's rainradar **without** the KNMI WMS layer. Attribution "Radar: KNMI (CC-BY 4.0)" is required — keep it. See `docs/rain-radar.md`
@@ -425,7 +423,7 @@ angular.json: add `node_modules/leaflet/dist/leaflet.css` to styles array and `"
 - **MySQL case sensitivity**: table names in stored procedures and task SQL must be lowercase (Linux Docker default)
 - **knmidata-v4 `HTTP_LAST_MODIFIED`**: updated after both successful processing and date-unchanged skips — ensures `If-Modified-Since` stays current so future syncs 304 correctly. `maxSockets: 5` on axios to avoid throttling by KNMI server.
 - **config.local.ini vs config.ini**: pool helper auto-selects — never manually edit config.ini for local dev
-- **Angular budget**: initial bundle is ~1.3MB+ (PrimeNG + AnyChart + Table/Tag/ProgressBar) — budget raised to 2MB warn, this is expected
+- **Angular budget**: initial bundle is ~1.3MB+ (PrimeNG + Table/Tag/ProgressBar) — budget raised to 2MB warn, this is expected
 - **Windows live reload**: `poll: 1000` in angular.json serve options — without it, file changes may not trigger auto-reload
 - **zone.js is mandatory**: without it, async callbacks (HTTP, geolocation, timers) won't trigger change detection — pages will appear blank until a user click forces a CD cycle
 - **`docker compose restart nodejs` does NOT deploy new backend code** — nodejs is baked into a Docker image, so `restart` just restarts the old image. Always use `docker compose up -d --build nodejs` after a `git pull` to rebuild the image with the new code.

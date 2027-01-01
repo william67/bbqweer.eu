@@ -14,7 +14,6 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { MenuModule } from 'primeng/menu';
 import { TableModule } from 'primeng/table';
 import { MyKnmiTableComponent } from 'src/app/components/my-knmi-table/my-knmi-table.component';
-import { MyKnmiAnychartComponent } from 'src/app/components/my-knmi-anychart/my-knmi-anychart.component';
 import { MyKnmiChartjsComponent } from 'src/app/components/my-knmi-chartjs/my-knmi-chartjs.component';
 @NgModule({
     imports: [
@@ -32,7 +31,6 @@ import { MyKnmiChartjsComponent } from 'src/app/components/my-knmi-chartjs/my-kn
         MenuModule,
         TableModule,
         MyKnmiTableComponent,
-        MyKnmiAnychartComponent,
         MyKnmiChartjsComponent
     ],
     declarations: [KnmiDataComponent]

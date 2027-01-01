@@ -7,7 +7,6 @@
         <h5 class="m-0">KNMI Weather Data</h5>
         <div class="flex gap-2">
           <p-button icon="pi pi-table"      label="Tabel"    size="small" [outlined]="outputMode !== 'table'"    (onClick)="outputMode = 'table'"    [severity]="outputMode === 'table'    ? 'primary' : 'secondary'" />
-          <p-button icon="pi pi-chart-bar"  label="AnyChart" size="small" [outlined]="outputMode !== 'anychart'" (onClick)="outputMode = 'anychart'" [severity]="outputMode === 'anychart' ? 'primary' : 'secondary'" />
           <p-button icon="pi pi-chart-line" label="Chart.js" size="small" [outlined]="outputMode !== 'chartjs'"  (onClick)="outputMode = 'chartjs'"  [severity]="outputMode === 'chartjs'  ? 'primary' : 'secondary'" />
         </div>
       </div>
@@ -117,19 +116,6 @@
         <app-my-knmi-table [tableData]="filteredRows"></app-my-knmi-table>
       }
 
-      <!-- AnyChart output -->
-      @if (selectedReport && outputMode === 'anychart') {
-        <app-my-knmi-anychart
-          [hidden]="loading && !rawRows.length"
-          [rows]="filteredRows"
-          [configJson]="anychartConfig"
-          [title]="selectedDataset?.name"
-          [timebase]="timebase"
-          [selectedYear]="filterValues['jaar']?.toString() ?? ''"
-          [selectedMonth]="filterValues['maand']?.toString()">
-        </app-my-knmi-anychart>
-      }
-
       <!-- Chart.js output -->
       @if (selectedReport && outputMode === 'chartjs') {
         <app-my-knmi-chartjs
@@ -219,7 +205,7 @@
           </div>
           <div class="flex align-items-center gap-2">
             <p-checkbox [(ngModel)]="editDataset.chartYn" [binary]="true" inputId="ed_chartyn" />
-            <label for="ed_chartyn">Chart output (AnyChart / Chart.js)</label>
+            <label for="ed_chartyn">Chart output (Chart.js)</label>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
@@ -253,7 +239,7 @@
           </div>
           <div class="flex align-items-center gap-2">
             <p-checkbox [(ngModel)]="newDataset.chartYn" [binary]="true" inputId="nd_chartyn" />
-            <label for="nd_chartyn">Chart output (AnyChart / Chart.js)</label>
+            <label for="nd_chartyn">Chart output (Chart.js)</label>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
@@ -331,18 +317,6 @@
         </ng-template>
       </p-dialog>
 
-      <!-- ── Edit Dataset AnyChart config dialog ──────────────────────────────── -->
-      <p-dialog [(visible)]="editDatasetAnychartVisible" header="Bewerk Dataset AnyChart config" [modal]="true"
-        appendTo="body" [style]="{'width':'900px'}">
-        <textarea pTextarea [(ngModel)]="editDatasetAnychartText" rows="24"
-          style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical">
-        </textarea>
-        <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editDatasetAnychartVisible=false" />
-          <p-button label="Opslaan" [loading]="editSaving" (onClick)="saveEditDatasetAnychart()" />
-        </ng-template>
-      </p-dialog>
-
       <!-- ── Edit Dataset Chart.js config dialog ───────────────────────────────── -->
       <p-dialog [(visible)]="editDatasetChartjsVisible" header="Bewerk Dataset Chart.js config" [modal]="true"
         appendTo="body" [style]="{'width':'900px'}">
@@ -352,18 +326,6 @@
         <ng-template pTemplate="footer">
           <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editDatasetChartjsVisible=false" />
           <p-button label="Opslaan" [loading]="editSaving" (onClick)="saveEditDatasetChartjs()" />
-        </ng-template>
-      </p-dialog>
-
-      <!-- ── Edit AnyChart config dialog (report level) ────────────────────────── -->
-      <p-dialog [(visible)]="editAnychartVisible" header="Bewerk AnyChart config (rapport)" [modal]="true"
-        appendTo="body" [style]="{'width':'900px'}">
-        <textarea pTextarea [(ngModel)]="editAnychartText" rows="24"
-          style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical">
-        </textarea>
-        <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editAnychartVisible=false" />
-          <p-button label="Opslaan" [loading]="editSaving" (onClick)="saveEditAnychart()" />
         </ng-template>
       </p-dialog>
 
@@ -417,7 +379,7 @@
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard weergave</label>
-            <p-select [options]="[{label:'Tabel', value:'table'},{label:'AnyChart', value:'anychart'},{label:'Chart.js', value:'chartjs'}]"
+            <p-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]"
               optionLabel="label" optionValue="value"
               [(ngModel)]="setupModel.outputMode"
               [showClear]="true" placeholder="Kies weergave..."
@@ -435,7 +397,7 @@
       <!-- Powered by -->
       <div style="border-top:1px solid var(--surface-border);margin-top:1.5rem;padding-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;font-size:0.72rem;color:var(--text-color-secondary)">
         <span>Powered by</span>
-        <a href="https://www.anychart.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;opacity:0.7" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">AnyChart</a>
+        <a href="https://www.chartjs.org" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;opacity:0.7" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">Chart.js</a>
         <a href="https://primeng.org" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;opacity:0.7" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">PrimeNG</a>
         <a href="https://angular.dev" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;opacity:0.7" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">Angular</a>
         <a href="https://www.anthropic.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;opacity:0.7" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.7">Claude (Anthropic)</a>
@@ -483,7 +445,7 @@
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard weergave</label>
-            <p-select [options]="[{label:'Tabel', value:'table'},{label:'AnyChart', value:'anychart'},{label:'Chart.js', value:'chartjs'}]"
+            <p-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]"
                 optionLabel="label" optionValue="value"
                 [(ngModel)]="settingsModel.outputMode"
                 [showClear]="true" placeholder="Kies weergave..."

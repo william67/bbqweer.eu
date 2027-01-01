@@ -51,12 +51,11 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     filterOptions: Record<string, { value: any; label: string }[]> = {};
 
     // output
-    outputMode: 'table' | 'anychart' | 'chartjs' = 'table';
+    outputMode: 'table' | 'chartjs' = 'table';
     loading        = false;
     errorMessage:  string | null = null;
     importStatus:  string | null = null;
     timebase:      string | null = null;
-    anychartConfig: string | null = null;
     chartjsConfig:  string | null = null;
 
     // static options for mandatory filter dropdowns (shown before data loads)
@@ -107,13 +106,11 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
             { separator: true },
             { label: 'Nieuw dataset',     icon: 'pi pi-plus',        command: () => this.openNewDataset() },
             { label: 'Edit Dataset',      icon: 'pi pi-pencil',      command: () => this.openEditDataset(),         disabled: !hasDs },
-            { label: 'Edit AnyChart',     icon: 'pi pi-chart-bar',   command: () => this.openEditDatasetAnychart(), disabled: !hasDs },
             { label: 'Edit Chart.js',     icon: 'pi pi-chart-line',  command: () => this.openEditDatasetChartjs(),  disabled: !hasDs },
             { separator: true },
             { label: 'Nieuw rapport',     icon: 'pi pi-plus',        command: () => this.openNewReport(),           disabled: !hasDs },
             { label: 'Edit Report',       icon: 'pi pi-pencil',      command: () => this.openEditReport(),          disabled: !hasRp },
             { label: 'Edit Query',        icon: 'pi pi-database',    command: () => this.openEditQuery(),           disabled: !hasRp },
-            { label: 'Edit AnyChart',     icon: 'pi pi-chart-bar',   command: () => this.openEditAnychart(),        disabled: !hasRp },
             { label: 'Edit Chart.js',     icon: 'pi pi-chart-line',  command: () => this.openEditChartjs(),         disabled: !hasRp },
             { separator: true },
             { label: 'Save Config',       icon: 'pi pi-download',    command: () => this.saveConfig(),              disabled: !hasDs },
@@ -139,16 +136,12 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     editReportIsNew     = false;
     editReportVisible   = false;
     editQueryVisible    = false;
-    editAnychartVisible = false;
     editChartjsVisible  = false;
-    editDatasetAnychartVisible = false;
     editDatasetChartjsVisible  = false;
     editSaving          = false;
     editReport: any     = {};
     editQueryText       = '';
-    editAnychartText    = '';
     editChartjsText     = '';
-    editDatasetAnychartText = '';
     editDatasetChartjsText  = '';
 
     // Settings dialog
@@ -180,6 +173,7 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     openSettingsDialog() {
         const stored = this.localStorage.getData(SETTINGS_KEY);
         this.settingsModel = stored ? JSON.parse(stored) : {};
+        if (this.settingsModel.outputMode === 'anychart') this.settingsModel.outputMode = 'chartjs';
         this.settingsDialogVisible = true;
     }
 
@@ -357,7 +351,6 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     private refreshChartConfig() {
         const ds = this.selectedDataset;
         const rp = this.selectedReport;
-        this.anychartConfig = rp?.anychart_config || ds?.anychart_config || null;
         this.chartjsConfig  = rp?.chartjs_config  || ds?.chartjs_config  || null;
     }
 
@@ -617,28 +610,6 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
         });
     }
 
-    openEditAnychart() {
-        const r = this.selectedReport;
-        if (!r) return;
-        this.editAnychartText    = r.anychart_config || this.selectedDataset?.anychart_config || '';
-        this.editAnychartVisible = true;
-    }
-
-    saveEditAnychart() {
-        const r = this.selectedReport;
-        if (!r) return;
-        this.editSaving = true;
-        this.svc.updateReport(r.id, { anychart_config: this.editAnychartText || null }).subscribe({
-            next: () => {
-                this.editSaving = false;
-                this.editAnychartVisible = false;
-                r.anychart_config = this.editAnychartText || null;
-                this.anychartConfig = this.editAnychartText || null;
-            },
-            error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message; }
-        });
-    }
-
     openEditChartjs() {
         const r = this.selectedReport;
         if (!r) return;
@@ -658,28 +629,6 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
                 this.chartjsConfig = this.editChartjsText || null;
             },
             error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message; }
-        });
-    }
-
-    openEditDatasetAnychart() {
-        const ds = this.selectedDataset;
-        if (!ds) return;
-        this.editDatasetAnychartText    = ds.anychart_config || '';
-        this.editDatasetAnychartVisible = true;
-    }
-
-    saveEditDatasetAnychart() {
-        const ds = this.selectedDataset;
-        if (!ds) return;
-        this.editSaving = true;
-        this.svc.updateDataset(ds.id, { anychart_config: this.editDatasetAnychartText || null }).subscribe({
-            next: () => {
-                this.editSaving = false;
-                this.editDatasetAnychartVisible = false;
-                ds.anychart_config = this.editDatasetAnychartText || null;
-                this.refreshChartConfig();
-            },
-            error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message || 'Er is een fout opgetreden'; }
         });
     }
 
@@ -767,7 +716,6 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
                         this.selectedTimebase  = prevTb;
                         const freshDs = this.datasets.find((d: any) => d.id === prevId);
                         const freshRp = freshDs?.timebases?.find((r: any) => r.timebase === prevTb);
-                        this.anychartConfig = freshRp?.anychart_config || freshDs?.anychart_config || null;
                         this.chartjsConfig  = freshRp?.chartjs_config  || freshDs?.chartjs_config  || null;
                         this.errorMessage   = null;
                         this.importStatus  = 'Config geladen ✓';
@@ -838,7 +786,7 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
         this.setupModel = {
             datasetCode:     saved.datasetCode     ?? null,
             timebase:        saved.timebase        ?? null,
-            outputMode:      saved.outputMode      ?? null,
+            outputMode:      saved.outputMode === 'anychart' ? 'chartjs' : saved.outputMode ?? null,
             station:         saved.station         ?? null,
             neerslagstation: saved.neerslagstation ?? null,
         };
@@ -868,7 +816,7 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
                 ({ datasetCode, timebase, outputMode } = JSON.parse(stored));
             } catch { /* ignore */ }
         }
-        if (outputMode) this.outputMode = outputMode as any;
+        if (outputMode) this.outputMode = outputMode === 'table' ? 'table' : 'chartjs';
         const resolvedDs = datasetCode ? this.datasets.find((d: any) => d.code === datasetCode) : null;
         const targetId = resolvedDs?.id ?? this.datasets[0]?.id ?? null;
         if (targetId) {

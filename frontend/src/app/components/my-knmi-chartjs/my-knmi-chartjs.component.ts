@@ -2,6 +2,25 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ChartModule } from 'primeng/chart';
 
+// Light grey band on every other major step of the y-axis, counted from the bottom, behind grid and series
+const yBandsPlugin = {
+    id: 'yBands',
+    beforeDraw(chart: any, _args: unknown, options: { step?: number }) {
+        const y = chart.scales?.y;
+        const step = options?.step;
+        if (!y || !step) return;
+        const { ctx, chartArea } = chart;
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.018)';
+        for (let from = y.min; from < y.max; from += 2 * step) {
+            const top    = y.getPixelForValue(Math.min(from + step, y.max));
+            const bottom = y.getPixelForValue(from);
+            ctx.fillRect(chartArea.left, top, chartArea.width, bottom - top);
+        }
+        ctx.restore();
+    },
+};
+
 @Component({
     selector: 'app-my-knmi-chartjs',
     standalone: true,
@@ -21,6 +40,7 @@ export class MyKnmiChartjsComponent implements OnChanges {
     chartData:    any = null;
     chartOptions: any = null;
     noDataMessage: string | null = null;
+    readonly chartPlugins = [yBandsPlugin];
 
     private lastConfigJson: string | null = null;
     private lastTimebase: string | null | undefined = undefined;
@@ -143,11 +163,19 @@ export class MyKnmiChartjsComponent implements OnChanges {
 
         this.chartType = (cfg.type || 'line') as any;
 
-        const datasets = (cfg.data?.datasets || []).map((ds: any) => ({
+        // Markers differ per line so the series can be told apart without colour
+        const markers = ['rect', 'triangle', 'circle', 'rectRot', 'star'];
+        const datasets = (cfg.data?.datasets || []).map((ds: any, i: number) => ({
             ...ds,
-            data:        chartRows.map((r: any) => r[ds.dataField] ?? null),
+            data:        chartRows.map((r: any) => {
+                const v = r[ds.dataField] ?? null;
+                return ds.skipZero && v !== null && +v === 0 ? null : v;
+            }),
+            // lower order is drawn on top: keep norm lines above the bars
+            order:       ds.order       ?? ((ds.type || this.chartType) === 'line' ? 0 : 1),
             tension:     ds.tension     ?? 0,
-            pointRadius: ds.pointRadius ?? 3,
+            pointStyle:  ds.pointStyle  ?? markers[i % markers.length],
+            pointRadius: ds.pointRadius ?? 2,
             borderWidth: ds.borderWidth ?? 2,
             fill:        ds.fill        ?? false,
         }));
@@ -159,35 +187,65 @@ export class MyKnmiChartjsComponent implements OnChanges {
         this.lastTimebase   = this.timebase;
 
         if (configChanged || !this.chartOptions) {
-            const scale    = cfg.yAxis?.scale;
-            const isYearly = this.timebase === 'jaar';
-            const monthly  = isMonthly && scale && (scale.monthlyChartMin != null || scale.monthlyChartMax != null);
-            const yearly   = isYearly  && scale && (scale.yearlyChartMin  != null || scale.yearlyChartMax  != null);
-            const yMin = yearly ? (scale.yearlyChartMin ?? scale.chartMin) : monthly ? (scale.monthlyChartMin ?? scale.chartMin) : (cfg.chartMin ?? cfg.options?.scales?.y?.min ?? scale?.chartMin ?? undefined);
-            const yMax = yearly ? (scale.yearlyChartMax ?? scale.chartMax) : monthly ? (scale.monthlyChartMax ?? scale.chartMax) : (cfg.chartMax ?? cfg.options?.scales?.y?.max ?? scale?.chartMax ?? undefined);
-
-            this.chartOptions = {
-                responsive:          true,
-                maintainAspectRatio: false,
-                animation:           false,
-                plugins: {
-                    legend:  { labels: { color: '#495057' } },
-                    tooltip: { mode: 'index', intersect: false },
-                    ...(this.title ? { title: { display: true, text: this.title, color: '#495057' } } : {}),
-                },
-                scales: {
-                    x: {
-                        ticks: { color: '#6c757d', maxRotation: 0 },
-                        grid:  { color: 'rgba(0,0,0,0.05)' },
-                    },
-                    y: {
-                        ticks: { color: '#6c757d' },
-                        grid:  { color: 'rgba(0,0,0,0.05)' },
-                        ...(yMin != null ? { min: yMin } : {}),
-                        ...(yMax != null ? { max: yMax } : {}),
-                    }
-                }
-            };
+            this.chartOptions = this.buildOptions(cfg, datasets.length);
         }
+    }
+
+    private buildOptions(cfg: any, seriesCount: number): any {
+        const scale = cfg.yAxis?.scale ?? {};
+        // Monthly and yearly totals have their own range: 'monthlyChartMax', 'yearlyMajorTick', ...
+        const prefix = this.timebase === 'maand' ? 'monthly' : this.timebase === 'jaar' ? 'yearly' : null;
+        const pick = (key: string): number | undefined =>
+            (prefix ? scale[prefix + key[0].toUpperCase() + key.slice(1)] : undefined) ?? scale[key] ?? undefined;
+
+        const yMin  = pick('chartMin');
+        const yMax  = pick('chartMax');
+        const major = pick('majorTick');
+        const minor = pick('minorTick');
+        const isMajor = (v: number) => !!major && Math.abs(v / major - Math.round(v / major)) < 1e-6;
+        const withUnit = (v: number) => v.toLocaleString('nl-NL') + (cfg.unit ? ` ${cfg.unit}` : '');
+        const axisTitle = (text: string | undefined) =>
+            text ? { title: { display: true, text, color: '#6c757d' } } : {};
+
+        return {
+            responsive:          true,
+            maintainAspectRatio: false,
+            animation:           false,
+            plugins: {
+                yBands:  { step: major },
+                legend:  { display: seriesCount > 1, labels: { color: '#495057', usePointStyle: true } },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        label: (item: any) => `${item.dataset.label}: ${withUnit(item.parsed.y)}`,
+                    },
+                },
+                ...(this.title ? { title: { display: true, text: this.title, color: '#495057' } } : {}),
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#6c757d', maxRotation: 0 },
+                    // Same layout as a bar chart for lines too: grid lines between the slots, points in the middle
+                    offset: true,
+                    grid:  { color: 'rgba(0,0,0,0.18)', offset: true },
+                    ...axisTitle(this.timebase === 'dag' ? cfg.xAxis?.title : undefined),
+                },
+                y: {
+                    ticks: {
+                        color: '#6c757d',
+                        // A tick per minor step (grid line), a label only on the major steps
+                        ...(minor ? { stepSize: minor, maxTicksLimit: 1000, autoSkip: false } : {}),
+                        callback: (value: any) => !minor || isMajor(+value) ? withUnit(+value) : '',
+                    },
+                    grid: {
+                        color: (ctx: any) => !minor || isMajor(ctx.tick?.value) ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.08)',
+                    },
+                    ...axisTitle(cfg.yAxis?.title),
+                    ...(yMin != null ? { min: yMin } : {}),
+                    ...(yMax != null ? { max: yMax } : {}),
+                }
+            }
+        };
     }
 }
