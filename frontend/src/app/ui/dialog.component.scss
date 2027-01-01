@@ -1,0 +1,49 @@
+:host { display: none; }
+
+.app-dialog {
+    display: flex;
+    flex-direction: column;
+    max-width: 95vw;
+    max-height: 90dvh;
+    background: var(--p-surface-0);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    color: var(--text-color);
+    outline: none;
+}
+
+.app-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1.25rem;
+
+    &.movable { cursor: move; }
+}
+
+.app-dialog-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.app-dialog-close { margin-left: auto; flex: none; cursor: pointer; }
+
+.app-dialog-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 1.25rem 1.25rem;
+}
+
+.app-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0 1.25rem 1.25rem;
+
+    &:empty { display: none; }
+}

@@ -108,7 +108,7 @@
     box-shadow: none;
     padding: 0;
 }
-:host ::ng-deep .wc-toolbar .p-select,
+:host ::ng-deep .wc-toolbar app-select,
 :host ::ng-deep .wc-toolbar .mat-mdc-button-base {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     height: 2.25rem;                                 /* flat: the dropdowns and the Settings button are equally high */
@@ -195,7 +195,7 @@
     .wc-nav { width: 2.1rem; height: 2.1rem; }
     .wc-toolbar { left: 50px; max-width: calc(100% - 56px); }
     .wc-tb-row { gap: 6px; }
-    :host ::ng-deep .wc-toolbar .p-select { min-width: 7.5rem !important; }
+    :host ::ng-deep .wc-toolbar app-select { min-width: 7.5rem !important; }
 }
 
 /* the info panel is hidden on a narrow map, but an error message has to stay visible */

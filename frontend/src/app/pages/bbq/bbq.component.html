@@ -94,11 +94,10 @@
   </p>
 </div>
 
-<p-dialog header="Plaats kiezen" [(visible)]="mapDialogVisible" [modal]="true" [style]="{ width: 'min(600px, 95vw)' }"
-  (onShow)="onMapShow()" (onHide)="destroyMap()">
+<app-dialog header="Plaats kiezen" [(visible)]="mapDialogVisible" [modal]="true" width="min(600px, 95vw)" (shown)="onMapShow()" (hidden)="destroyMap()">
   <div #mapEl class="map"></div>
-  <ng-template pTemplate="footer">
+  <ng-container ngProjectAs="[app-footer]">
     <button matButton="filled" type="button" class="btn-secondary" (click)="mapDialogVisible = false">Annuleren</button>
     <button matButton="filled" type="button" (click)="confirmMap()"><i class="pi pi-check"></i> Opslaan</button>
-  </ng-template>
-</p-dialog>
+  </ng-container>
+</app-dialog>

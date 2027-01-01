@@ -1,0 +1,16 @@
+<ng-template #panel>
+  <div class="app-dialog" [class]="styleClass()" role="dialog" tabindex="-1" [attr.aria-modal]="modal()" [attr.aria-labelledby]="header() ? titleId : null"
+       [style.width]="width()" [style.height]="height()" [cdkTrapFocus]="modal()"
+       cdkDrag cdkDragBoundary=".cdk-global-overlay-wrapper" [cdkDragDisabled]="!draggable()">
+    <div class="app-dialog-header" cdkDragHandle [cdkDragHandleDisabled]="!draggable()" [class.movable]="draggable()">
+      @if (header()) { <span class="app-dialog-title" [id]="titleId">{{ header() }}</span> }
+      <ng-content select="[app-header]"></ng-content>
+      @if (closable()) {
+        <button matButton type="button" class="app-dialog-close btn-secondary btn-sm btn-icon" aria-label="Sluiten"
+                (mousedown)="$event.stopPropagation()" (click)="close()"><i class="pi pi-times"></i></button>
+      }
+    </div>
+    <div class="app-dialog-content"><ng-content></ng-content></div>
+    <div class="app-dialog-footer"><ng-content select="[app-footer]"></ng-content></div>
+  </div>
+</ng-template>

@@ -41,7 +41,7 @@
                         <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="inv.maxAcW" min="0" max="50000" step="100" suffix=" W" /></mat-form-field>
                     </div>
                     <span class="inv-summary">{{ invTotalPanels(ii) }} panelen &mdash; {{ invTotalWp(ii) | number }} Wp</span>
-                    <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="cfg.inverters.length === 1" (click)="$event.stopPropagation(); removeInverter(ii)" pTooltip="Verwijder omvormer"><i class="pi pi-trash"></i></button>
+                    <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="cfg.inverters.length === 1" (click)="$event.stopPropagation(); removeInverter(ii)" matTooltipPosition="right" matTooltip="Verwijder omvormer"><i class="pi pi-trash"></i></button>
                 </div>
 
                 <!-- Collapsible body -->
@@ -82,7 +82,7 @@
                                     </td>
                                     <td class="td-total">{{ arr.panels * arr.wp | number }} Wp</td>
                                     <td class="td-remove">
-                                        <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="inv.arrays.length === 1" (click)="removeArray(ii, ai)" pTooltip="Verwijder array"><i class="pi pi-trash"></i></button>
+                                        <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="inv.arrays.length === 1" (click)="removeArray(ii, ai)" matTooltipPosition="right" matTooltip="Verwijder array"><i class="pi pi-trash"></i></button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -223,10 +223,7 @@
             <div class="backtest-controls">
                 <div class="config-field">
                     <label>Station</label>
-                    <p-select [options]="stationOptions" [(ngModel)]="backtestStn"
-                        [filter]="true" filterBy="label"
-                        placeholder="Kies station"
-                        optionLabel="label" optionValue="value"></p-select>
+                    <app-select [options]="stationOptions" [(ngModel)]="backtestStn" filter placeholder="Kies station" optionLabel="label" optionValue="value"></app-select>
                 </div>
                 <div class="config-field">
                     <label>Datum</label>
@@ -301,17 +298,16 @@
 </div>
 
 <!-- Location map dialog -->
-<p-dialog header="Locatie kiezen" [(visible)]="mapDialogVisible" [modal]="true"
-    [style]="{'width':'600px'}" (onShow)="onLocationDialogShow()" (onHide)="onLocationDialogHide()">
+<app-dialog header="Locatie kiezen" [(visible)]="mapDialogVisible" [modal]="true" width="600px" (shown)="onLocationDialogShow()" (hidden)="onLocationDialogHide()">
 
     <div #locationMapEl class="location-map"></div>
     <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-color-secondary)">
         Klik op de kaart om een locatie te kiezen.
     </div>
 
-    <ng-template pTemplate="footer">
+    <ng-container ngProjectAs="[app-footer]">
         <button matButton="filled" type="button" class="btn-secondary" (click)="cancelLocation()"><i class="pi pi-times"></i> Annuleren</button>
         <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
-    </ng-template>
+    </ng-container>
 
-</p-dialog>
+</app-dialog>

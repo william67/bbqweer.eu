@@ -98,15 +98,8 @@
     display: block;
 }
 
-.p-fluid .field .p-inputtext,
-.p-fluid .field .p-select,
-.p-fluid .field p-inputnumber,
-.p-fluid .field p-inputnumber .p-inputnumber,
-.p-fluid .field p-inputnumber input {
+.p-fluid .field app-select {
     width: 100%;
-}
-.p-select-panel .p-select-filter-container {
-    margin-top: 10px; // Adjust the margin value as needed
 }
 
 // Table header: light grey background.
@@ -140,9 +133,9 @@
 
 
 /* The floating map dialogs (player, map settings): no focus ring around the close cross and the buttons after a click or an open */
-.map-dialog .p-dialog-close-button:focus,
-.map-dialog .p-dialog-close-button:focus-visible,
-.map-dialog .p-button:focus:not(:focus-visible) {
+.map-dialog .app-dialog-close:focus,
+.map-dialog .app-dialog-close:focus-visible,
+.map-dialog .mat-mdc-button-base:focus:not(:focus-visible) {
     outline: none;
     box-shadow: none;
 }

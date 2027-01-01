@@ -3,8 +3,6 @@ import { Component, AfterViewInit, ViewChild, ElementRef, OnDestroy } from '@ang
 import { CommonModule, SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { SelectModule } from 'primeng/select';
-import { DialogModule } from 'primeng/dialog';
 import * as L from 'leaflet';
 import { StarsService, Star } from 'src/app/services/stars.service';
 import { PlanetariumCalcService, PlanetInfo } from 'src/app/services/planetarium-calc.service';
@@ -26,7 +24,7 @@ interface PlottedStar { star: Star; x: number; y: number; hitR: number; }
 @Component({
     selector: 'app-my-planetarium',
     standalone: true,
-    imports: [CommonModule, FormsModule, UiModule, SlicePipe, SelectModule, DialogModule],
+    imports: [CommonModule, FormsModule, UiModule, SlicePipe],
     templateUrl: './my-planetarium.component.html',
     styleUrls: ['./my-planetarium.component.css']
 })

@@ -1,4 +1,3 @@
-<p-toast></p-toast>
 <div class="layout-topbar">
     <div class="topbar-left">
         <a class="topbar-logo" [routerLink]="['/']">
@@ -30,8 +29,8 @@
         <a class="topbar-nav-link" [routerLink]="['/lightning']" routerLinkActive="active">
             <i class="pi pi-bolt mr-2"></i>Bliksem
             <span class="lightning-index-badge"
-                pTooltip="Central Europe bliksem-index: totaal aantal strikes laatste 10 minuten / aantal actieve strikes laatste 30 seconden"
-                tooltipPosition="bottom">{{ lightningTotal }} / {{ lightningActive }}</span>
+                matTooltip="Central Europe bliksem-index: totaal aantal strikes laatste 10 minuten / aantal actieve strikes laatste 30 seconden"
+                matTooltipPosition="below">{{ lightningTotal }} / {{ lightningActive }}</span>
         </a>
         <a class="topbar-nav-link" [routerLink]="['/knmidata']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
             <i class="pi pi-chart-bar mr-2"></i>KNMI Data

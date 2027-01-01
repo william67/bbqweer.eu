@@ -1,0 +1,42 @@
+<div #trigger #origin="cdkOverlayOrigin" cdkOverlayOrigin class="trigger" role="combobox" aria-haspopup="listbox"
+     [attr.tabindex]="disabled ? -1 : 0" [attr.aria-expanded]="open" [attr.aria-disabled]="disabled"
+     [class.open]="open" [class.disabled]="disabled" (click)="toggle()" (keydown)="onKey($event)">
+  <span class="label" [class.placeholder]="!selected">
+    @if (selected && selectedTemplate()) {
+      <ng-container [ngTemplateOutlet]="selectedTemplate()!" [ngTemplateOutletContext]="{ $implicit: selected }"></ng-container>
+    } @else {
+      {{ selected ? label(selected) : placeholder() || ' ' }}
+    }
+  </span>
+  @if (clearable() && hasValue && !disabled) {
+    <i class="pi pi-times clear" aria-label="Wissen" (click)="clear($event)"></i>
+  }
+  <i class="pi pi-chevron-down arrow"></i>
+</div>
+
+<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open"
+             [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayMinWidth]="width"
+             (attach)="attached()" (detach)="close()" (overlayOutsideClick)="outside($event)">
+  <div class="panel">
+    @if (filter()) {
+      <div class="search">
+        <input #search type="text" autocomplete="off" aria-label="Zoeken" [value]="query" (input)="filtered(search.value)" (keydown)="onKey($event)">
+        <i class="pi pi-search"></i>
+      </div>
+    }
+    <ul #list class="list" role="listbox">
+      @for (option of shown; track $index) {
+        <li role="option" [attr.aria-selected]="option[optionValue()] === value" [class.selected]="option[optionValue()] === value"
+            [class.active]="$index === active" (mouseenter)="active = $index" (mousedown)="$event.preventDefault()" (click)="pick(option)">
+          @if (itemTemplate()) {
+            <ng-container [ngTemplateOutlet]="itemTemplate()!" [ngTemplateOutletContext]="{ $implicit: option }"></ng-container>
+          } @else {
+            {{ label(option) }}
+          }
+        </li>
+      } @empty {
+        <li class="empty">Geen resultaten</li>
+      }
+    </ul>
+  </div>
+</ng-template>

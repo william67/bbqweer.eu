@@ -1,7 +1,5 @@
 import { UiModule } from 'src/app/ui/ui.module';
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { DialogModule } from 'primeng/dialog';
-import { TooltipModule } from 'primeng/tooltip';
 import * as L from 'leaflet';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import {
@@ -20,7 +18,7 @@ import {
 // Settings of the page itself go between the tags and appear in the dialog above the Reset button (see the rain radar: Area).
 @Component({
     selector: 'app-my-map-settings',
-    imports: [UiModule, DialogModule, TooltipModule],
+    imports: [UiModule],
     templateUrl: './my-map-settings.component.html',
     styleUrls: ['./my-map-settings.component.css']
 })

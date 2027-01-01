@@ -25,8 +25,8 @@
     <span class="pill-label">actief / zichtbaar</span>
     <span class="divider"></span>
     <span class="delay-chip"
-          [pTooltip]="delayTooltip"
-          tooltipPosition="bottom">~{{ avgDelayMs }}ms</span>
+          [matTooltip]="delayTooltip"
+          matTooltipPosition="below">~{{ avgDelayMs }}ms</span>
     <span class="pill-label">vertraging</span>
     @if (lastStrikeMs) {
       <span class="divider"></span>

@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { MenuItem } from 'primeng/api';
+import { MenuItem } from 'src/app/ui/menu-item';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';

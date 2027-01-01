@@ -19,38 +19,28 @@
 
         <div style="display:flex;flex-direction:column">
           <label class="text-xs text-color-secondary mb-1">Categorie</label>
-          <p-select [options]="categories" optionLabel="name" optionValue="id"
-            [(ngModel)]="selectedCategoryId" (onChange)="onCategoryChange()"
-            [showClear]="true" placeholder="Alle categorieën"
-            [style]="{'width':'160px'}">
-          </p-select>
+          <app-select [options]="categories" optionLabel="name" optionValue="id" [(ngModel)]="selectedCategoryId" (changed)="onCategoryChange()" clearable placeholder="Alle categorieën" style="width:160px">
+          </app-select>
         </div>
 
         <div style="display:flex;flex-direction:column">
           <label class="text-xs text-color-secondary mb-1">Dataset</label>
-          <p-select [options]="filteredDatasets" optionLabel="name" optionValue="id"
-            [(ngModel)]="selectedDatasetId" (onChange)="onDatasetChange()"
-            placeholder="Kies dataset..." [style]="{'width':'180px'}">
-          </p-select>
+          <app-select [options]="filteredDatasets" optionLabel="name" optionValue="id" [(ngModel)]="selectedDatasetId" (changed)="onDatasetChange()" placeholder="Kies dataset..." style="width:180px">
+          </app-select>
         </div>
 
         <!-- Timebase dropdown — only show when timebases are available for selected dataset -->
         @if (availableTimebases.length) {
           <div style="display:flex;flex-direction:column">
             <label class="text-xs text-color-secondary mb-1">Tijdsbasis</label>
-            <p-select [options]="availableTimebases"
-              [optionLabel]="'timebase'"
-              optionValue="timebase"
-              [(ngModel)]="selectedTimebase"
-              (onChange)="onTimebaseChange($event.value)"
-              [style]="{'width':'140px'}">
-              <ng-template pTemplate="selectedItem" let-tb>
+            <app-select [options]="availableTimebases" [optionLabel]="'timebase'" optionValue="timebase" [(ngModel)]="selectedTimebase" (changed)="onTimebaseChange($event)" style="width:140px">
+              <ng-template #selectedItem let-tb>
                 {{ timebaseLabels[tb.timebase] || tb.timebase }}
               </ng-template>
-              <ng-template pTemplate="item" let-tb>
+              <ng-template #item let-tb>
                 {{ timebaseLabels[tb.timebase] || tb.timebase }}
               </ng-template>
-            </p-select>
+            </app-select>
           </div>
         }
 
@@ -62,17 +52,8 @@
               @if (f.isMandatory) { <span style="color:var(--red-500)">*</span> }
               @else { <span style="font-size:0.7rem">(optioneel)</span> }
             </label>
-            <p-select
-              [options]="filterOptions[f.type] || []"
-              optionLabel="label" optionValue="value"
-              [(ngModel)]="filterValues[f.type]"
-              [showClear]="true"
-              [placeholder]="'Alle ' + f.plural"
-              [filter]="f.hasSearch"
-              [resetFilterOnHide]="true"
-              (onChange)="onFilterChange(f.type)"
-              [style]="{'width': f.width}">
-            </p-select>
+            <app-select [options]="filterOptions[f.type] || []" optionLabel="label" optionValue="value" [(ngModel)]="filterValues[f.type]" clearable [placeholder]="'Alle ' + f.plural" [filter]="f.hasSearch" (changed)="onFilterChange(f.type)" [style.width]="f.width">
+            </app-select>
           </div>
         }
 
@@ -83,8 +64,16 @@
             <button matButton="filled" type="button" class="btn-help btn-sm" [disabled]="!rawRows.length" (click)="exportExcel()"><i class="pi pi-upload"></i> Export</button>
             <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openSettingsDialog()"><i class="pi pi-sliders-h"></i> Standaard instellingen</button>
             @if (authService.isLoggedIn) {
-              <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="adminMenu.toggle($event)"><i class="pi pi-cog"></i> Beheer</button>
-              <p-menu #adminMenu [model]="adminMenuItems" [popup]="true" appendTo="body" />
+              <button matButton="filled" type="button" class="btn-secondary btn-sm" [matMenuTriggerFor]="adminMenu"><i class="pi pi-cog"></i> Beheer</button>
+              <mat-menu #adminMenu="matMenu">
+                @for (item of adminMenuItems; track $index) {
+                  @if (item.separator) {
+                    <mat-divider></mat-divider>
+                  } @else {
+                    <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()"><i [class]="item.icon"></i><span>{{ item.label }}</span></button>
+                  }
+                }
+              </mat-menu>
             }
             <input #configFileInput type="file" accept=".json" style="display:none" (change)="onConfigFileSelected($event)" />
           </div>
@@ -135,8 +124,7 @@
       }
 
       <!-- ── New Category dialog ───────────────────────────────────────────────── -->
-      <p-dialog [(visible)]="newCategoryVisible" header="Nieuwe categorie" [modal]="true"
-        appendTo="body" [style]="{'width':'360px'}">
+      <app-dialog [(visible)]="newCategoryVisible" header="Nieuwe categorie" [modal]="true" width="360px">
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code</label>
@@ -151,15 +139,14 @@
             <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="newCategory.sort_order" /></mat-form-field>
           </div>
         </div>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="newCategoryVisible=false">Annuleren</button>
           <button matButton="filled" type="button" [disabled]="(!newCategory.name) || newCategorySaving" (click)="saveNewCategory()">@if (newCategorySaving) {<i class="pi pi-spin pi-spinner"></i>} Aanmaken</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- ── Edit Category dialog ───────────────────────────────────────────────── -->
-      <p-dialog [(visible)]="editCategoryVisible" header="Bewerk categorie" [modal]="true"
-        appendTo="body" [style]="{'width':'360px'}">
+      <app-dialog [(visible)]="editCategoryVisible" header="Bewerk categorie" [modal]="true" width="360px">
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code</label>
@@ -174,15 +161,14 @@
             <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editCategory.sort_order" /></mat-form-field>
           </div>
         </div>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editCategoryVisible=false">Annuleren</button>
           <button matButton="filled" type="button" [disabled]="(!editCategory.name) || editSaving" (click)="saveEditCategory()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- ── Edit Dataset dialog ───────────────────────────────────────────────── -->
-      <p-dialog [(visible)]="editDatasetVisible" header="Bewerk dataset" [modal]="true"
-        appendTo="body" [style]="{'width':'420px'}">
+      <app-dialog [(visible)]="editDatasetVisible" header="Bewerk dataset" [modal]="true" width="420px">
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
@@ -194,10 +180,8 @@
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Categorie</label>
-            <p-select [options]="categories" optionLabel="name" optionValue="id"
-              [(ngModel)]="editDataset.category_id" appendTo="body" [style]="{'width':'100%'}"
-              [showClear]="true" placeholder="Kies categorie...">
-            </p-select>
+            <app-select [options]="categories" optionLabel="name" optionValue="id" [(ngModel)]="editDataset.category_id" style="width:100%" clearable placeholder="Kies categorie...">
+            </app-select>
           </div>
           <div class="flex align-items-center gap-2">
             <mat-checkbox id="ed_chartyn" [(ngModel)]="editDataset.chartYn"></mat-checkbox>
@@ -208,15 +192,14 @@
             <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editDataset.sort_order" /></mat-form-field>
           </div>
         </div>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editDatasetVisible=false">Annuleren</button>
           <button matButton="filled" type="button" [disabled]="(!editDataset.name) || editSaving" (click)="saveEditDataset()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- ── New Dataset dialog ────────────────────────────────────────────────── -->
-      <p-dialog [(visible)]="newDatasetVisible" header="Nieuw dataset" [modal]="true"
-        appendTo="body" [style]="{'width':'420px'}">
+      <app-dialog [(visible)]="newDatasetVisible" header="Nieuw dataset" [modal]="true" width="420px">
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code <span class="text-color-secondary" style="font-size:0.75rem">(unieke sleutel, bijv. temperatuur)</span></label>
@@ -228,10 +211,8 @@
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Categorie</label>
-            <p-select [options]="categories" optionLabel="name" optionValue="id"
-              [(ngModel)]="newDataset.category_id" appendTo="body" [style]="{'width':'100%'}"
-              [showClear]="true" placeholder="Kies categorie...">
-            </p-select>
+            <app-select [options]="categories" optionLabel="name" optionValue="id" [(ngModel)]="newDataset.category_id" style="width:100%" clearable placeholder="Kies categorie...">
+            </app-select>
           </div>
           <div class="flex align-items-center gap-2">
             <mat-checkbox id="nd_chartyn" [(ngModel)]="newDataset.chartYn"></mat-checkbox>
@@ -242,15 +223,14 @@
             <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="newDataset.sort_order" /></mat-form-field>
           </div>
         </div>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="newDatasetVisible=false">Annuleren</button>
           <button matButton="filled" type="button" [disabled]="(!newDataset.name) || newDatasetSaving" (click)="saveNewDataset()">@if (newDatasetSaving) {<i class="pi pi-spin pi-spinner"></i>} Aanmaken</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- ── Edit Report dialog ─────────────────────────────────────────────── -->
-      <p-dialog [(visible)]="editReportVisible" [header]="editReportIsNew ? 'Nieuw rapport' : 'Bewerk rapport'" [modal]="true"
-        appendTo="body" [style]="{'width':'620px'}">
+      <app-dialog [(visible)]="editReportVisible" [header]="editReportIsNew ? 'Nieuw rapport' : 'Bewerk rapport'" [modal]="true" width="620px">
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
@@ -258,9 +238,8 @@
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Tijdsbasis</label>
-            <p-select [options]="timebaseOptions" optionLabel="label" optionValue="value"
-              [(ngModel)]="editReport.timebase" appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="timebaseOptions" optionLabel="label" optionValue="value" [(ngModel)]="editReport.timebase" style="width:100%">
+            </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
@@ -272,7 +251,7 @@
             <div class="flex align-items-center justify-content-between">
               <label class="text-sm font-medium">Filters</label>
               @if (!editReportIsNew) {
-                <button matButton type="button" class="btn-secondary btn-sm" pTooltip="Laad kolomnamen uit de query" (click)="loadReportColumns()"><i class="pi pi-refresh"></i> Kolommen laden</button>
+                <button matButton type="button" class="btn-secondary btn-sm" matTooltipPosition="right" matTooltip="Laad kolomnamen uit de query" (click)="loadReportColumns()"><i class="pi pi-refresh"></i> Kolommen laden</button>
               }
             </div>
             <div style="display:grid;grid-template-columns:130px 1fr 90px;gap:0.4rem 0.75rem;align-items:center">
@@ -281,105 +260,81 @@
               <span class="text-xs text-color-secondary font-medium">Verplicht</span>
               @for (ft of filterTypes; track ft.type) {
                 <span class="text-sm">{{ ft.label }}</span>
-                <p-select [options]="reportColumnOptions" optionLabel="label" optionValue="value"
-                  [(ngModel)]="editReport['fieldName_' + ft.type]"
-                  [showClear]="true" placeholder="— niet actief —"
-                  appendTo="body" [style]="{'width':'100%'}"
-                  (onChange)="onEditReportFieldNameChange(ft.type)">
-                </p-select>
+                <app-select [options]="reportColumnOptions" optionLabel="label" optionValue="value" [(ngModel)]="editReport['fieldName_' + ft.type]" clearable placeholder="— niet actief —" style="width:100%" (changed)="onEditReportFieldNameChange(ft.type)">
+                </app-select>
                 <mat-checkbox [id]="'fi_' + ft.type" [(ngModel)]="editReport['input_' + ft.type]" [disabled]="!editReport['fieldName_' + ft.type]"></mat-checkbox>
               }
             </div>
           </div>
         </div>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editReportVisible=false">Annuleren</button>
           <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditReport()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- ── Edit Query dialog ───────────────────────────────────────────────── -->
-      <p-dialog [(visible)]="editQueryVisible" header="Bewerk query" [modal]="true"
-        appendTo="body" [style]="{'width':'900px'}">
+      <app-dialog [(visible)]="editQueryVisible" header="Bewerk query" [modal]="true" width="900px">
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editQueryText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical;white-space:pre"></textarea></mat-form-field>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editQueryVisible=false">Annuleren</button>
           <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditQuery()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- ── Edit Dataset Chart.js config dialog ───────────────────────────────── -->
-      <p-dialog [(visible)]="editDatasetChartjsVisible" header="Bewerk Dataset Chart.js config" [modal]="true"
-        appendTo="body" [style]="{'width':'900px'}">
+      <app-dialog [(visible)]="editDatasetChartjsVisible" header="Bewerk Dataset Chart.js config" [modal]="true" width="900px">
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editDatasetChartjsText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical"></textarea></mat-form-field>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editDatasetChartjsVisible=false">Annuleren</button>
           <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditDatasetChartjs()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- ── Edit Chart.js config dialog (report level) ───────────────────────── -->
-      <p-dialog [(visible)]="editChartjsVisible" header="Bewerk Chart.js config (rapport)" [modal]="true"
-        appendTo="body" [style]="{'width':'900px'}">
+      <app-dialog [(visible)]="editChartjsVisible" header="Bewerk Chart.js config (rapport)" [modal]="true" width="900px">
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editChartjsText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical"></textarea></mat-form-field>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editChartjsVisible=false">Annuleren</button>
           <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditChartjs()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- ── Setup dialog ──────────────────────────────────────────────────────── -->
-      <p-dialog [(visible)]="setupVisible" header="Standaard instellingen" [modal]="true"
-        appendTo="body" [style]="{'width':'400px'}">
+      <app-dialog [(visible)]="setupVisible" header="Standaard instellingen" [modal]="true" width="400px">
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard dataset</label>
-            <p-select [options]="datasets" optionLabel="name" optionValue="code"
-              [(ngModel)]="setupModel.datasetCode"
-              [showClear]="true" placeholder="Kies dataset..."
-              appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="datasets" optionLabel="name" optionValue="code" [(ngModel)]="setupModel.datasetCode" clearable placeholder="Kies dataset..." style="width:100%">
+            </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard tijdsbasis</label>
-            <p-select [options]="setupDatasetTimebases" optionLabel="label" optionValue="value"
-              [(ngModel)]="setupModel.timebase"
-              [showClear]="true" placeholder="Kies tijdsbasis..."
-              appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="setupDatasetTimebases" optionLabel="label" optionValue="value" [(ngModel)]="setupModel.timebase" clearable placeholder="Kies tijdsbasis..." style="width:100%">
+            </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard station</label>
-            <p-select [options]="stations" optionLabel="omschrijving" optionValue="code"
-              [(ngModel)]="setupModel.station"
-              [showClear]="true" [filter]="true" placeholder="Kies station..."
-              appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="stations" optionLabel="omschrijving" optionValue="code" [(ngModel)]="setupModel.station" clearable filter placeholder="Kies station..." style="width:100%">
+            </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard neerslagstation</label>
-            <p-select [options]="neerslagstations" optionLabel="omschrijving" optionValue="code"
-              [(ngModel)]="setupModel.neerslagstation"
-              [showClear]="true" [filter]="true" placeholder="Kies neerslagstation..."
-              appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="neerslagstations" optionLabel="omschrijving" optionValue="code" [(ngModel)]="setupModel.neerslagstation" clearable filter placeholder="Kies neerslagstation..." style="width:100%">
+            </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard weergave</label>
-            <p-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]"
-              optionLabel="label" optionValue="value"
-              [(ngModel)]="setupModel.outputMode"
-              [showClear]="true" placeholder="Kies weergave..."
-              appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]" optionLabel="label" optionValue="value" [(ngModel)]="setupModel.outputMode" clearable placeholder="Kies weergave..." style="width:100%">
+            </app-select>
           </div>
           <p class="text-xs text-color-secondary m-0">Jaar, maand, dag, week en decade worden automatisch ingesteld op vandaag.</p>
         </div>
-        <ng-template pTemplate="footer">
+        <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="setupVisible=false">Annuleren</button>
           <button matButton="filled" type="button" (click)="saveSetup()">Opslaan</button>
-        </ng-template>
-      </p-dialog>
+        </ng-container>
+      </app-dialog>
 
       <!-- Powered by -->
       <div style="border-top:1px solid var(--surface-border);margin-top:1.5rem;padding-top:0.5rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;font-size:0.72rem;color:var(--text-color-secondary)">
@@ -396,53 +351,37 @@
 </div>
 
 <!-- Settings dialog -->
-<p-dialog [(visible)]="settingsDialogVisible" [style]="{width: '420px'}" header="Standaard instellingen" [modal]="true" appendTo="body">
+<app-dialog [(visible)]="settingsDialogVisible" width="420px" header="Standaard instellingen" [modal]="true">
     <div class="flex flex-column gap-3 pt-2">
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard dataset</label>
-            <p-select [options]="datasets" optionLabel="name" optionValue="code"
-                [(ngModel)]="settingsModel.datasetCode"
-                [showClear]="true" placeholder="Kies dataset..."
-                appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="datasets" optionLabel="name" optionValue="code" [(ngModel)]="settingsModel.datasetCode" clearable placeholder="Kies dataset..." style="width:100%">
+            </app-select>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard tijdsbasis</label>
-            <p-select [options]="timebaseOptions" optionLabel="label" optionValue="value"
-                [(ngModel)]="settingsModel.timebase"
-                [showClear]="true" placeholder="Kies tijdsbasis..."
-                appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="timebaseOptions" optionLabel="label" optionValue="value" [(ngModel)]="settingsModel.timebase" clearable placeholder="Kies tijdsbasis..." style="width:100%">
+            </app-select>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard station</label>
-            <p-select [options]="stations" optionLabel="omschrijving" optionValue="code"
-                [(ngModel)]="settingsModel.station"
-                [showClear]="true" [filter]="true" placeholder="Kies station..."
-                appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="stations" optionLabel="omschrijving" optionValue="code" [(ngModel)]="settingsModel.station" clearable filter placeholder="Kies station..." style="width:100%">
+            </app-select>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard neerslagstation</label>
-            <p-select [options]="neerslagstations" optionLabel="omschrijving" optionValue="code"
-                [(ngModel)]="settingsModel.neerslagstation"
-                [showClear]="true" [filter]="true" placeholder="Kies neerslagstation..."
-                appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="neerslagstations" optionLabel="omschrijving" optionValue="code" [(ngModel)]="settingsModel.neerslagstation" clearable filter placeholder="Kies neerslagstation..." style="width:100%">
+            </app-select>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard weergave</label>
-            <p-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]"
-                optionLabel="label" optionValue="value"
-                [(ngModel)]="settingsModel.outputMode"
-                [showClear]="true" placeholder="Kies weergave..."
-                appendTo="body" [style]="{'width':'100%'}">
-            </p-select>
+            <app-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]" optionLabel="label" optionValue="value" [(ngModel)]="settingsModel.outputMode" clearable placeholder="Kies weergave..." style="width:100%">
+            </app-select>
         </div>
         <p class="text-xs text-color-secondary m-0">Jaar, maand, dag, week en decade worden automatisch ingesteld op vandaag.</p>
     </div>
-    <ng-template pTemplate="footer">
+    <ng-container ngProjectAs="[app-footer]">
         <button matButton type="button" class="btn-secondary" (click)="settingsDialogVisible = false">Annuleren</button>
         <button matButton="filled" type="button" (click)="saveSettings()"><i class="pi pi-check"></i> Opslaan</button>
-    </ng-template>
-</p-dialog>
+    </ng-container>
+</app-dialog>

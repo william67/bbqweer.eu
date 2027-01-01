@@ -1,15 +1,8 @@
-<p-dialog
-    [(visible)]="visible"
-    [modal]="true"
-    [style]="{'width':'1400px'}"
-    [closable]="true"
-    (onHide)="close()">
-    <ng-template pTemplate="header">
-        <div class="flex align-items-center justify-content-between w-full pr-2">
-            <span class="p-dialog-title">Taakstatus</span>
+<app-dialog [(visible)]="visible" [modal]="true" width="1400px" [closable]="true" (hidden)="close()">
+    <div app-header class="flex align-items-center justify-content-between w-full pr-2">
+            <span class="app-dialog-title">Taakstatus</span>
             <button matButton type="button" class="btn-secondary" (click)="sendTestMessage()"><i class="pi pi-send"></i> Test bericht</button>
         </div>
-    </ng-template>
 
     <p-table [value]="tasks" styleClass="p-datatable-sm p-datatable-gridlines">
         <ng-template pTemplate="header">
@@ -58,7 +51,7 @@
                 <td><small class="text-color-secondary">{{ t.lastMessage }}</small></td>
                 <td>
                     @if (hasHistory(t.taskCode)) {
-                        <button matButton type="button" class="btn-secondary btn-sm btn-icon" pTooltip="Historie van de runs" (click)="openRuns(t.taskCode)"><i class="pi pi-history"></i></button>
+                        <button matButton type="button" class="btn-secondary btn-sm btn-icon" matTooltipPosition="right" matTooltip="Historie van de runs" (click)="openRuns(t.taskCode)"><i class="pi pi-history"></i></button>
                     }
                 </td>
             </tr>
@@ -68,15 +61,14 @@
         </ng-template>
     </p-table>
 
-    <ng-template pTemplate="footer">
+    <ng-container ngProjectAs="[app-footer]">
         <small class="text-color-secondary">Ververst elke 2 seconden</small>
         <button matButton type="button" (click)="close()">Sluiten</button>
-    </ng-template>
-</p-dialog>
+    </ng-container>
+</app-dialog>
 
 <!-- Run history of one task: one row per run, with the parts (model, KNMI dataset) that downloaded something -->
-<p-dialog [(visible)]="runsVisible" [header]="'Historie · ' + runsTask" [modal]="true" [dismissableMask]="true"
-          [style]="{ width: '1200px' }" [breakpoints]="{ '1280px': '95vw' }" appendTo="body">
+<app-dialog [(visible)]="runsVisible" [header]="'Historie · ' + runsTask" [modal]="true" [dismissableMask]="true" width="1200px">
     <div class="flex flex-wrap align-items-center gap-3 mb-3">
         <mat-button-toggle-group [(ngModel)]="runsRange" (change)="loadRuns()" hideSingleSelectionIndicator>
               @for (o of rangeOptions; track o.value) {
@@ -140,4 +132,4 @@
     } @else if (!runsError) {
         <div class="p-4 text-center text-color-secondary">Laden...</div>
     }
-</p-dialog>
+</app-dialog>

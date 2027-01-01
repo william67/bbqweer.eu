@@ -20,18 +20,12 @@
     <div style="position:absolute; inset:0; background:#0a0c1a; z-index:25; display:flex; flex-direction:column; font-family:monospace; font-size:12px;">
       <div class="passes-head" style="padding:8px 12px; border-bottom:1px solid #2a3050; color:#8a9bcc; display:flex; align-items:center; gap:10px; flex-shrink:0;">
         <button matButton type="button" class="btn-secondary btn-sm" (click)="showPasses = false"><i class="pi pi-arrow-left"></i> Planetarium</button>
-        <p-select [options]="passSatOptions" [(ngModel)]="passFilterSatnum" optionLabel="label" optionValue="value"
-          appendTo="body" [filter]="true" filterBy="label" placeholder="All satellites"
-          [style]="{ fontSize: '11px', background: '#0d1128', border: '1px solid #2a3050', color: '#8a9bcc', minWidth: '200px' }">
-        </p-select>
-        <p-select [options]="passHoursOptions" [(ngModel)]="passHours" optionLabel="label" optionValue="value"
-          appendTo="body" (onChange)="recomputePasses()"
-          [style]="{ fontSize: '11px', background: '#0d1128', border: '1px solid #2a3050', color: '#8a9bcc' }">
-        </p-select>
-        <p-select [options]="passMinElevOptions" [(ngModel)]="passMinElev" optionLabel="label" optionValue="value"
-          appendTo="body" (onChange)="recomputePasses()"
-          [style]="{ fontSize: '11px', background: '#0d1128', border: '1px solid #2a3050', color: '#8a9bcc' }">
-        </p-select>
+        <app-select [options]="passSatOptions" [(ngModel)]="passFilterSatnum" optionLabel="label" optionValue="value" filter placeholder="All satellites" class="pass-select">
+        </app-select>
+        <app-select [options]="passHoursOptions" [(ngModel)]="passHours" optionLabel="label" optionValue="value" (changed)="recomputePasses()" class="pass-select">
+        </app-select>
+        <app-select [options]="passMinElevOptions" [(ngModel)]="passMinElev" optionLabel="label" optionValue="value" (changed)="recomputePasses()" class="pass-select">
+        </app-select>
         <span style="color:#556; margin-left:auto;">{{ filteredPasses.length }} passes</span>
       </div>
       @if (computingPasses) {
@@ -152,20 +146,18 @@
 </div>
 
 <!-- Location map dialog -->
-<p-dialog header="Locatie kiezen" [(visible)]="mapDialogVisible" [modal]="true"
-  [style]="{'width':'600px'}" [appendTo]="'body'"
-  (onShow)="onMapDialogShow()" (onHide)="onMapDialogHide()">
+<app-dialog header="Locatie kiezen" [(visible)]="mapDialogVisible" [modal]="true" width="600px" (shown)="onMapDialogShow()" (hidden)="onMapDialogHide()">
 
   <div #locationMapEl style="height:350px; border-radius:8px;"></div>
   <div style="margin-top:0.5rem; font-size:0.8rem; color:var(--text-color-secondary)">
     Klik op de kaart of sleep de pin om een locatie te kiezen.
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-container ngProjectAs="[app-footer]">
     <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><i class="pi pi-times"></i> Annuleren</button>
     <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
-  </ng-template>
-</p-dialog>
+  </ng-container>
+</app-dialog>
 
 @if (hoveredSat) {
   <div style="position:fixed; pointer-events:none; z-index:9999;

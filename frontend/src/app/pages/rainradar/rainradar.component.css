@@ -18,7 +18,7 @@
 }
 
 /* the layer dropdown and the buttons of the toolbar are equally high */
-:host ::ng-deep .show-markers-container .p-select,
+:host ::ng-deep .show-markers-container app-select,
 :host ::ng-deep .show-markers-container .mat-mdc-button-base {
     height: 2.25rem;
     box-sizing: border-box;
@@ -313,8 +313,8 @@
         pointer-events: none;
     }
     .show-markers-container ::ng-deep .mat-mdc-button-base,
-    .show-markers-container ::ng-deep .p-select { pointer-events: auto; }
-    :host ::ng-deep .show-markers-container .p-select { min-width: 9rem !important; }
+    .show-markers-container ::ng-deep app-select { pointer-events: auto; }
+    :host ::ng-deep .show-markers-container app-select { min-width: 9rem !important; }
 }
 
 @media (max-width: 500px) {

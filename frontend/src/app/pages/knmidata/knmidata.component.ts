@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-import { MenuItem } from 'primeng/api';
+import { MenuItem } from 'src/app/ui/menu-item';
 import { forkJoin, Observable } from 'rxjs';
 import { AuthService } from 'src/app/services/auth.service';
 import { ExcelExportService } from 'src/app/services/excel-export.service';

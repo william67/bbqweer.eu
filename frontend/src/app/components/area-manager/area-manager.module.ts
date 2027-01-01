@@ -2,7 +2,6 @@ import { UiModule } from 'src/app/ui/ui.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { AreaManagerComponent } from './area-manager.component';
 
@@ -12,7 +11,6 @@ import { AreaManagerComponent } from './area-manager.component';
         CommonModule,
         FormsModule,
         UiModule,
-        DialogModule,
         TableModule,
     ],
     exports: [AreaManagerComponent]

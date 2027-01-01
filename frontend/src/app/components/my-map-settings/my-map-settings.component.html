@@ -1,8 +1,7 @@
-<button matButton="filled" type="button" class="btn-secondary" [pTooltip]="tooltip" tooltipPosition="bottom" (click)="visible = true"><i class="pi pi-cog"></i> Settings</button>
+<button matButton="filled" type="button" class="btn-secondary" [matTooltip]="tooltip" matTooltipPosition="below" (click)="visible = true"><i class="pi pi-cog"></i> Settings</button>
 
 <!-- Not modal, so the map can be watched while a setting is changed -->
-<p-dialog header="Map settings" styleClass="map-dialog" [(visible)]="visible" [modal]="false" [focusOnShow]="false" [draggable]="true" [resizable]="false"
-  [style]="{width: '22rem'}" position="topleft" appendTo="body">
+<app-dialog header="Map settings" [(visible)]="visible" [modal]="false" [focusOnShow]="false" [draggable]="true" width="22rem" top="12px" left="12px" styleClass="map-dialog">
   <div class="ms-settings">
     @if (showOpacity) {
       <div class="ms-setting">
@@ -34,4 +33,4 @@
       <button matButton type="button" class="btn-secondary btn-sm" (click)="reset()"><i class="pi pi-refresh"></i> Reset</button>
     </div>
   </div>
-</p-dialog>
+</app-dialog>

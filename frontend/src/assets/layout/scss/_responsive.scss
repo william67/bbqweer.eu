@@ -247,18 +247,17 @@
         gap: 0.5rem;
     }
 
-    .p-dialog {
-        max-width: 95vw !important;
-        max-height: 90dvh !important;
+    /* the area list has a fixed place and size on a wide screen, and is centred on a phone */
+    .cdk-global-overlay-wrapper:has(.areas-list-dialog) {
+        justify-content: center !important;
+        align-items: center !important;
     }
 
-    .p-dialog-footer {
-        flex-wrap: wrap;
+    .app-dialog-pane:has(.areas-list-dialog) {
+        margin: 0 !important;
     }
 
-    /* the area list has a fixed place and size on a wide screen */
-    .p-dialog.areas-list-dialog {
-        position: static !important;
+    .app-dialog.areas-list-dialog {
         height: auto !important;
     }
 

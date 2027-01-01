@@ -18,3 +18,13 @@
     canvas.dome { margin-top: 130px !important; }
     .pl-status { white-space: normal !important; }
 }
+
+/* The drop-downs of the passes panel are dark, like the panel */
+app-select.pass-select {
+    --app-select-bg: #0d1128;
+    --app-select-border: #2a3050;
+    --app-select-color: #8a9bcc;
+    font-size: 11px;
+}
+
+app-select.pass-select:first-of-type { min-width: 200px; }

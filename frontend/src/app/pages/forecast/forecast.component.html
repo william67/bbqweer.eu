@@ -45,24 +45,24 @@
             <tr>
               <th style="width:70px">Tijd</th>
               <th style="width:60px">Weer</th>
-              <th style="width:90px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('temp')">Temp (°C)</th>
-              <th style="width:80px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('temp850')">850hPa (°C)</th>
-              <th style="width:80px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('temp500')">500hPa (°C)</th>
-              <th style="width:80px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('humidity')">Vochtigheid (%)</th>
-              <th style="width:90px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('pressure')">Druk (hPa)</th>
-              <th style="width:100px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('wind')">Wind (km/h)</th>
-              <th style="width:90px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('gust')">Windstoten (km/h)</th>
-              <th style="width:80px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('precip')">Neerslag (mm)</th>
-              <th style="width:80px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('snow')">Sneeuw (cm)</th>
-              <th style="width:80px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('clouds')">Bewolking (%)</th>
-              <th style="width:90px" class="chart-click" pTooltip="Klik voor een grafiek" tooltipPosition="top" (click)="openChart('radiation')">Straling (W/m²)</th>
+              <th style="width:90px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('temp')">Temp (°C)</th>
+              <th style="width:80px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('temp850')">850hPa (°C)</th>
+              <th style="width:80px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('temp500')">500hPa (°C)</th>
+              <th style="width:80px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('humidity')">Vochtigheid (%)</th>
+              <th style="width:90px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('pressure')">Druk (hPa)</th>
+              <th style="width:100px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('wind')">Wind (km/h)</th>
+              <th style="width:90px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('gust')">Windstoten (km/h)</th>
+              <th style="width:80px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('precip')">Neerslag (mm)</th>
+              <th style="width:80px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('snow')">Sneeuw (cm)</th>
+              <th style="width:80px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('clouds')">Bewolking (%)</th>
+              <th style="width:90px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('radiation')">Straling (W/m²)</th>
             </tr>
           </ng-template>
           <ng-template pTemplate="body" let-row>
             <tr>
               <td>{{ row.timeLabel }}</td>
               <td>
-                <span pTooltip="{{ row.wmoLabel }}" tooltipPosition="right">{{ row.wmoIcon }}</span>
+                <span matTooltip="{{ row.wmoLabel }}" matTooltipPosition="right">{{ row.wmoIcon }}</span>
               </td>
               <td class="chart-click" (click)="openChart('temp')">
                 <span class="temp-badge" [style.background]="tempColor(row.temp)">
@@ -102,8 +102,7 @@
 </div>
 
 <!-- Location map dialog -->
-<p-dialog header="Locatie kiezen" [(visible)]="mapDialogVisible" [modal]="true"
-  [style]="{'width':'600px'}" (onShow)="onMapDialogShow()" (onHide)="onMapDialogHide()">
+<app-dialog header="Locatie kiezen" [(visible)]="mapDialogVisible" [modal]="true" width="600px" (shown)="onMapDialogShow()" (hidden)="onMapDialogHide()">
 
   <div #mapEl class="location-map"></div>
   <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-color-secondary)">
@@ -113,14 +112,14 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-container ngProjectAs="[app-footer]">
     <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><i class="pi pi-times"></i> Annuleren</button>
     <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
-  </ng-template>
+  </ng-container>
 
-</p-dialog>
+</app-dialog>
 
 <!-- Chart of one parameter over the whole forecast period -->
-<p-dialog [header]="chartTitle" [(visible)]="chartVisible" [modal]="true" appendTo="body" [style]="{'width':'min(1200px, 95vw)'}">
+<app-dialog [header]="chartTitle" [(visible)]="chartVisible" [modal]="true" width="min(1200px, 95vw)">
   <app-my-weather-chart [times]="chartTimes" [series]="chartSeries" [unit]="chartUnit" [refLine]="chartRefLine" [highlightDate]="selectedDay" />
-</p-dialog>
+</app-dialog>

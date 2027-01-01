@@ -1,14 +1,14 @@
-import { Injectable } from '@angular/core';
-import { MessageService } from 'primeng/api';
+import { Injectable, inject } from '@angular/core';
+import { ToastService } from '../ui/toast.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MessageServiceWrapper {
 
-  constructor(private messageService: MessageService) {}
+  private toasts = inject(ToastService);
 
   showMessage(severity: string, summary: string, detail: string) {
-    this.messageService.add({ severity, summary, detail });
+    this.toasts.show(severity, summary, detail);
   }
 }

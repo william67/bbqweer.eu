@@ -4,8 +4,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { TableModule } from 'primeng/table';
-import { DialogModule } from 'primeng/dialog';
-import { SelectModule } from 'primeng/select';
 import { environment } from 'src/environments/environment';
 import { AuthService } from 'src/app/services/auth.service';
 
@@ -21,7 +19,7 @@ interface Column {
 @Component({
     selector: 'app-my-knmi-table',
     standalone: true,
-    imports: [CommonModule, FormsModule, TableModule, DialogModule, UiModule, SelectModule],
+    imports: [CommonModule, FormsModule, TableModule, UiModule],
     templateUrl: './my-knmi-table.component.html',
     styleUrls: ['./my-knmi-table.component.scss']
 })

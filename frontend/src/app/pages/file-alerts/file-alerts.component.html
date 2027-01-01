@@ -27,10 +27,8 @@
 
     <!-- Area incidents dialog -->
     @if (authService.isLoggedIn) {
-    <p-dialog [(visible)]="areaIncidentsDialogVisible"
-      [style]="{width: '600px'}" [modal]="true"
-      header="Filemeldingen — {{ areaIncidentsForArea?.name }}">
-      <ng-template pTemplate="content">
+    <app-dialog [(visible)]="areaIncidentsDialogVisible" width="600px" [modal]="true" header="Filemeldingen — {{ areaIncidentsForArea?.name }}">
+      
         <p-table
           styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
           [value]="areaIncidents"
@@ -55,11 +53,11 @@
             <tr><td colspan="4">Geen filemeldingen in dit gebied</td></tr>
           </ng-template>
         </p-table>
-      </ng-template>
-      <ng-template pTemplate="footer">
+      
+      <ng-container ngProjectAs="[app-footer]">
         <button matButton type="button" (click)="closeAreaIncidentsDialog()"><i class="pi pi-arrow-left"></i> Terug</button>
-      </ng-template>
-    </p-dialog>
+      </ng-container>
+    </app-dialog>
     }
 
 </div>

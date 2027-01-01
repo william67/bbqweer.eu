@@ -1,6 +1,14 @@
 <div class="topbar-right">
-    <p-menu #menu [popup]="true" [model]="menuItems" appendTo="body"></p-menu>
-    <a class="cursor-pointer flex align-items-center topbar-login-link" (click)="menu.toggle($event)">
+    <mat-menu #menu="matMenu">
+      @for (item of menuItems; track $index) {
+        @if (item.separator) {
+          <mat-divider></mat-divider>
+        } @else {
+          <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()"><i [class]="item.icon"></i><span>{{ item.label }}</span></button>
+        }
+      }
+    </mat-menu>
+    <a class="cursor-pointer flex align-items-center topbar-login-link" tabindex="0" [matMenuTriggerFor]="menu">
         <i class="pi pi-user"></i>
         <span class="profile-name ml-2">{{ authService.firstName }}</span>
         <i class="pi pi-chevron-down ml-1 text-sm"></i>
@@ -8,8 +16,8 @@
 </div>
 
 <!-- Login dialog -->
-<p-dialog [(visible)]="loginDialogVisible" [style]="{width: '400px'}" header="Login" [modal]="true" appendTo="body" class="p-fluid">
-    <ng-template pTemplate="content">
+<app-dialog [(visible)]="loginDialogVisible" width="400px" header="Login" [modal]="true" styleClass="p-fluid">
+    
         <div class="field">
             <label for="email">Email</label>
             <mat-form-field class="w-full mt-1"><input matInput id="email" placeholder="Email" [(ngModel)]="email" /></mat-form-field>
@@ -18,16 +26,16 @@
             <label for="password">Password</label>
             <mat-form-field class="w-full"><input matInput type="password" id="password" placeholder="Password" [(ngModel)]="password" /></mat-form-field>
         </div>
-    </ng-template>
-    <ng-template pTemplate="footer">
+    
+    <ng-container ngProjectAs="[app-footer]">
         <button matButton type="button" (click)="loginDialogVisible = false"><i class="pi pi-times"></i> Cancel</button>
         <button matButton="filled" type="button" (click)="login()"><i class="pi pi-check"></i> Login</button>
-    </ng-template>
-</p-dialog>
+    </ng-container>
+</app-dialog>
 
 <!-- Edit Profile dialog -->
-<p-dialog [(visible)]="editProfileDialogVisible" [style]="{width: '420px'}" header="Edit Profile" [modal]="true" appendTo="body" class="p-fluid">
-    <ng-template pTemplate="content">
+<app-dialog [(visible)]="editProfileDialogVisible" width="420px" header="Edit Profile" [modal]="true" styleClass="p-fluid">
+    
         <div class="flex flex-column gap-3 pt-2">
             <div class="flex flex-column gap-1">
                 <label class="text-sm font-medium">First name</label>
@@ -46,12 +54,12 @@
                 <mat-form-field class="w-full"><input matInput type="password" autocomplete="new-password" [(ngModel)]="editConfirmPassword" /></mat-form-field>
             </div>
         </div>
-    </ng-template>
-    <ng-template pTemplate="footer">
+    
+    <ng-container ngProjectAs="[app-footer]">
         <button matButton type="button" class="btn-secondary" (click)="editProfileDialogVisible = false">Cancel</button>
         <button matButton="filled" type="button" (click)="saveProfile()"><i class="pi pi-check"></i> Save</button>
-    </ng-template>
-</p-dialog>
+    </ng-container>
+</app-dialog>
 
 <!-- Server tasks dialog -->
 <app-server-tasks #serverTasksDialog></app-server-tasks>

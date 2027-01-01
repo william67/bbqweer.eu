@@ -99,6 +99,9 @@ mat-form-field {
 
     // white, also on a grey panel
     .mat-mdc-text-field-wrapper { background: var(--p-surface-0); }
+
+    // filled in by the browser: its blue over the whole field, not only behind the text
+    .mat-mdc-text-field-wrapper:has(input:-webkit-autofill) { background: #e8f0fe; }
 }
 
 // Number fields follow the width they are given; Material's own 180px would make tables scroll
@@ -152,5 +155,33 @@ app-date-picker {
     .mat-mdc-form-field-infix { width: auto; min-width: 0; }
 }
 
-// Calendar above PrimeNG dialogs (11000), below tooltips (12000)
+// Overlays (dialog, calendar, list, menu, tooltip) lie in the order in which they open; above the page
 .cdk-overlay-container { z-index: 11500; }
+
+.app-backdrop { background: var(--p-mask-background); }
+
+// Dark tooltip
+.mat-mdc-tooltip {
+    --mat-tooltip-container-color: #334155;
+    --mat-tooltip-supporting-text-color: #ffffff;
+    --mat-tooltip-container-shape: 6px;
+    --mat-tooltip-supporting-text-size: 0.875rem;
+    --mat-tooltip-supporting-text-line-height: 1.4;
+    --mat-tooltip-supporting-text-tracking: 0;
+}
+
+// White menu with the icons before the text
+.mat-mdc-menu-panel {
+    --mat-menu-container-color: var(--p-surface-0);
+    --mat-menu-container-shape: 6px;
+    --mat-menu-item-label-text-size: 0.9375rem;
+    --mat-menu-item-label-text-tracking: 0;
+    --mat-menu-item-label-text-color: var(--p-surface-700);
+    --mat-menu-divider-color: var(--p-content-border-color);
+
+    border: 1px solid var(--p-content-border-color);
+
+    .mat-mdc-menu-item { min-height: 36px; }
+    .mat-mdc-menu-item-text { display: flex; align-items: center; gap: 0.5rem; }
+    .pi { color: var(--p-surface-500); }
+}

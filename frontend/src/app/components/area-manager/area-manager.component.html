@@ -9,10 +9,8 @@
 }
 
 <!-- Areas list dialog -->
-<p-dialog [(visible)]="areasListDialogVisible"
-  [style]="{width: '380px', height: '650px', position: 'absolute', top: '135px', left: '245px'}"
-  header="Gebieden" styleClass="areas-list-dialog" class="p-fluid">
-  <ng-template pTemplate="content">
+<app-dialog [(visible)]="areasListDialogVisible" width="380px" height="650px" top="135px" left="245px" header="Gebieden" styleClass="areas-list-dialog p-fluid">
+  
     <mat-form-field class="w-full block mt-4 mb-4"><i matIconPrefix class="pi pi-search pl-3 pr-2"></i><input matInput type="text" (input)="onGlobalFilter(dtAreas, $event)" placeholder="Zoeken..." /></mat-form-field>
     @if (showIncidentCount && allAreas[0]?.lastCalculatedAt) {
       <div class="text-sm text-color-secondary mb-2">Laatst berekend: {{ allAreas[0].lastCalculatedAt | date:'HH:mm:ss' }}</div>
@@ -51,13 +49,12 @@
         <tr><td [attr.colspan]="showIncidentCount ? 3 : 2">Nog geen gebieden — teken er een op de kaart</td></tr>
       </ng-template>
     </p-table>
-  </ng-template>
-</p-dialog>
+  
+</app-dialog>
 
 <!-- Area click menu -->
-<p-dialog [(visible)]="areaClickMenuVisible" [modal]="true" [closable]="false">
-  <ng-template pTemplate="header">
-    <div>
+<app-dialog [(visible)]="areaClickMenuVisible" [modal]="true" [closable]="false">
+  <div app-header>
       <div class="font-bold">{{ selectedArea?.name }}</div>
       @if (showIncidentCount) {
         <div class="text-sm text-color-secondary">
@@ -68,19 +65,18 @@
         </div>
       }
     </div>
-  </ng-template>
   <p>Wat wil je doen?</p>
-  <ng-template pTemplate="footer">
+  <ng-container ngProjectAs="[app-footer]">
     <button matButton="elevated" type="button" (click)="onAreaEdit()">Bewerken</button>
     <button matButton="elevated" type="button" (click)="onAreaReshape()">Vorm aanpassen</button>
     <button matButton="elevated" type="button" class="btn-danger" (click)="onAreaDelete()">Verwijderen</button>
     <button matButton="elevated" type="button" (click)="onAreaMenuCancel()">Annuleren</button>
-  </ng-template>
-</p-dialog>
+  </ng-container>
+</app-dialog>
 
 <!-- Area edit dialog -->
-<p-dialog [(visible)]="editAreaDialogVisible" [style]="{width: '400px'}" header="Gebied bewerken" [modal]="true" class="p-fluid">
-  <ng-template pTemplate="content">
+<app-dialog [(visible)]="editAreaDialogVisible" width="400px" header="Gebied bewerken" [modal]="true" styleClass="p-fluid">
+  
     <div class="field">
       <label for="editAreaName">Naam</label>
       <mat-form-field><input matInput type="text" id="editAreaName" [(ngModel)]="editAreaName" autofocus /></mat-form-field>
@@ -102,16 +98,16 @@
         <label for="editAreaNotifyEnabled-input" class="ml-2">Berichten versturen</label>
       </div>
     }
-  </ng-template>
-  <ng-template pTemplate="footer">
+  
+  <ng-container ngProjectAs="[app-footer]">
     <button matButton type="button" (click)="editAreaDialogVisible = false"><i class="pi pi-times"></i> Annuleren</button>
     <button matButton type="button" [disabled]="(!editAreaName) || savingEditArea" (click)="saveAreaEdit()">@if (savingEditArea) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
-  </ng-template>
-</p-dialog>
+  </ng-container>
+</app-dialog>
 
 <!-- Area save dialog -->
-<p-dialog [(visible)]="areaDialogVisible" [style]="{width: '400px'}" header="Gebied opslaan" [modal]="true" class="p-fluid">
-  <ng-template pTemplate="content">
+<app-dialog [(visible)]="areaDialogVisible" width="400px" header="Gebied opslaan" [modal]="true" styleClass="p-fluid">
+  
     <div class="field">
       <label for="areaName">Naam</label>
       <mat-form-field><input matInput type="text" id="areaName" [(ngModel)]="newAreaName" autofocus /></mat-form-field>
@@ -127,9 +123,9 @@
         <span>#{{ newAreaColor }}</span>
       </div>
     </div>
-  </ng-template>
-  <ng-template pTemplate="footer">
+  
+  <ng-container ngProjectAs="[app-footer]">
     <button matButton type="button" (click)="cancelAreaDialog()"><i class="pi pi-times"></i> Annuleren</button>
     <button matButton type="button" [disabled]="(!newAreaName) || savingArea" (click)="saveArea()">@if (savingArea) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
-  </ng-template>
-</p-dialog>
+  </ng-container>
+</app-dialog>
