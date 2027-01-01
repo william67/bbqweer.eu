@@ -4,9 +4,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SolarRoutingModule } from './solar-routing.module';
 import { SolarComponent } from './solar.component';
-import { ChartModule } from 'primeng/chart';
+import { ChartComponent } from 'src/app/ui/chart.component';
 import { SelectModule } from 'primeng/select';
-import { DatePickerModule } from 'primeng/datepicker';
+import { DatePickerComponent } from 'src/app/ui/date-picker.component';
 import { DialogModule } from 'primeng/dialog';
 
 @NgModule({
@@ -14,10 +14,10 @@ import { DialogModule } from 'primeng/dialog';
         CommonModule,
         FormsModule,
         SolarRoutingModule,
-        ChartModule,
+        ChartComponent,
         UiModule,
         SelectModule,
-        DatePickerModule,
+        DatePickerComponent,
         DialogModule,
     ],
     declarations: [SolarComponent]

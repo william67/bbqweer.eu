@@ -6,6 +6,16 @@ html {
         typography: Nunito,
         density: -2,
     ));
+
+    // The blue and the white of the rest of the site instead of Material's own tints
+    --mat-sys-primary: var(--p-primary-500);
+    --mat-sys-on-primary: #ffffff;
+    --mat-sys-surface: var(--p-surface-0);
+    --mat-sys-surface-container-lowest: var(--p-surface-0);
+    --mat-sys-surface-container-low: var(--p-surface-0);
+    --mat-sys-surface-container: var(--p-surface-0);
+    --mat-sys-surface-container-high: var(--p-surface-0);
+    --mat-sys-surface-container-highest: var(--p-surface-100);
 }
 
 // Buttons: colours and shape of the rest of the site. Variants by class, as in the templates
@@ -133,3 +143,14 @@ input.app-color {
     &.app-tag-warn      { background: #ffedd5; color: #c2410c; }
     &.app-tag-secondary { background: var(--p-surface-100); color: #475569; }
 }
+
+app-date-picker {
+    display: inline-block;
+    width: 11rem;
+
+    mat-form-field { width: 100%; }
+    .mat-mdc-form-field-infix { width: auto; min-width: 0; }
+}
+
+// Calendar above PrimeNG dialogs (11000), below tooltips (12000)
+.cdk-overlay-container { z-index: 11500; }

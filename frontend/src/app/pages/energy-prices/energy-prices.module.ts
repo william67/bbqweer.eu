@@ -4,17 +4,17 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EnergyPricesRoutingModule } from './energy-prices-routing.module';
 import { EnergyPricesComponent } from './energy-prices.component';
-import { ChartModule } from 'primeng/chart';
-import { DatePickerModule } from 'primeng/datepicker';
+import { ChartComponent } from 'src/app/ui/chart.component';
+import { DatePickerComponent } from 'src/app/ui/date-picker.component';
 
 @NgModule({
     imports: [
         CommonModule,
         FormsModule,
         EnergyPricesRoutingModule,
-        ChartModule,
+        ChartComponent,
         UiModule,
-        DatePickerModule
+        DatePickerComponent
     ],
     declarations: [EnergyPricesComponent]
 })

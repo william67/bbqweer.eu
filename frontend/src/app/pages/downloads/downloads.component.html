@@ -46,7 +46,7 @@
         <h5 class="mb-1">Per dag</h5>
         <div class="text-sm text-color-secondary mb-3">Klik op een dag voor de uren.</div>
         <div style="height: 22rem">
-          <p-chart type="bar" [data]="dayData" [options]="dayOptions" style="display:block; height:100%" />
+          <app-chart type="bar" [data]="dayData" [options]="dayOptions" style="height:100%"></app-chart>
         </div>
       </div>
     </div>
@@ -55,7 +55,7 @@
       <div class="card mb-0">
         <h5 class="mb-3">Per uur · {{ selectedDate | date:'dd-MM-yyyy' }}</h5>
         <div style="height: 18rem">
-          <p-chart type="bar" [data]="hourData" [options]="hourOptions" style="display:block; height:100%" />
+          <app-chart type="bar" [data]="hourData" [options]="hourOptions" style="height:100%"></app-chart>
         </div>
       </div>
     </div>
@@ -99,7 +99,7 @@
     <div class="col-12 xl:col-4">
       <div class="card mb-0 h-full flex align-items-center justify-content-center">
         <div style="height: 20rem; width: 100%">
-          <p-chart type="doughnut" [data]="shareData" [options]="shareOptions" style="display:block; height:100%" />
+          <app-chart type="doughnut" [data]="shareData" [options]="shareOptions" style="height:100%"></app-chart>
         </div>
       </div>
     </div>

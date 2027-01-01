@@ -88,10 +88,8 @@
             <!-- mousedown stays here: otherwise the dialog starts a drag, which resets its margin and makes it jump to the top -->
             <div class="radar-day" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
               <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="!hasPrevDay" (click)="goDay(-1)" pTooltip="Previous day" tooltipPosition="top"><i class="pi pi-chevron-left"></i></button>
-              <p-datepicker [(ngModel)]="selectedDate" (ngModelChange)="onDateChange($event)"
-                dateFormat="dd-mm-yy" appendTo="body" [showIcon]="true" [readonlyInput]="true"
-                [minDate]="minDate" [maxDate]="maxDate" [disabledDates]="disabledDates"
-                [style]="{'width':'10.5rem','flex':'none'}" inputStyleClass="radar-date-input"></p-datepicker>
+              <app-date-picker class="radar-date" readonly [value]="selectedDate" [min]="minDate" [max]="maxDate" [filter]="hasData"
+                (valueChange)="selectedDate = $event; onDateChange($event)"></app-date-picker>
               <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="!hasNextDay" (click)="goDay(1)" pTooltip="Next day" tooltipPosition="top"><i class="pi pi-chevron-right"></i></button>
               @if (loadingDay) {
                 <i class="pi pi-spin pi-spinner radar-spinner"></i>

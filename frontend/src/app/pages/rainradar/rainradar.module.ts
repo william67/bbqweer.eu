@@ -7,7 +7,7 @@ import { RainRadarMapComponent } from './rainradar.component';
 import { TooltipModule } from 'primeng/tooltip';
 import { SelectModule } from 'primeng/select';
 import { DialogModule } from 'primeng/dialog';
-import { DatePickerModule } from 'primeng/datepicker';
+import { DatePickerComponent } from 'src/app/ui/date-picker.component';
 import { MyMapSettingsComponent } from 'src/app/components/my-map-settings/my-map-settings.component';
 
 @NgModule({
@@ -19,7 +19,7 @@ import { MyMapSettingsComponent } from 'src/app/components/my-map-settings/my-ma
         TooltipModule,
         SelectModule,
         DialogModule,
-        DatePickerModule,
+        DatePickerComponent,
         MyMapSettingsComponent
     ],
     declarations: [RainRadarMapComponent]

@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ChartModule } from 'primeng/chart';
+import { ChartComponent } from 'src/app/ui/chart.component';
 
 // Light grey band on every other major step of the y-axis, counted from the bottom, behind grid and series
 const yBandsPlugin = {
@@ -24,7 +24,7 @@ const yBandsPlugin = {
 @Component({
     selector: 'app-my-knmi-chartjs',
     standalone: true,
-    imports: [CommonModule, ChartModule],
+    imports: [CommonModule, ChartComponent],
     templateUrl: './my-knmi-chartjs.component.html',
     styleUrl: './my-knmi-chartjs.component.css',
 })

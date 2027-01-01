@@ -46,7 +46,7 @@
             <h3>Vandaag &mdash; {{ todayLabel }}</h3>
             @if (todayData) {
                 <div class="chart-wrap">
-                    <p-chart type="bar" [data]="todayData" [options]="chartOptions"></p-chart>
+                    <app-chart type="bar" [data]="todayData" [options]="chartOptions"></app-chart>
                 </div>
             } @else {
                 <p class="no-data">Geen prijzen beschikbaar voor vandaag.</p>
@@ -72,7 +72,7 @@
                     </div>
                 </div>
                 <div class="chart-wrap">
-                    <p-chart type="bar" [data]="tomorrowData" [options]="chartOptions"></p-chart>
+                    <app-chart type="bar" [data]="tomorrowData" [options]="chartOptions"></app-chart>
                 </div>
             </div>
         } @else {
@@ -87,17 +87,9 @@
         <div class="chart-section historical-section">
             <div class="historical-header">
                 <h3>Historisch</h3>
-                <p-datepicker
-                    [(ngModel)]="historicalSelectedDate"
-                    (onSelect)="onHistoricalDateSelect($event)"
-                    (onClear)="clearHistoricalDate()"
-                    dateFormat="dd-mm-yy"
-                    [maxDate]="maxHistoricalDate"
-                    [showClear]="true"
-                    [showIcon]="true"
-                    placeholder="Kies een datum"
-                    appendTo="body">
-                </p-datepicker>
+                <app-date-picker clearable [value]="historicalSelectedDate" [max]="maxHistoricalDate" placeholder="Kies een datum"
+                    (valueChange)="historicalSelectedDate = $event; $event ? onHistoricalDateSelect($event) : clearHistoricalDate()">
+                </app-date-picker>
             </div>
 
             @if (historicalLoading) {
@@ -121,7 +113,7 @@
                 </div>
                 <h4>{{ historicalDate }}</h4>
                 <div class="chart-wrap">
-                    <p-chart type="bar" [data]="historicalData" [options]="chartOptions"></p-chart>
+                    <app-chart type="bar" [data]="historicalData" [options]="chartOptions"></app-chart>
                 </div>
             }
 

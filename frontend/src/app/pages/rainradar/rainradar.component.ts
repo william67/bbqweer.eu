@@ -109,6 +109,7 @@ export class RainRadarMapComponent implements AfterViewInit, OnDestroy {
     minDate: Date | null = null;
     maxDate: Date | null = null;
     disabledDates: Date[] = [];
+    readonly hasData = (date: Date) => !this.disabledDates.some(d => d.toDateString() === date.toDateString());
     private dayKeys = new Set<string>();
 
     // Playback

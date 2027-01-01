@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ChartModule } from 'primeng/chart';
+import { ChartComponent } from 'src/app/ui/chart.component';
 import { localDateTime } from 'src/app/utils/local-time.util';
 
 export interface WeatherChartSeries {
@@ -17,11 +17,11 @@ export interface WeatherChartSeries {
 @Component({
     selector: 'app-my-weather-chart',
     standalone: true,
-    imports: [CommonModule, ChartModule],
+    imports: [CommonModule, ChartComponent],
     template: `
         @if (chartData) {
           <div class="weather-chart-wrapper">
-            <p-chart [type]="chartType" [data]="chartData" [options]="chartOptions" [plugins]="plugins" width="100%" height="100%"></p-chart>
+            <app-chart [type]="chartType" [data]="chartData" [options]="chartOptions" [plugins]="plugins" style="height:100%"></app-chart>
           </div>
         }`,
     styles: [`.weather-chart-wrapper { position: relative; height: 420px; width: 100%; }`]

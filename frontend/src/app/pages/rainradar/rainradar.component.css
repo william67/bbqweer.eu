@@ -281,7 +281,9 @@
     text-align: center;
 }
 
-:host ::ng-deep .radar-date-input {
+.radar-date { width: 10.5rem; flex: none; }
+
+:host ::ng-deep .radar-date input {
     font-weight: 600;
     text-align: center;
 }

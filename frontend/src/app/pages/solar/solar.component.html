@@ -181,7 +181,7 @@
         <div class="chart-section">
             <h3>Uurlijkse opbrengst &mdash; {{ dateLabel }}</h3>
             <div class="chart-wrap">
-                <p-chart type="bar" [data]="chartData" [options]="chartOptions"></p-chart>
+                <app-chart type="bar" [data]="chartData" [options]="chartOptions"></app-chart>
             </div>
         </div>
 
@@ -230,8 +230,7 @@
                 </div>
                 <div class="config-field">
                     <label>Datum</label>
-                    <p-datepicker [(ngModel)]="backtestDate" dateFormat="dd-mm-yy"
-                        [maxDate]="maxBacktestDate" [showIcon]="true"></p-datepicker>
+                    <app-date-picker [value]="backtestDate" [max]="maxBacktestDate" (valueChange)="backtestDate = $event!"></app-date-picker>
                 </div>
                 <button matButton="filled" type="button" [disabled]="backtestLoading" (click)="runBacktest()">@if (backtestLoading) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-history"></i>} Berekenen</button>
             </div>
@@ -265,7 +264,7 @@
                 <div class="chart-section">
                     <h3>Uurlijkse opbrengst &mdash; {{ backtestDateLabel }} <span class="tz-note">{{ backtestTzLabel }}</span></h3>
                     <div class="chart-wrap">
-                        <p-chart type="bar" [data]="backtestChartData" [options]="backtestChartOptions"></p-chart>
+                        <app-chart type="bar" [data]="backtestChartData" [options]="backtestChartOptions"></app-chart>
                     </div>
                 </div>
 
