@@ -98,7 +98,7 @@
   (onShow)="onMapShow()" (onHide)="destroyMap()">
   <div #mapEl class="map"></div>
   <ng-template pTemplate="footer">
-    <p-button label="Annuleren" severity="secondary" (onClick)="mapDialogVisible = false" />
-    <p-button label="Opslaan" icon="pi pi-check" (onClick)="confirmMap()" />
+    <button matButton="filled" type="button" class="btn-secondary" (click)="mapDialogVisible = false">Annuleren</button>
+    <button matButton="filled" type="button" (click)="confirmMap()"><i class="pi pi-check"></i> Opslaan</button>
   </ng-template>
 </p-dialog>

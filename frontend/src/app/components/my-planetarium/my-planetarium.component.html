@@ -19,7 +19,7 @@
   @if (showPasses) {
     <div style="position:absolute; inset:0; background:#0a0c1a; z-index:25; display:flex; flex-direction:column; font-family:monospace; font-size:12px;">
       <div class="passes-head" style="padding:8px 12px; border-bottom:1px solid #2a3050; color:#8a9bcc; display:flex; align-items:center; gap:10px; flex-shrink:0;">
-        <p-button icon="pi pi-arrow-left" label="Planetarium" size="small" [text]="true" severity="secondary" (click)="showPasses = false"></p-button>
+        <button matButton type="button" class="btn-secondary btn-sm" (click)="showPasses = false"><i class="pi pi-arrow-left"></i> Planetarium</button>
         <p-select [options]="passSatOptions" [(ngModel)]="passFilterSatnum" optionLabel="label" optionValue="value"
           appendTo="body" [filter]="true" filterBy="label" placeholder="All satellites"
           [style]="{ fontSize: '11px', background: '#0d1128', border: '1px solid #2a3050', color: '#8a9bcc', minWidth: '200px' }">
@@ -118,20 +118,13 @@
 
   <!-- Controls (top-left, no sidebar offset) -->
   <div class="pl-controls" style="position:fixed; top:calc(4rem + 10px); left:16px; display:flex; gap:8px; align-items:center; z-index:10;">
-    <p-button label="Dome"    icon="pi pi-circle" size="small"
-      [outlined]="viewMode !== 'dome'"    (click)="setViewMode('dome')"></p-button>
-    <p-button label="Horizon" icon="pi pi-map"    size="small"
-      [outlined]="viewMode !== 'horizon'" (click)="setViewMode('horizon')"></p-button>
-    <p-button label="Actual" icon="pi pi-clock" size="small"
-      [outlined]="!isActualTime" (click)="setActualTime()"></p-button>
-    <p-button label="Satellites" icon="pi pi-table" size="small"
-      [outlined]="!showSatList" (click)="showSatList = !showSatList"></p-button>
-    <p-button label="Passes" icon="pi pi-calendar" size="small"
-      [outlined]="!showPasses" (click)="openPasses()"></p-button>
-    <p-button label="Locatie" icon="pi pi-map-marker" size="small"
-      [outlined]="true" (click)="openMapDialog()"></p-button>
-    <p-button label="Sla weergave op" icon="pi pi-bookmark" size="small"
-      [outlined]="true" (click)="saveView()"></p-button>
+    <button [matButton]="viewMode !== 'dome' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('dome')"><i class="pi pi-circle"></i> Dome</button>
+    <button [matButton]="viewMode !== 'horizon' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('horizon')"><i class="pi pi-map"></i> Horizon</button>
+    <button [matButton]="!isActualTime ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setActualTime()"><i class="pi pi-clock"></i> Actual</button>
+    <button [matButton]="!showSatList ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="showSatList = !showSatList"><i class="pi pi-table"></i> Satellites</button>
+    <button [matButton]="!showPasses ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="openPasses()"><i class="pi pi-calendar"></i> Passes</button>
+    <button matButton="outlined" type="button" class="btn-sm" (click)="openMapDialog()"><i class="pi pi-map-marker"></i> Locatie</button>
+    <button matButton="outlined" type="button" class="btn-sm" (click)="saveView()"><i class="pi pi-bookmark"></i> Sla weergave op</button>
     @if (locationLabel) {
       <span style="color:#8a9bcc; font-size:11px; font-family:monospace;">{{ locationLabel }}</span>
     }
@@ -169,8 +162,8 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <p-button label="Annuleren" icon="pi pi-times" severity="secondary" (onClick)="cancelMap()" />
-    <p-button label="Opslaan" icon="pi pi-check" [loading]="savingLocation" (onClick)="saveLocation()" />
+    <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><i class="pi pi-times"></i> Annuleren</button>
+    <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
   </ng-template>
 </p-dialog>
 

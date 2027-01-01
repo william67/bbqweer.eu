@@ -157,7 +157,7 @@
         gap: 6px;
         pointer-events: none;
     }
-    .toolbar-container ::ng-deep .p-button { pointer-events: auto; }
+    .toolbar-container ::ng-deep .mat-mdc-button-base { pointer-events: auto; }
     .zoom-pill {
         max-width: calc(100% - 64px);
         flex-wrap: wrap;

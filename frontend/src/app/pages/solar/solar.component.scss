@@ -146,9 +146,9 @@
         white-space: nowrap;
     }
 
-    ::ng-deep .p-inputnumber {
+    ::ng-deep .num-field {
         width: 130px;
-        .p-inputtext { width: 100%; }
+        input { width: 100%; }
     }
 }
 
@@ -274,9 +274,28 @@
         text-align: center;
     }
 
-    ::ng-deep .p-inputnumber {
+    ::ng-deep .num-field {
         width: 100%;
-        .p-inputtext { width: 100%; min-width: 80px; }
+        min-width: 6rem;
+    }
+
+    // minus button, field, plus button as one control
+    .stepper {
+        display: flex;
+        min-width: 11rem;
+
+        .num-field {
+            flex: 1;
+            min-width: 0;
+            --mat-form-field-outlined-container-shape: 0px;
+        }
+        button {
+            flex: none;
+            --mat-button-outlined-container-height: 35px;
+            --mat-button-outlined-outline-color: #cbd5e1;
+        }
+        button:first-child { border-radius: 6px 0 0 6px; margin-right: -1px; }
+        button:last-child  { border-radius: 0 6px 6px 0; margin-left: -1px; }
     }
 }
 
@@ -298,9 +317,9 @@
         font-weight: 500;
     }
 
-    ::ng-deep .p-inputnumber {
+    ::ng-deep .num-field {
         width: 130px;
-        .p-inputtext { width: 100%; }
+        input { width: 100%; }
     }
 }
 
@@ -308,7 +327,7 @@
     display: flex;
     gap: 0.5rem;
 
-    ::ng-deep .p-inputnumber { width: 120px; }
+    ::ng-deep .num-field { width: 120px; }
 }
 
 .config-actions {

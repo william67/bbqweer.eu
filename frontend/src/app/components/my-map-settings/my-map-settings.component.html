@@ -1,4 +1,4 @@
-<p-button label="Settings" icon="pi pi-cog" severity="secondary" [pTooltip]="tooltip" tooltipPosition="bottom" (click)="visible = true"></p-button>
+<button matButton="filled" type="button" class="btn-secondary" [pTooltip]="tooltip" tooltipPosition="bottom" (click)="visible = true"><i class="pi pi-cog"></i> Settings</button>
 
 <!-- Not modal, so the map can be watched while a setting is changed -->
 <p-dialog header="Map settings" styleClass="map-dialog" [(visible)]="visible" [modal]="false" [focusOnShow]="false" [draggable]="true" [resizable]="false"
@@ -15,8 +15,7 @@
       <label>Zoom step <span class="ms-value">{{ zoomStep }}</span></label>
       <div class="ms-choices">
         @for (s of zoomSteps; track s) {
-          <p-button [label]="'' + s" size="small" (click)="setZoomStep(s)"
-            [severity]="zoomStep === s ? 'primary' : 'secondary'"></p-button>
+          <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (zoomStep === s ? 'primary' : 'secondary')" (click)="setZoomStep(s)">{{ '' + s }}</button>
         }
       </div>
       <small class="ms-hint">Size of one step of the + / - buttons and where the map may stop. Smaller = finer.</small>
@@ -32,7 +31,7 @@
     <ng-content></ng-content>
 
     <div class="ms-actions">
-      <p-button label="Reset" icon="pi pi-refresh" severity="secondary" [text]="true" size="small" (click)="reset()"></p-button>
+      <button matButton type="button" class="btn-secondary btn-sm" (click)="reset()"><i class="pi pi-refresh"></i> Reset</button>
     </div>
   </div>
 </p-dialog>

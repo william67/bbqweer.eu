@@ -253,6 +253,7 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 ## Angular Setup Notes
 - Angular 21.2, NgModule-based (NOT standalone for pages)
 - PrimeNG v21 with Aura/blue preset — configured in `app.module.ts`
+- **Moving from PrimeNG to Angular Material** (PrimeNG 22+ is commercial), in steps, both installed meanwhile: see `c:\Apps\dev-standards\frontend\primeng-to-material.md`. New UI code uses Material (`src/app/ui/ui.module.ts`), not PrimeNG. Colour variables: `assets/styles/_tokens.scss`, theme: `_material.scss`
 - Font: Nunito (Google Fonts)
 - Hash routing (`useHash: true`) — `/#/knmidata`, `/#/planetarium`
 - `zone.js` installed and configured — required for automatic change detection after async ops

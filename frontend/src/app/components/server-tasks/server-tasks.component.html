@@ -7,7 +7,7 @@
     <ng-template pTemplate="header">
         <div class="flex align-items-center justify-content-between w-full pr-2">
             <span class="p-dialog-title">Taakstatus</span>
-            <p-button (click)="sendTestMessage()" icon="pi pi-send" label="Test bericht" severity="secondary" [text]="true"></p-button>
+            <button matButton type="button" class="btn-secondary" (click)="sendTestMessage()"><i class="pi pi-send"></i> Test bericht</button>
         </div>
     </ng-template>
 
@@ -31,13 +31,13 @@
             <tr>
                 <td><strong>{{ t.taskCode }}</strong></td>
                 <td>
-                    <p-tag [value]="statusLabel(t)" [severity]="statusSeverity(t)"></p-tag>
+                    <span class="app-tag" [class]="'app-tag-' + (statusSeverity(t))">{{ statusLabel(t) }}</span>
                 </td>
                 <td>
                     @if (t.isRunning && t.progressTotal) {
                         <div class="flex align-items-center gap-2">
                             <span class="text-sm text-color-secondary" style="white-space:nowrap">{{ t.currentProgress }} / {{ t.progressTotal }}</span>
-                            <p-progressBar [value]="progressValue(t)" [showValue]="false" style="flex:1;height:8px"></p-progressBar>
+                            <mat-progress-bar mode="determinate" [value]="progressValue(t)" style="flex:1;height:8px"></mat-progress-bar>
                         </div>
                     } @else {
                         <span class="text-color-secondary">{{ t.progressTotal ?? '—' }}</span>
@@ -45,7 +45,7 @@
                 </td>
                 <td>
                     @if (t.errorCount > 0) {
-                        <p-tag [value]="t.errorCount.toString()" severity="danger"></p-tag>
+                        <span class="app-tag app-tag-danger">{{ t.errorCount.toString() }}</span>
                     } @else {
                         <span class="text-color-secondary">0</span>
                     }
@@ -58,8 +58,7 @@
                 <td><small class="text-color-secondary">{{ t.lastMessage }}</small></td>
                 <td>
                     @if (hasHistory(t.taskCode)) {
-                        <p-button icon="pi pi-history" severity="secondary" [text]="true" size="small"
-                                  pTooltip="Historie van de runs" (onClick)="openRuns(t.taskCode)"></p-button>
+                        <button matButton type="button" class="btn-secondary btn-sm btn-icon" pTooltip="Historie van de runs" (click)="openRuns(t.taskCode)"><i class="pi pi-history"></i></button>
                     }
                 </td>
             </tr>
@@ -71,7 +70,7 @@
 
     <ng-template pTemplate="footer">
         <small class="text-color-secondary">Ververst elke 2 seconden</small>
-        <p-button label="Sluiten" [text]="true" (onClick)="close()"></p-button>
+        <button matButton type="button" (click)="close()">Sluiten</button>
     </ng-template>
 </p-dialog>
 
@@ -79,11 +78,14 @@
 <p-dialog [(visible)]="runsVisible" [header]="'Historie · ' + runsTask" [modal]="true" [dismissableMask]="true"
           [style]="{ width: '1200px' }" [breakpoints]="{ '1280px': '95vw' }" appendTo="body">
     <div class="flex flex-wrap align-items-center gap-3 mb-3">
-        <p-selectbutton [options]="rangeOptions" [(ngModel)]="runsRange" optionLabel="label" optionValue="value"
-                        [allowEmpty]="false" (onChange)="loadRuns()" />
+        <mat-button-toggle-group [(ngModel)]="runsRange" (change)="loadRuns()" hideSingleSelectionIndicator>
+              @for (o of rangeOptions; track o.value) {
+                <mat-button-toggle [value]="o.value">{{ o.label }}</mat-button-toggle>
+              }
+            </mat-button-toggle-group>
         <span class="flex align-items-center gap-2">
-            <p-checkbox [(ngModel)]="runsOnlyDownloads" [binary]="true" inputId="runsOnlyDownloads" (onChange)="loadRuns()" />
-            <label for="runsOnlyDownloads" class="cursor-pointer">Alleen runs met een download</label>
+            <mat-checkbox id="runsOnlyDownloads" [(ngModel)]="runsOnlyDownloads" (change)="loadRuns()"></mat-checkbox>
+            <label for="runsOnlyDownloads-input" class="cursor-pointer">Alleen runs met een download</label>
         </span>
     </div>
 
@@ -117,8 +119,7 @@
                     <td class="text-sm white-space-nowrap">{{ r.finishedAt ? (r.finishedAt | date:'dd-MM-yy HH:mm:ss') : '—' }}</td>
                     <td class="text-sm">{{ formatDuration(r.durationSec) }}</td>
                     <td>
-                        <p-tag [value]="r.finishedAt ? (r.status ?? '—') : 'running'"
-                               [severity]="r.finishedAt ? statusSeverity({ lastStatus: r.status }) : 'info'"></p-tag>
+                        <span class="app-tag" [class]="'app-tag-' + (r.finishedAt ? statusSeverity({ lastStatus: r.status }) : 'info')">{{ r.finishedAt ? (r.status ?? '—') : 'running' }}</span>
                     </td>
                     <td class="text-sm">{{ r.items ?? '—' }}</td>
                     <td class="text-sm white-space-nowrap">{{ formatBytes(r.bytesDownloaded) }}</td>

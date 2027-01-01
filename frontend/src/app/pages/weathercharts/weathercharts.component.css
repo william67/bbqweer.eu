@@ -109,7 +109,7 @@
     padding: 0;
 }
 :host ::ng-deep .wc-toolbar .p-select,
-:host ::ng-deep .wc-toolbar .p-button {
+:host ::ng-deep .wc-toolbar .mat-mdc-button-base {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     height: 2.25rem;                                 /* flat: the dropdowns and the Settings button are equally high */
     box-sizing: border-box;

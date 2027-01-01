@@ -4,18 +4,18 @@
 
     <div class="show-markers-container">
       @if (!satelliteMode) {
-        <p-button (click)="toggleSatellite()" icon="pi pi-image" label="Satellite"></p-button>
+        <button matButton="filled" type="button" (click)="toggleSatellite()"><i class="pi pi-image"></i> Satellite</button>
       }
       @if (satelliteMode) {
-        <p-button (click)="toggleSatellite()" icon="pi pi-map" label="Street map"></p-button>
+        <button matButton="filled" type="button" (click)="toggleSatellite()"><i class="pi pi-map"></i> Street map</button>
       }
       <app-my-map-settings [map]="map" storageKey="rainradar_settings" [showOpacity]="true" [defaultOpacity]="0.7"
         (opacityChange)="onOpacityChange($event)">
         <div class="ms-setting">
           <label>Area outline <span class="ms-value">{{ showArea ? 'on' : 'off' }}</span></label>
           <div class="ms-choices">
-            <p-button label="On" size="small" (click)="setArea(true)" [severity]="showArea ? 'primary' : 'secondary'"></p-button>
-            <p-button label="Off" size="small" (click)="setArea(false)" [severity]="showArea ? 'secondary' : 'primary'"></p-button>
+            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showArea ? 'primary' : 'secondary')" (click)="setArea(true)">On</button>
+            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showArea ? 'secondary' : 'primary')" (click)="setArea(false)">Off</button>
           </div>
           <small class="ms-hint">The dashed rectangle is the area of the radar picture: nothing is drawn outside it.</small>
         </div>
@@ -37,11 +37,8 @@
 
       <!-- Live / History -->
       <div class="radar-mode">
-        <p-button label="Live" (click)="setMode('live')"
-          [severity]="mode === 'live' ? 'primary' : 'secondary'"></p-button>
-        <p-button label="History" icon="pi pi-history" (click)="setMode('history')"
-          [severity]="mode === 'history' ? 'primary' : 'secondary'"
-          [pTooltip]="'Radar of the last ' + historyDays + ' days'" tooltipPosition="bottom"></p-button>
+        <button matButton="filled" type="button" [class]="'btn-' + (mode === 'live' ? 'primary' : 'secondary')" (click)="setMode('live')">Live</button>
+        <button matButton="filled" type="button" [class]="'btn-' + (mode === 'history' ? 'primary' : 'secondary')" (click)="setMode('history')" [pTooltip]="'Radar of the last ' + historyDays + ' days'" tooltipPosition="bottom"><i class="pi pi-history"></i> History</button>
       </div>
     </div>
 
@@ -90,14 +87,12 @@
           @if (mode === 'history' && days.length) {
             <!-- mousedown stays here: otherwise the dialog starts a drag, which resets its margin and makes it jump to the top -->
             <div class="radar-day" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
-              <p-button icon="pi pi-chevron-left" severity="secondary" [text]="true" size="small"
-                (click)="goDay(-1)" [disabled]="!hasPrevDay" pTooltip="Previous day" tooltipPosition="top"></p-button>
+              <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="!hasPrevDay" (click)="goDay(-1)" pTooltip="Previous day" tooltipPosition="top"><i class="pi pi-chevron-left"></i></button>
               <p-datepicker [(ngModel)]="selectedDate" (ngModelChange)="onDateChange($event)"
                 dateFormat="dd-mm-yy" appendTo="body" [showIcon]="true" [readonlyInput]="true"
                 [minDate]="minDate" [maxDate]="maxDate" [disabledDates]="disabledDates"
                 [style]="{'width':'10.5rem','flex':'none'}" inputStyleClass="radar-date-input"></p-datepicker>
-              <p-button icon="pi pi-chevron-right" severity="secondary" [text]="true" size="small"
-                (click)="goDay(1)" [disabled]="!hasNextDay" pTooltip="Next day" tooltipPosition="top"></p-button>
+              <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="!hasNextDay" (click)="goDay(1)" pTooltip="Next day" tooltipPosition="top"><i class="pi pi-chevron-right"></i></button>
               @if (loadingDay) {
                 <i class="pi pi-spin pi-spinner radar-spinner"></i>
               }
@@ -121,26 +116,22 @@
           }
 
           <div class="radar-buttons">
-            <p-button (click)="step(-1)" icon="pi pi-step-backward" severity="secondary" [text]="true" size="small"
-              pTooltip="Previous frame (←)" tooltipPosition="top"></p-button>
-            <p-button (click)="togglePlay()" [icon]="playing ? 'pi pi-pause' : 'pi pi-play'" size="small"
-              [pTooltip]="playing ? 'Pause (space)' : 'Play (space)'" tooltipPosition="top"></p-button>
-            <p-button (click)="step(1)" icon="pi pi-step-forward" severity="secondary" [text]="true" size="small"
-              pTooltip="Next frame (→)" tooltipPosition="top"></p-button>
+            <button matButton type="button" class="btn-secondary btn-sm btn-icon" (click)="step(-1)" pTooltip="Previous frame (←)" tooltipPosition="top"><i class="pi pi-step-backward"></i></button>
+            <button matButton="filled" type="button" class="btn-sm btn-icon" (click)="togglePlay()" [pTooltip]="playing ? 'Pause (space)' : 'Play (space)'" tooltipPosition="top"><i [class]="playing ? 'pi pi-pause' : 'pi pi-play'"></i></button>
+            <button matButton type="button" class="btn-secondary btn-sm btn-icon" (click)="step(1)" pTooltip="Next frame (→)" tooltipPosition="top"><i class="pi pi-step-forward"></i></button>
           </div>
 
           <input type="range" class="radar-slider" min="0" [max]="slotCount > 0 ? slotCount - 1 : 0" step="1"
             [value]="slot" (input)="onSlide($event)" [disabled]="!slotCount">
 
           @if (mode === 'live') {
-            <p-button class="radar-now" (click)="goNow()" label="Now" severity="secondary" [text]="true" size="small"></p-button>
+            <button matButton type="button" class="radar-now btn-secondary btn-sm" (click)="goNow()">Now</button>
           }
 
           @if (mode === 'history') {
             <div class="radar-speed">
               <span class="radar-small">Playback speed</span>
-              <p-button [label]="speed + '×'" severity="secondary" [text]="true" size="small"
-                (click)="cycleSpeed()" pTooltip="Click for the next speed" tooltipPosition="top"></p-button>
+              <button matButton type="button" class="btn-secondary btn-sm" (click)="cycleSpeed()" pTooltip="Click for the next speed" tooltipPosition="top">{{ speed + '×' }}</button>
             </div>
             <div class="radar-ticks">
               @for (t of dayTicks; track $index) {

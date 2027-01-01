@@ -3,6 +3,10 @@
 
 $gutter: 1rem;
 
+/* Colour variables and the Angular Material theme */
+@use "assets/styles/tokens";
+@use "assets/styles/material";
+
 /* Layout */
 @use "assets/layout/scss/layout.scss";
 

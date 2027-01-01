@@ -9,12 +9,15 @@
         @if (loggedIn) {
           <div class="flex flex-wrap align-items-center gap-3">
             <span class="flex align-items-center gap-2">
-              <p-checkbox [(ngModel)]="withoutCharts" [binary]="true" inputId="withoutCharts" (onChange)="build()" />
-              <label for="withoutCharts" class="cursor-pointer">Zonder weerkaarten</label>
+              <mat-checkbox id="withoutCharts" [(ngModel)]="withoutCharts" (change)="build()"></mat-checkbox>
+              <label for="withoutCharts-input" class="cursor-pointer">Zonder weerkaarten</label>
             </span>
-            <p-selectbutton [options]="rangeOptions" [(ngModel)]="range" optionLabel="label" optionValue="value"
-                            [allowEmpty]="false" (onChange)="buildRange()" />
-            <p-button icon="pi pi-refresh" severity="secondary" [text]="true" size="small" [loading]="loading" (click)="load()" />
+            <mat-button-toggle-group [(ngModel)]="range" (change)="buildRange()" hideSingleSelectionIndicator>
+              @for (o of rangeOptions; track o.value) {
+                <mat-button-toggle [value]="o.value">{{ o.label }}</mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+            <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="loading" (click)="load()">@if (loading) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-refresh"></i>}</button>
           </div>
         }
       </div>

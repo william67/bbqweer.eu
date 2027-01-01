@@ -1,14 +1,11 @@
-<p-button (click)="showAreasListDialog()" icon="pi pi-list" label="Gebieden"></p-button>
+<button matButton="filled" type="button" (click)="showAreasListDialog()"><i class="pi pi-list"></i> Gebieden</button>
 @if (!areaEditMode) {
-  <p-button (click)="startDrawMode()" icon="pi pi-pencil" label="Gebied tekenen" severity="secondary"></p-button>
+  <button matButton="filled" type="button" class="btn-secondary" (click)="startDrawMode()"><i class="pi pi-pencil"></i> Gebied tekenen</button>
 }
 @if (areaEditMode) {
-  <p-button (click)="finishAreaEdit()" icon="pi pi-check"
-    [label]="areaEditIsNew ? 'Klaar (' + areaEditPoints.length + ' pt)' : 'Vorm opslaan'"
-    severity="success" [disabled]="areaEditPoints.length < 3"></p-button>
-  <p-button (click)="undoLastAreaEditPoint()" icon="pi pi-undo" label="Ongedaan maken" severity="secondary" [disabled]="areaEditPoints.length === 0"></p-button>
-  <p-button (click)="cancelAreaEdit()" icon="pi pi-times"
-    [label]="areaEditIsNew ? 'Annuleren' : 'Reshape annuleren'" severity="danger"></p-button>
+  <button matButton="filled" type="button" class="btn-success" [disabled]="areaEditPoints.length < 3" (click)="finishAreaEdit()"><i class="pi pi-check"></i> {{ areaEditIsNew ? 'Klaar (' + areaEditPoints.length + ' pt)' : 'Vorm opslaan' }}</button>
+  <button matButton="filled" type="button" class="btn-secondary" [disabled]="areaEditPoints.length === 0" (click)="undoLastAreaEditPoint()"><i class="pi pi-undo"></i> Ongedaan maken</button>
+  <button matButton="filled" type="button" class="btn-danger" (click)="cancelAreaEdit()"><i class="pi pi-times"></i> {{ areaEditIsNew ? 'Annuleren' : 'Reshape annuleren' }}</button>
 }
 
 <!-- Areas list dialog -->
@@ -16,10 +13,7 @@
   [style]="{width: '380px', height: '650px', position: 'absolute', top: '135px', left: '245px'}"
   header="Gebieden" styleClass="areas-list-dialog" class="p-fluid">
   <ng-template pTemplate="content">
-    <p-iconfield class="block mt-4 mb-4">
-      <p-inputicon class="pi pi-search" />
-      <input pInputText type="text" (input)="onGlobalFilter(dtAreas, $event)" placeholder="Zoeken..." class="w-full"/>
-    </p-iconfield>
+    <mat-form-field class="w-full block mt-4 mb-4"><i matIconPrefix class="pi pi-search pl-3 pr-2"></i><input matInput type="text" (input)="onGlobalFilter(dtAreas, $event)" placeholder="Zoeken..." /></mat-form-field>
     @if (showIncidentCount && allAreas[0]?.lastCalculatedAt) {
       <div class="text-sm text-color-secondary mb-2">Laatst berekend: {{ allAreas[0].lastCalculatedAt | date:'HH:mm:ss' }}</div>
     }
@@ -77,10 +71,10 @@
   </ng-template>
   <p>Wat wil je doen?</p>
   <ng-template pTemplate="footer">
-    <p-button label="Bewerken" [text]="true" [raised]="true" (click)="onAreaEdit()" />
-    <p-button label="Vorm aanpassen" [text]="true" [raised]="true" (click)="onAreaReshape()" />
-    <p-button label="Verwijderen" [text]="true" [raised]="true" severity="danger" (click)="onAreaDelete()" />
-    <p-button label="Annuleren" [text]="true" [raised]="true" (click)="onAreaMenuCancel()" />
+    <button matButton="elevated" type="button" (click)="onAreaEdit()">Bewerken</button>
+    <button matButton="elevated" type="button" (click)="onAreaReshape()">Vorm aanpassen</button>
+    <button matButton="elevated" type="button" class="btn-danger" (click)="onAreaDelete()">Verwijderen</button>
+    <button matButton="elevated" type="button" (click)="onAreaMenuCancel()">Annuleren</button>
   </ng-template>
 </p-dialog>
 
@@ -89,29 +83,29 @@
   <ng-template pTemplate="content">
     <div class="field">
       <label for="editAreaName">Naam</label>
-      <input type="text" pInputText id="editAreaName" [(ngModel)]="editAreaName" autofocus/>
+      <mat-form-field><input matInput type="text" id="editAreaName" [(ngModel)]="editAreaName" autofocus /></mat-form-field>
     </div>
     <div class="field">
       <label for="editAreaDescription">Omschrijving</label>
-      <input type="text" pInputText id="editAreaDescription" [(ngModel)]="editAreaDescription"/>
+      <mat-form-field><input matInput type="text" id="editAreaDescription" [(ngModel)]="editAreaDescription" /></mat-form-field>
     </div>
     <div class="field">
       <label>Kleur</label>
       <div class="flex align-items-center gap-2">
-        <p-colorpicker [(ngModel)]="editAreaColor" format="hex"></p-colorpicker>
+        <input type="color" class="app-color" [(ngModel)]="editAreaColor" />
         <span>#{{ editAreaColor }}</span>
       </div>
     </div>
     @if (showIncidentCount) {
       <div class="field-checkbox">
-        <p-checkbox [(ngModel)]="editAreaNotifyEnabled" [binary]="true" inputId="editAreaNotifyEnabled"></p-checkbox>
-        <label for="editAreaNotifyEnabled" class="ml-2">Berichten versturen</label>
+        <mat-checkbox id="editAreaNotifyEnabled" [(ngModel)]="editAreaNotifyEnabled"></mat-checkbox>
+        <label for="editAreaNotifyEnabled-input" class="ml-2">Berichten versturen</label>
       </div>
     }
   </ng-template>
   <ng-template pTemplate="footer">
-    <p-button label="Annuleren" icon="pi pi-times" [text]="true" (onClick)="editAreaDialogVisible = false"></p-button>
-    <p-button label="Opslaan" icon="pi pi-check" [text]="true" (onClick)="saveAreaEdit()" [loading]="savingEditArea" [disabled]="!editAreaName"></p-button>
+    <button matButton type="button" (click)="editAreaDialogVisible = false"><i class="pi pi-times"></i> Annuleren</button>
+    <button matButton type="button" [disabled]="(!editAreaName) || savingEditArea" (click)="saveAreaEdit()">@if (savingEditArea) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
   </ng-template>
 </p-dialog>
 
@@ -120,22 +114,22 @@
   <ng-template pTemplate="content">
     <div class="field">
       <label for="areaName">Naam</label>
-      <input type="text" pInputText id="areaName" [(ngModel)]="newAreaName" autofocus/>
+      <mat-form-field><input matInput type="text" id="areaName" [(ngModel)]="newAreaName" autofocus /></mat-form-field>
     </div>
     <div class="field">
       <label for="areaDescription">Omschrijving</label>
-      <input type="text" pInputText id="areaDescription" [(ngModel)]="newAreaDescription"/>
+      <mat-form-field><input matInput type="text" id="areaDescription" [(ngModel)]="newAreaDescription" /></mat-form-field>
     </div>
     <div class="field">
       <label>Kleur</label>
       <div class="flex align-items-center gap-2">
-        <p-colorpicker [(ngModel)]="newAreaColor" format="hex"></p-colorpicker>
+        <input type="color" class="app-color" [(ngModel)]="newAreaColor" />
         <span>#{{ newAreaColor }}</span>
       </div>
     </div>
   </ng-template>
   <ng-template pTemplate="footer">
-    <p-button label="Annuleren" icon="pi pi-times" [text]="true" (onClick)="cancelAreaDialog()"></p-button>
-    <p-button label="Opslaan" icon="pi pi-check" [text]="true" (onClick)="saveArea()" [loading]="savingArea" [disabled]="!newAreaName"></p-button>
+    <button matButton type="button" (click)="cancelAreaDialog()"><i class="pi pi-times"></i> Annuleren</button>
+    <button matButton type="button" [disabled]="(!newAreaName) || savingArea" (click)="saveArea()">@if (savingArea) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
   </ng-template>
 </p-dialog>

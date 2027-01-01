@@ -1,6 +1,6 @@
 .filter-toggle { display: none; }
 
 @media (max-width: 768px) {
-    .filter-toggle { display: inline-block; margin-bottom: 0.75rem; }
+    .filter-toggle { display: inline-flex; margin-bottom: 0.75rem; }
     .knmi-filters.collapsed { display: none !important; }
 }

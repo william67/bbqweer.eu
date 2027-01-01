@@ -6,14 +6,13 @@
       <div class="flex align-items-center justify-content-between mb-3">
         <h5 class="m-0">KNMI Weather Data</h5>
         <div class="flex gap-2">
-          <p-button icon="pi pi-table"      label="Tabel"    size="small" [outlined]="outputMode !== 'table'"    (onClick)="outputMode = 'table'"    [severity]="outputMode === 'table'    ? 'primary' : 'secondary'" />
-          <p-button icon="pi pi-chart-line" label="Chart.js" size="small" [outlined]="outputMode !== 'chartjs'"  (onClick)="outputMode = 'chartjs'"  [severity]="outputMode === 'chartjs'  ? 'primary' : 'secondary'" />
+          <button [matButton]="outputMode !== 'table' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode === 'table'    ? 'primary' : 'secondary')" (click)="outputMode = 'table'"><i class="pi pi-table"></i> Tabel</button>
+          <button [matButton]="outputMode !== 'chartjs' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode === 'chartjs'  ? 'primary' : 'secondary')" (click)="outputMode = 'chartjs'"><i class="pi pi-chart-line"></i> Chart.js</button>
         </div>
       </div>
 
       <!-- phones only: the selectors fold away to leave room for the output -->
-      <p-button class="filter-toggle" [label]="filtersOpen ? 'Filters verbergen' : 'Filters tonen'" icon="pi pi-filter"
-        size="small" severity="secondary" (onClick)="filtersOpen = !filtersOpen" />
+      <button matButton="filled" type="button" class="filter-toggle btn-secondary btn-sm" (click)="filtersOpen = !filtersOpen"><i class="pi pi-filter"></i> {{ filtersOpen ? 'Filters verbergen' : 'Filters tonen' }}</button>
 
       <!-- Dataset + timebase selector -->
       <div class="flex align-items-end gap-3 flex-wrap mb-3 knmi-filters" [class.collapsed]="!filtersOpen">
@@ -81,13 +80,10 @@
         <div style="display:flex;flex-direction:column;margin-left:auto">
           <label class="text-xs text-color-secondary mb-1">&nbsp;</label>
           <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
-            <p-button label="Export" icon="pi pi-upload" severity="help" size="small"
-              (onClick)="exportExcel()" [disabled]="!rawRows.length" />
-            <p-button label="Standaard instellingen" icon="pi pi-sliders-h" severity="secondary" size="small"
-              (onClick)="openSettingsDialog()" />
+            <button matButton="filled" type="button" class="btn-help btn-sm" [disabled]="!rawRows.length" (click)="exportExcel()"><i class="pi pi-upload"></i> Export</button>
+            <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openSettingsDialog()"><i class="pi pi-sliders-h"></i> Standaard instellingen</button>
             @if (authService.isLoggedIn) {
-              <p-button label="Beheer" icon="pi pi-cog" severity="secondary" size="small"
-                (onClick)="adminMenu.toggle($event)" />
+              <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="adminMenu.toggle($event)"><i class="pi pi-cog"></i> Beheer</button>
               <p-menu #adminMenu [model]="adminMenuItems" [popup]="true" appendTo="body" />
             }
             <input #configFileInput type="file" accept=".json" style="display:none" (change)="onConfigFileSelected($event)" />
@@ -98,10 +94,10 @@
 
       <!-- Error -->
       @if (errorMessage) {
-        <p-message severity="error" styleClass="mb-3">{{ errorMessage }}</p-message>
+        <div class="app-message app-message-error mb-3">{{ errorMessage }}</div>
       }
       @if (importStatus) {
-        <p-message severity="success" styleClass="mb-3">{{ importStatus }}</p-message>
+        <div class="app-message app-message-success mb-3">{{ importStatus }}</div>
       }
 
       <!-- Loading -->
@@ -144,20 +140,20 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code</label>
-            <input pInputText [(ngModel)]="newCategory.code" />
+            <mat-form-field><input matInput [(ngModel)]="newCategory.code" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <input pInputText [(ngModel)]="newCategory.name" />
+            <mat-form-field><input matInput [(ngModel)]="newCategory.name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <input pInputText type="number" [(ngModel)]="newCategory.sort_order" style="width:100px" />
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="newCategory.sort_order" /></mat-form-field>
           </div>
         </div>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="newCategoryVisible=false" />
-          <p-button label="Aanmaken" [loading]="newCategorySaving" [disabled]="!newCategory.name" (onClick)="saveNewCategory()" />
+          <button matButton type="button" class="btn-secondary" (click)="newCategoryVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="(!newCategory.name) || newCategorySaving" (click)="saveNewCategory()">@if (newCategorySaving) {<i class="pi pi-spin pi-spinner"></i>} Aanmaken</button>
         </ng-template>
       </p-dialog>
 
@@ -167,20 +163,20 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code</label>
-            <input pInputText [(ngModel)]="editCategory.code" />
+            <mat-form-field><input matInput [(ngModel)]="editCategory.code" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <input pInputText [(ngModel)]="editCategory.name" />
+            <mat-form-field><input matInput [(ngModel)]="editCategory.name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <input pInputText type="number" [(ngModel)]="editCategory.sort_order" style="width:100px" />
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editCategory.sort_order" /></mat-form-field>
           </div>
         </div>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editCategoryVisible=false" />
-          <p-button label="Opslaan" [loading]="editSaving" [disabled]="!editCategory.name" (onClick)="saveEditCategory()" />
+          <button matButton type="button" class="btn-secondary" (click)="editCategoryVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="(!editCategory.name) || editSaving" (click)="saveEditCategory()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
         </ng-template>
       </p-dialog>
 
@@ -190,11 +186,11 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <input pInputText [(ngModel)]="editDataset.name" />
+            <mat-form-field><input matInput [(ngModel)]="editDataset.name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code <span class="text-color-secondary" style="font-size:0.75rem">(unieke sleutel)</span></label>
-            <input pInputText [(ngModel)]="editDataset.code" />
+            <mat-form-field><input matInput [(ngModel)]="editDataset.code" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Categorie</label>
@@ -204,17 +200,17 @@
             </p-select>
           </div>
           <div class="flex align-items-center gap-2">
-            <p-checkbox [(ngModel)]="editDataset.chartYn" [binary]="true" inputId="ed_chartyn" />
-            <label for="ed_chartyn">Chart output (Chart.js)</label>
+            <mat-checkbox id="ed_chartyn" [(ngModel)]="editDataset.chartYn"></mat-checkbox>
+            <label for="ed_chartyn-input">Chart output (Chart.js)</label>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <input pInputText type="number" [(ngModel)]="editDataset.sort_order" style="width:100px" />
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editDataset.sort_order" /></mat-form-field>
           </div>
         </div>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editDatasetVisible=false" />
-          <p-button label="Opslaan" [loading]="editSaving" [disabled]="!editDataset.name" (onClick)="saveEditDataset()" />
+          <button matButton type="button" class="btn-secondary" (click)="editDatasetVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="(!editDataset.name) || editSaving" (click)="saveEditDataset()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
         </ng-template>
       </p-dialog>
 
@@ -224,11 +220,11 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code <span class="text-color-secondary" style="font-size:0.75rem">(unieke sleutel, bijv. temperatuur)</span></label>
-            <input pInputText [(ngModel)]="newDataset.code" placeholder="bijv. temperatuur" />
+            <mat-form-field><input matInput [(ngModel)]="newDataset.code" placeholder="bijv. temperatuur" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <input pInputText [(ngModel)]="newDataset.name" />
+            <mat-form-field><input matInput [(ngModel)]="newDataset.name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Categorie</label>
@@ -238,17 +234,17 @@
             </p-select>
           </div>
           <div class="flex align-items-center gap-2">
-            <p-checkbox [(ngModel)]="newDataset.chartYn" [binary]="true" inputId="nd_chartyn" />
-            <label for="nd_chartyn">Chart output (Chart.js)</label>
+            <mat-checkbox id="nd_chartyn" [(ngModel)]="newDataset.chartYn"></mat-checkbox>
+            <label for="nd_chartyn-input">Chart output (Chart.js)</label>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <input pInputText type="number" [(ngModel)]="newDataset.sort_order" style="width:100px" />
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="newDataset.sort_order" /></mat-form-field>
           </div>
         </div>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="newDatasetVisible=false" />
-          <p-button label="Aanmaken" [loading]="newDatasetSaving" [disabled]="!newDataset.name" (onClick)="saveNewDataset()" />
+          <button matButton type="button" class="btn-secondary" (click)="newDatasetVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="(!newDataset.name) || newDatasetSaving" (click)="saveNewDataset()">@if (newDatasetSaving) {<i class="pi pi-spin pi-spinner"></i>} Aanmaken</button>
         </ng-template>
       </p-dialog>
 
@@ -258,7 +254,7 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <input pInputText [(ngModel)]="editReport.name" />
+            <mat-form-field><input matInput [(ngModel)]="editReport.name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Tijdsbasis</label>
@@ -268,7 +264,7 @@
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <input pInputText type="number" [(ngModel)]="editReport.sort_order" style="width:100px" />
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editReport.sort_order" /></mat-form-field>
           </div>
 
           <!-- Filter config: each filter type gets a column selector + mandatory checkbox -->
@@ -276,8 +272,7 @@
             <div class="flex align-items-center justify-content-between">
               <label class="text-sm font-medium">Filters</label>
               @if (!editReportIsNew) {
-                <p-button label="Kolommen laden" icon="pi pi-refresh" severity="secondary" [text]="true" size="small"
-                  (onClick)="loadReportColumns()" pTooltip="Laad kolomnamen uit de query" />
+                <button matButton type="button" class="btn-secondary btn-sm" pTooltip="Laad kolomnamen uit de query" (click)="loadReportColumns()"><i class="pi pi-refresh"></i> Kolommen laden</button>
               }
             </div>
             <div style="display:grid;grid-template-columns:130px 1fr 90px;gap:0.4rem 0.75rem;align-items:center">
@@ -292,52 +287,44 @@
                   appendTo="body" [style]="{'width':'100%'}"
                   (onChange)="onEditReportFieldNameChange(ft.type)">
                 </p-select>
-                <p-checkbox [(ngModel)]="editReport['input_' + ft.type]" [binary]="true"
-                  [inputId]="'fi_' + ft.type"
-                  [disabled]="!editReport['fieldName_' + ft.type]" />
+                <mat-checkbox [id]="'fi_' + ft.type" [(ngModel)]="editReport['input_' + ft.type]" [disabled]="!editReport['fieldName_' + ft.type]"></mat-checkbox>
               }
             </div>
           </div>
         </div>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editReportVisible=false" />
-          <p-button label="Opslaan" [loading]="editSaving" (onClick)="saveEditReport()" />
+          <button matButton type="button" class="btn-secondary" (click)="editReportVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditReport()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
         </ng-template>
       </p-dialog>
 
       <!-- ── Edit Query dialog ───────────────────────────────────────────────── -->
       <p-dialog [(visible)]="editQueryVisible" header="Bewerk query" [modal]="true"
         appendTo="body" [style]="{'width':'900px'}">
-        <textarea pTextarea [(ngModel)]="editQueryText" rows="24"
-          style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical;white-space:pre">
-        </textarea>
+        <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editQueryText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical;white-space:pre"></textarea></mat-form-field>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editQueryVisible=false" />
-          <p-button label="Opslaan" [loading]="editSaving" (onClick)="saveEditQuery()" />
+          <button matButton type="button" class="btn-secondary" (click)="editQueryVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditQuery()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
         </ng-template>
       </p-dialog>
 
       <!-- ── Edit Dataset Chart.js config dialog ───────────────────────────────── -->
       <p-dialog [(visible)]="editDatasetChartjsVisible" header="Bewerk Dataset Chart.js config" [modal]="true"
         appendTo="body" [style]="{'width':'900px'}">
-        <textarea pTextarea [(ngModel)]="editDatasetChartjsText" rows="24"
-          style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical">
-        </textarea>
+        <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editDatasetChartjsText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical"></textarea></mat-form-field>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editDatasetChartjsVisible=false" />
-          <p-button label="Opslaan" [loading]="editSaving" (onClick)="saveEditDatasetChartjs()" />
+          <button matButton type="button" class="btn-secondary" (click)="editDatasetChartjsVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditDatasetChartjs()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
         </ng-template>
       </p-dialog>
 
       <!-- ── Edit Chart.js config dialog (report level) ───────────────────────── -->
       <p-dialog [(visible)]="editChartjsVisible" header="Bewerk Chart.js config (rapport)" [modal]="true"
         appendTo="body" [style]="{'width':'900px'}">
-        <textarea pTextarea [(ngModel)]="editChartjsText" rows="24"
-          style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical">
-        </textarea>
+        <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editChartjsText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical"></textarea></mat-form-field>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="editChartjsVisible=false" />
-          <p-button label="Opslaan" [loading]="editSaving" (onClick)="saveEditChartjs()" />
+          <button matButton type="button" class="btn-secondary" (click)="editChartjsVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditChartjs()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
         </ng-template>
       </p-dialog>
 
@@ -389,8 +376,8 @@
           <p class="text-xs text-color-secondary m-0">Jaar, maand, dag, week en decade worden automatisch ingesteld op vandaag.</p>
         </div>
         <ng-template pTemplate="footer">
-          <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="setupVisible=false" />
-          <p-button label="Opslaan" (onClick)="saveSetup()" />
+          <button matButton type="button" class="btn-secondary" (click)="setupVisible=false">Annuleren</button>
+          <button matButton="filled" type="button" (click)="saveSetup()">Opslaan</button>
         </ng-template>
       </p-dialog>
 
@@ -455,7 +442,7 @@
         <p class="text-xs text-color-secondary m-0">Jaar, maand, dag, week en decade worden automatisch ingesteld op vandaag.</p>
     </div>
     <ng-template pTemplate="footer">
-        <p-button label="Annuleren" severity="secondary" [text]="true" (onClick)="settingsDialogVisible = false"></p-button>
-        <p-button label="Opslaan" icon="pi pi-check" (onClick)="saveSettings()"></p-button>
+        <button matButton type="button" class="btn-secondary" (click)="settingsDialogVisible = false">Annuleren</button>
+        <button matButton="filled" type="button" (click)="saveSettings()"><i class="pi pi-check"></i> Opslaan</button>
     </ng-template>
 </p-dialog>

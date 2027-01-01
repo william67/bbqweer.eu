@@ -8,9 +8,7 @@
             </div>
             <div class="location-header">
                 <span class="location-label-text" *ngIf="locationLabel">{{ locationLabel }}</span>
-                <button pButton type="button" icon="pi pi-map-marker" label="Locatie op kaart"
-                    class="p-button-outlined p-button-secondary p-button-sm"
-                    (click)="openLocationDialog()"></button>
+                <button matButton="outlined" class="btn-secondary btn-sm" type="button" (click)="openLocationDialog()"><i class="pi pi-map-marker"></i> Locatie op kaart</button>
             </div>
         </div>
     </div>
@@ -40,15 +38,10 @@
                     </div>
                     <div class="inv-max-field" (click)="$event.stopPropagation()">
                         <label>Max AC</label>
-                        <p-inputNumber [(ngModel)]="inv.maxAcW" [min]="0" [max]="50000" [step]="100"
-                            suffix=" W"></p-inputNumber>
+                        <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="inv.maxAcW" min="0" max="50000" step="100" suffix=" W" /></mat-form-field>
                     </div>
                     <span class="inv-summary">{{ invTotalPanels(ii) }} panelen &mdash; {{ invTotalWp(ii) | number }} Wp</span>
-                    <button pButton icon="pi pi-trash"
-                        class="p-button-rounded p-button-text p-button-danger p-button-sm"
-                        (click)="$event.stopPropagation(); removeInverter(ii)"
-                        [disabled]="cfg.inverters.length === 1"
-                        pTooltip="Verwijder omvormer"></button>
+                    <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="cfg.inverters.length === 1" (click)="$event.stopPropagation(); removeInverter(ii)" pTooltip="Verwijder omvormer"><i class="pi pi-trash"></i></button>
                 </div>
 
                 <!-- Collapsible body -->
@@ -70,47 +63,39 @@
                                 <tr *ngFor="let arr of inv.arrays; let ai = index">
                                     <td class="td-idx">{{ ai + 1 }}</td>
                                     <td>
-                                        <p-inputNumber [(ngModel)]="arr.panels" [min]="1" [max]="200"
-                                            [showButtons]="true" buttonLayout="horizontal"
-                                            decrementButtonClass="p-button-secondary"
-                                            incrementButtonClass="p-button-secondary"></p-inputNumber>
+                                        <div class="stepper">
+                                            <button matButton="outlined" type="button" class="btn-secondary btn-icon" aria-label="Minder panelen"
+                                                [disabled]="arr.panels <= 1" (click)="arr.panels = arr.panels - 1"><i class="pi pi-chevron-down"></i></button>
+                                            <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="arr.panels" min="1" max="200" /></mat-form-field>
+                                            <button matButton="outlined" type="button" class="btn-secondary btn-icon" aria-label="Meer panelen"
+                                                [disabled]="arr.panels >= 200" (click)="arr.panels = arr.panels + 1"><i class="pi pi-chevron-up"></i></button>
+                                        </div>
                                     </td>
                                     <td>
-                                        <p-inputNumber [(ngModel)]="arr.wp" [min]="100" [max]="1000"
-                                            suffix=" Wp" [step]="10"></p-inputNumber>
+                                        <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="arr.wp" min="100" max="1000" step="10" suffix=" Wp" /></mat-form-field>
                                     </td>
                                     <td>
-                                        <p-inputNumber [(ngModel)]="arr.tilt" [min]="0" [max]="90"
-                                            suffix="°"></p-inputNumber>
+                                        <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="arr.tilt" min="0" max="90" suffix="°" /></mat-form-field>
                                     </td>
                                     <td>
-                                        <p-inputNumber [(ngModel)]="arr.azimuth" [min]="-180" [max]="180"
-                                            suffix="°"></p-inputNumber>
+                                        <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="arr.azimuth" min="-180" max="180" suffix="°" /></mat-form-field>
                                     </td>
                                     <td class="td-total">{{ arr.panels * arr.wp | number }} Wp</td>
                                     <td class="td-remove">
-                                        <button pButton icon="pi pi-trash"
-                                            class="p-button-rounded p-button-text p-button-danger p-button-sm"
-                                            (click)="removeArray(ii, ai)"
-                                            [disabled]="inv.arrays.length === 1"
-                                            pTooltip="Verwijder array"></button>
+                                        <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="inv.arrays.length === 1" (click)="removeArray(ii, ai)" pTooltip="Verwijder array"><i class="pi pi-trash"></i></button>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                     <div class="inv-footer">
-                        <button pButton icon="pi pi-plus" label="Array toevoegen"
-                            class="p-button-outlined p-button-secondary p-button-sm"
-                            (click)="addArray(ii)"></button>
+                        <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="addArray(ii)"><i class="pi pi-plus"></i> Array toevoegen</button>
                     </div>
                 </div>
 
             </div>
 
-            <button pButton icon="pi pi-plus" label="Omvormer toevoegen"
-                class="p-button-outlined p-button-sm"
-                (click)="addInverter()"></button>
+            <button matButton="outlined" type="button" class="btn-sm" (click)="addInverter()"><i class="pi pi-plus"></i> Omvormer toevoegen</button>
         </div>
 
         <!-- Loss settings + location (collapsible) -->
@@ -123,45 +108,39 @@
             <div class="config-grid" *ngIf="lossExpanded">
                 <div class="config-field">
                     <label>Verlies omvormer (%)</label>
-                    <p-inputNumber [(ngModel)]="cfg.lossInverter" [min]="0" [max]="20" [step]="0.5"
-                        [minFractionDigits]="1" [maxFractionDigits]="1"></p-inputNumber>
+                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg.lossInverter" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
                 </div>
                 <div class="config-field">
                     <label>Verlies bekabeling (%)</label>
-                    <p-inputNumber [(ngModel)]="cfg.lossWiring" [min]="0" [max]="10" [step]="0.5"
-                        [minFractionDigits]="1" [maxFractionDigits]="1"></p-inputNumber>
+                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg.lossWiring" min="0" max="10" step="0.5" decimals="1" /></mat-form-field>
                 </div>
                 <div class="config-field">
                     <label>Verlies vervuiling/schaduw (%)</label>
-                    <p-inputNumber [(ngModel)]="cfg.lossSoiling" [min]="0" [max]="20" [step]="0.5"
-                        [minFractionDigits]="1" [maxFractionDigits]="1"></p-inputNumber>
+                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg.lossSoiling" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
                 </div>
                 <div class="config-field">
                     <label>Verlies temperatuur (%)</label>
-                    <p-inputNumber [(ngModel)]="cfg.lossTemp" [min]="0" [max]="20" [step]="0.5"
-                        [minFractionDigits]="1" [maxFractionDigits]="1"></p-inputNumber>
+                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg.lossTemp" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
                 </div>
             </div>
             <div class="inv-footer" *ngIf="lossExpanded">
-                <button pButton icon="pi pi-refresh" label="Standaard"
-                    class="p-button-outlined p-button-secondary p-button-sm"
-                    (click)="resetLossDefaults()"></button>
+                <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="resetLossDefaults()"><i class="pi pi-refresh"></i> Standaard</button>
             </div>
         </div>
 
         <div class="config-actions">
-            <button pButton label="Berekenen" icon="pi pi-sun" (click)="calculate()" [loading]="loading"></button>
+            <button matButton="filled" type="button" [disabled]="loading" (click)="calculate()">@if (loading) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-sun"></i>} Berekenen</button>
             <span class="config-hint">{{ totalPanels }} panelen &mdash; {{ totalWp | number }} Wp &mdash; rendement: {{ efficiencyPct }}</span>
         </div>
     </div>
 
     <!-- Loading -->
     <div class="loading-state" *ngIf="loading">
-        <p-progressSpinner></p-progressSpinner>
+        <mat-spinner diameter="48"></mat-spinner>
     </div>
 
     <!-- Error -->
-    <p-message *ngIf="errorMessage" severity="error" [text]="errorMessage" styleClass="mb-4"></p-message>
+    <div class="app-message app-message-error mb-4" *ngIf="errorMessage">{{ errorMessage }}</div>
 
     <!-- Results -->
     <ng-container *ngIf="!loading && result">
@@ -254,15 +233,14 @@
                     <p-datepicker [(ngModel)]="backtestDate" dateFormat="dd-mm-yy"
                         [maxDate]="maxBacktestDate" [showIcon]="true"></p-datepicker>
                 </div>
-                <button pButton label="Berekenen" icon="pi pi-history"
-                    (click)="runBacktest()" [loading]="backtestLoading"></button>
+                <button matButton="filled" type="button" [disabled]="backtestLoading" (click)="runBacktest()">@if (backtestLoading) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-history"></i>} Berekenen</button>
             </div>
 
             <div class="loading-state" *ngIf="backtestLoading">
-                <p-progressSpinner></p-progressSpinner>
+                <mat-spinner diameter="48"></mat-spinner>
             </div>
 
-            <p-message *ngIf="backtestError" severity="error" [text]="backtestError" styleClass="mb-4"></p-message>
+            <div class="app-message app-message-error mb-4" *ngIf="backtestError">{{ backtestError }}</div>
 
             <ng-container *ngIf="backtestResult && !backtestLoading">
                 <div class="summary-cards" style="margin-top: 1.25rem">
@@ -333,8 +311,8 @@
     </div>
 
     <ng-template pTemplate="footer">
-        <p-button label="Annuleren" icon="pi pi-times" severity="secondary" (onClick)="cancelLocation()" />
-        <p-button label="Opslaan" icon="pi pi-check" [loading]="savingLocation" (onClick)="saveLocation()" />
+        <button matButton="filled" type="button" class="btn-secondary" (click)="cancelLocation()"><i class="pi pi-times"></i> Annuleren</button>
+        <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
     </ng-template>
 
 </p-dialog>

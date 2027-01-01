@@ -1,0 +1,37 @@
+// Values of the PrimeNG (Aura, blue) variables the app's own CSS uses, so that it keeps its
+// colours without PrimeNG. Same values as PrimeNG sets while it is still installed.
+:root {
+    --p-primary-50: #eff6ff;
+    --p-primary-400: #60a5fa;
+    --p-primary-500: #3b82f6;
+    --p-primary-700: #1d4ed8;
+    --p-primary-900: #1e3a8a;
+    --p-primary-950: #172554;
+    --p-primary-color: var(--p-primary-500);
+    --p-primary-contrast-color: #ffffff;
+
+    --p-surface-0: #ffffff;
+    --p-surface-50: #f8fafc;
+    --p-surface-100: #f1f5f9;
+    --p-surface-400: #94a3b8;
+    --p-surface-500: #64748b;
+    --p-surface-700: #334155;
+    --p-surface-800: #1e293b;
+    --p-surface-900: #0f172a;
+    --p-surface-950: #020617;
+
+    --p-text-color: var(--p-surface-700);
+    --p-text-muted-color: var(--p-surface-500);
+    --p-content-background: var(--p-surface-0);
+    --p-content-border-color: #e2e8f0;
+    --p-content-hover-background: var(--p-surface-100);
+    --p-content-border-radius: 6px;
+    --p-overlay-popover-background: var(--p-surface-0);
+    --p-mask-background: rgba(0, 0, 0, 0.4);
+    --p-transition-duration: 0.2s;
+    --p-focus-ring-shadow: none;
+    --p-font-family: Nunito, sans-serif;
+
+    --text-color-secondary: var(--p-text-muted-color);
+    --red-500: #ef4444;
+}

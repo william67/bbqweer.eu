@@ -6,6 +6,7 @@ import { AppLayoutModule } from './layout/app.layout.module';
 import { MessageServiceWrapper } from './services/message.service';
 import { AuthService } from './services/auth.service';
 import { LocalStorageService } from './services/local-storage.service';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { providePrimeNG } from 'primeng/config';
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
@@ -39,6 +40,7 @@ const AppPreset = definePreset(Aura, {
     ],
     providers: [
         MessageServiceWrapper,
+        { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline', subscriptSizing: 'dynamic' } },
         providePrimeNG({
             theme: {
                 preset: AppPreset,

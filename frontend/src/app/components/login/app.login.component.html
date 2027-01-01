@@ -12,16 +12,16 @@
     <ng-template pTemplate="content">
         <div class="field">
             <label for="email">Email</label>
-            <input pInputText id="email" placeholder="Email" class="w-full mt-1" [(ngModel)]="email" />
+            <mat-form-field class="w-full mt-1"><input matInput id="email" placeholder="Email" [(ngModel)]="email" /></mat-form-field>
         </div>
         <div class="field mt-3">
             <label for="password">Password</label>
-            <p-password id="password" placeholder="Password" [feedback]="false" [style]="{width:'100%'}" inputStyleClass="w-full" [(ngModel)]="password"></p-password>
+            <mat-form-field class="w-full"><input matInput type="password" id="password" placeholder="Password" [(ngModel)]="password" /></mat-form-field>
         </div>
     </ng-template>
     <ng-template pTemplate="footer">
-        <p-button label="Cancel" icon="pi pi-times" [text]="true" (onClick)="loginDialogVisible = false"></p-button>
-        <p-button label="Login" icon="pi pi-check" (onClick)="login()"></p-button>
+        <button matButton type="button" (click)="loginDialogVisible = false"><i class="pi pi-times"></i> Cancel</button>
+        <button matButton="filled" type="button" (click)="login()"><i class="pi pi-check"></i> Login</button>
     </ng-template>
 </p-dialog>
 
@@ -31,25 +31,25 @@
         <div class="flex flex-column gap-3 pt-2">
             <div class="flex flex-column gap-1">
                 <label class="text-sm font-medium">First name</label>
-                <input pInputText class="w-full" [(ngModel)]="editFirstName" />
+                <mat-form-field class="w-full"><input matInput [(ngModel)]="editFirstName" /></mat-form-field>
             </div>
             <div class="flex flex-column gap-1">
                 <label class="text-sm font-medium">Last name</label>
-                <input pInputText class="w-full" [(ngModel)]="editLastName" />
+                <mat-form-field class="w-full"><input matInput [(ngModel)]="editLastName" /></mat-form-field>
             </div>
             <div class="flex flex-column gap-1">
                 <label class="text-sm font-medium">New password <span class="text-color-secondary text-xs">(leave blank to keep current)</span></label>
-                <input pInputText type="password" class="w-full" autocomplete="new-password" [(ngModel)]="editNewPassword" />
+                <mat-form-field class="w-full"><input matInput type="password" autocomplete="new-password" [(ngModel)]="editNewPassword" /></mat-form-field>
             </div>
             <div class="flex flex-column gap-1">
                 <label class="text-sm font-medium">Confirm new password</label>
-                <input pInputText type="password" class="w-full" autocomplete="new-password" [(ngModel)]="editConfirmPassword" />
+                <mat-form-field class="w-full"><input matInput type="password" autocomplete="new-password" [(ngModel)]="editConfirmPassword" /></mat-form-field>
             </div>
         </div>
     </ng-template>
     <ng-template pTemplate="footer">
-        <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="editProfileDialogVisible = false"></p-button>
-        <p-button label="Save" icon="pi pi-check" (onClick)="saveProfile()"></p-button>
+        <button matButton type="button" class="btn-secondary" (click)="editProfileDialogVisible = false">Cancel</button>
+        <button matButton="filled" type="button" (click)="saveProfile()"><i class="pi pi-check"></i> Save</button>
     </ng-template>
 </p-dialog>
 

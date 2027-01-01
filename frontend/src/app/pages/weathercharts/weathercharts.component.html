@@ -62,8 +62,8 @@
         <div class="ms-setting">
           <label>Labels <span class="ms-value">{{ showLabels ? 'on' : 'off' }}</span></label>
           <div class="ms-choices">
-            <p-button label="On" size="small" (click)="setLabels(true)" [severity]="showLabels ? 'primary' : 'secondary'"></p-button>
-            <p-button label="Off" size="small" (click)="setLabels(false)" [severity]="showLabels ? 'secondary' : 'primary'"></p-button>
+            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showLabels ? 'primary' : 'secondary')" (click)="setLabels(true)">On</button>
+            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showLabels ? 'secondary' : 'primary')" (click)="setLabels(false)">Off</button>
           </div>
           <small class="ms-hint">The pressure values on the isobars and the highs and lows on the map.</small>
         </div>
@@ -75,7 +75,7 @@
   @if (errorMessage || layerNote || seamLine || infoLine || timingLine) {
     <div class="wc-panel wc-info">
       @if (errorMessage) {
-        <p-message severity="error" styleClass="mb-2">{{ errorMessage }}</p-message>
+        <div class="app-message app-message-error mb-2">{{ errorMessage }}</div>
       }
       <div class="wc-info-line">
         {{ infoLine }}
@@ -91,10 +91,9 @@
   <p-dialog header="Afspelen" styleClass="map-dialog" [(visible)]="playerVisible" [modal]="false" [focusOnShow]="false" [draggable]="true" [resizable]="false"
     [style]="{width: '30rem', 'max-width': '95vw', 'margin-top': playerTop + 'px'}" position="top" appendTo="body">
     <div class="wc-player">
-      <p-button [label]="playing ? 'Stop' : 'Afspelen'" [icon]="playing ? 'pi pi-pause' : 'pi pi-play'"
-        severity="secondary" size="small" (onClick)="togglePlay()" />
+      <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="togglePlay()"><i [class]="playing ? 'pi pi-pause' : 'pi pi-play'"></i> {{ playing ? 'Stop' : 'Afspelen' }}</button>
       <div class="flex-1" style="min-width:150px">
-        <p-slider [(ngModel)]="frameIndex" [min]="0" [max]="maxIndex" (onChange)="onStepChange()" styleClass="w-full" />
+        <mat-slider class="w-full" [min]="0" [max]="maxIndex"><input matSliderThumb [(ngModel)]="frameIndex" (ngModelChange)="onStepChange()" /></mat-slider>
       </div>
     </div>
   </p-dialog>

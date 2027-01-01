@@ -1,8 +1,8 @@
+import { UiModule } from 'src/app/ui/ui.module';
 import { Component, AfterViewInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { DialogModule } from 'primeng/dialog';
 import * as L from 'leaflet';
@@ -26,7 +26,7 @@ interface PlottedStar { star: Star; x: number; y: number; hitR: number; }
 @Component({
     selector: 'app-my-planetarium',
     standalone: true,
-    imports: [CommonModule, FormsModule, ButtonModule, SlicePipe, SelectModule, DialogModule],
+    imports: [CommonModule, FormsModule, UiModule, SlicePipe, SelectModule, DialogModule],
     templateUrl: './my-planetarium.component.html',
     styleUrls: ['./my-planetarium.component.css']
 })
@@ -63,14 +63,14 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     passHours = 24;
     passMinElev = 5;
     passHoursOptions = [
-        { label: '6 hours',  value: 6  },
+        { label: '6 hours', value: 6  },
         { label: '12 hours', value: 12 },
         { label: '24 hours', value: 24 },
         { label: '48 hours', value: 48 },
     ];
     passMinElevOptions = [
-        { label: '1°',  value: 1  },
-        { label: '5°',  value: 5  },
+        { label: '1°', value: 1  },
+        { label: '5°', value: 5  },
         { label: '10°', value: 10 },
         { label: '20°', value: 20 },
         { label: '30°', value: 30 },

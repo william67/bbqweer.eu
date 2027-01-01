@@ -7,12 +7,12 @@
 
     @if (loading) {
         <div class="loading-state">
-            <p-progressSpinner></p-progressSpinner>
+            <mat-spinner diameter="48"></mat-spinner>
         </div>
     }
 
     @if (errorMessage) {
-        <p-message severity="error" class="mb-4">{{ errorMessage }}</p-message>
+        <div class="app-message app-message-error mb-4">{{ errorMessage }}</div>
     }
 
     @if (!loading && !errorMessage) {
@@ -79,7 +79,7 @@
             <div class="chart-section no-tomorrow">
                 <h3>Morgen &mdash; {{ tomorrowLabel }}</h3>
                 <p>Prijzen voor morgen worden gepubliceerd rond 14:00.</p>
-                <p-button label="Vernieuwen" icon="pi pi-refresh" severity="secondary" size="small" [outlined]="true" (onClick)="load()" />
+                <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="load()"><i class="pi pi-refresh"></i> Vernieuwen</button>
             </div>
         }
 
@@ -101,7 +101,7 @@
             </div>
 
             @if (historicalLoading) {
-                <p-progressSpinner [style]="{'width':'32px','height':'32px'}"></p-progressSpinner>
+                <mat-spinner diameter="32"></mat-spinner>
             }
 
             @if (!historicalLoading && historicalData) {

@@ -5,7 +5,7 @@
   <div class="toolbar-container">
     @if (authService.isLoggedIn) {
       <app-area-manager [map]="map" [areasService]="areasService" [showIncidentCount]="true" (incidentClick)="showAreaIncidents($event)"></app-area-manager>
-      <p-button (click)="sendTestMessage()" icon="pi pi-send" label="Test bericht" severity="secondary"></p-button>
+      <button matButton="filled" type="button" class="btn-secondary" (click)="sendTestMessage()"><i class="pi pi-send"></i> Test bericht</button>
     }
   </div>
 
@@ -57,7 +57,7 @@
         </p-table>
       </ng-template>
       <ng-template pTemplate="footer">
-        <p-button label="Terug" icon="pi pi-arrow-left" [text]="true" (onClick)="closeAreaIncidentsDialog()"></p-button>
+        <button matButton type="button" (click)="closeAreaIncidentsDialog()"><i class="pi pi-arrow-left"></i> Terug</button>
       </ng-template>
     </p-dialog>
     }

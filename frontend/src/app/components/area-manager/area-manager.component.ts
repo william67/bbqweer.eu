@@ -46,7 +46,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     editAreaDialogVisible = false;
     editAreaName = '';
     editAreaDescription = '';
-    editAreaColor = '3388ff';
+    editAreaColor = '#3388ff';
     editAreaNotifyEnabled = true;
     savingEditArea = false;
 
@@ -61,7 +61,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     areaDialogVisible = false;
     newAreaName = '';
     newAreaDescription = '';
-    newAreaColor = '3388ff';
+    newAreaColor = '#3388ff';
     savingArea = false;
 
     private authSub: Subscription;
@@ -317,7 +317,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         const area: Area = {
             name: this.newAreaName,
             description: this.newAreaDescription || null,
-            color: '#' + this.newAreaColor,
+            color: this.newAreaColor,
             points: this.areaEditPoints.map(p => ({ lat: p.lat, lng: p.lng }))
         };
         this.areasService.createArea(area).subscribe({
@@ -392,7 +392,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         clearInterval(this.areaClickMenuRefreshTimer);
         this.editAreaName = this.selectedArea!.name;
         this.editAreaDescription = this.selectedArea!.description ?? '';
-        this.editAreaColor = (this.selectedArea!.color ?? '#3388ff').replace('#', '');
+        this.editAreaColor = this.selectedArea!.color ?? '#3388ff';
         this.editAreaNotifyEnabled = this.selectedArea!.notifyEnabled !== false && this.selectedArea!.notifyEnabled !== 0;
         this.editAreaDialogVisible = true;
     }
@@ -403,7 +403,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.areasService.updateArea(this.selectedArea!.id!, {
             name: this.editAreaName,
             description: this.editAreaDescription || null,
-            color: '#' + this.editAreaColor,
+            color: this.editAreaColor,
             notifyEnabled: this.editAreaNotifyEnabled
         }).subscribe({
             next: () => {

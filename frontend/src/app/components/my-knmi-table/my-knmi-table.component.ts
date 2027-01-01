@@ -1,11 +1,10 @@
+import { UiModule } from 'src/app/ui/ui.module';
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { environment } from 'src/environments/environment';
 import { AuthService } from 'src/app/services/auth.service';
@@ -22,7 +21,7 @@ interface Column {
 @Component({
     selector: 'app-my-knmi-table',
     standalone: true,
-    imports: [CommonModule, FormsModule, TableModule, DialogModule, ButtonModule, InputTextModule, SelectModule],
+    imports: [CommonModule, FormsModule, TableModule, DialogModule, UiModule, SelectModule],
     templateUrl: './my-knmi-table.component.html',
     styleUrls: ['./my-knmi-table.component.scss']
 })
@@ -46,10 +45,10 @@ export class MyKnmiTableComponent implements OnChanges {
     editIsNew = false;
 
     formatOptions = [
-        { label: '(none)',     value: '' },
-        { label: 'number',     value: 'number' },
-        { label: 'date',       value: 'date' },
-        { label: 'timestamp',  value: 'timestamp' },
+        { label: '(none)', value: '' },
+        { label: 'number', value: 'number' },
+        { label: 'date', value: 'date' },
+        { label: 'timestamp', value: 'timestamp' },
     ];
 
     constructor(private http: HttpClient, public auth: AuthService) {
