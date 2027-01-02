@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, inject, viewChild, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
 import { SolarService, SolarConfig, SolarForecast, SolarDay, Inverter, InverterType, PanelArray, Station, BacktestResult, BacktestHour } from 'src/app/services/solar.service';
@@ -57,7 +57,6 @@ const DEFAULT_ARRAY: PanelArray = { panels: 6, wp: 400, tilt: 35, azimuth: 0 };
     selector: 'app-solar',
     templateUrl: './solar.component.html',
     styleUrls: ['./solar.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, MatIcon, FormsModule, MatFormField, MatInput, NumberDirective, MatTooltip, MatProgressSpinner, ChartComponent, SelectComponent, DatePickerComponent, DialogComponent, DecimalPipe]
 })
 export class SolarComponent implements OnInit, OnDestroy {
@@ -67,22 +66,22 @@ export class SolarComponent implements OnInit, OnDestroy {
 
     readonly locationMapEl = viewChild.required<ElementRef>('locationMapEl');
 
-    cfg: FullConfig = this.cloneDefault();
+    readonly cfg = signal<FullConfig>(this.cloneDefault());
 
-    loading           = false;
-    errorMessage: string | null = null;
-    result:       SolarForecast | null = null;
-    selectedDayIndex  = 0;
+    readonly loading = signal(false);
+    readonly errorMessage = signal<string | null>(null);
+    readonly result = signal<SolarForecast | null>(null);
+    readonly selectedDayIndex = signal(0);
 
-    chartData:    any = null;
-    chartOptions: any = null;
+    readonly chartData = signal<any>(null);
+    readonly chartOptions = signal<any>(null);
 
     expandedInverters: Record<number, boolean> = {};
-    lossExpanded = false;
+    readonly lossExpanded = signal(false);
 
-    locationLabel    = '';
-    mapDialogVisible = false;
-    savingLocation   = false;
+    readonly locationLabel = signal('');
+    readonly mapDialogVisible = signal(false);
+    readonly savingLocation = signal(false);
     pendingLat       = 0;
     pendingLng       = 0;
 
@@ -90,17 +89,17 @@ export class SolarComponent implements OnInit, OnDestroy {
     private locMarker: L.Marker | null = null;
 
     // ── backtest ───────────────────────────────────────────────────────────────
-    stationOptions: { label: string; value: number }[] = [];
-    backtestStn         = 260;
-    backtestDate: Date    = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return d; })();
+    readonly stationOptions = signal<{ label: string; value: number }[]>([]);
+    readonly backtestStn = signal(260);
+    readonly backtestDate = signal<Date>((() => { const d = new Date(); d.setDate(d.getDate() - 1); return d; })());
     maxBacktestDate: Date = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return d; })();
-    backtestExpanded    = false;
-    backtestLoading     = false;
-    backtestError: string | null  = null;
-    backtestResult:     BacktestResult | null = null;
-    backtestResultDate: Date           | null = null;
-    backtestChartData: any   = null;
-    backtestChartOptions: any = null;
+    readonly backtestExpanded = signal(false);
+    readonly backtestLoading = signal(false);
+    readonly backtestError = signal<string | null>(null);
+    readonly backtestResult = signal<BacktestResult | null>(null);
+    readonly backtestResultDate = signal<Date           | null>(null);
+    readonly backtestChartData = signal<any>(null);
+    readonly backtestChartOptions = signal<any>(null);
 
     isInverterExpanded(ii: number): boolean {
         return this.expandedInverters[ii] ?? false;
@@ -111,13 +110,13 @@ export class SolarComponent implements OnInit, OnDestroy {
     }
 
     toggleLoss() {
-        this.lossExpanded = !this.lossExpanded;
+        this.lossExpanded.set(!this.lossExpanded());
     }
 
     openLocationDialog() {
-        this.pendingLat = this.cfg.lat;
-        this.pendingLng = this.cfg.lon;
-        this.mapDialogVisible = true;
+        this.pendingLat = this.cfg().lat;
+        this.pendingLng = this.cfg().lon;
+        this.mapDialogVisible.set(true);
     }
 
     onLocationDialogShow() {
@@ -129,7 +128,7 @@ export class SolarComponent implements OnInit, OnDestroy {
     }
 
     saveLocation() {
-        this.savingLocation = true;
+        this.savingLocation.set(true);
         const lat = this.pendingLat;
         const lon = this.pendingLng;
         this.http.get<any>(
@@ -145,16 +144,15 @@ export class SolarComponent implements OnInit, OnDestroy {
     }
 
     private applyLocation(lat: number, lon: number, label: string) {
-        this.cfg.lat       = lat;
-        this.cfg.lon       = lon;
-        this.locationLabel = label;
+        this.cfg.update(c => ({ ...c, lat, lon }));
+        this.locationLabel.set(label);
         localStorage.setItem(LOCATION_KEY, JSON.stringify({ label, lat, lon }));
-        this.savingLocation   = false;
-        this.mapDialogVisible = false;
+        this.savingLocation.set(false);
+        this.mapDialogVisible.set(false);
     }
 
     cancelLocation() {
-        this.mapDialogVisible = false;
+        this.mapDialogVisible.set(false);
     }
 
     private initLocationMap() {
@@ -190,10 +188,10 @@ export class SolarComponent implements OnInit, OnDestroy {
         this.loadConfig();
         try {
             const stored = localStorage.getItem(LOCATION_KEY);
-            if (stored) { this.locationLabel = JSON.parse(stored).label ?? ''; }
+            if (stored) { this.locationLabel.set(JSON.parse(stored).label ?? ''); }
         } catch {}
         const savedStn = localStorage.getItem(BACKTEST_STN_KEY);
-        if (savedStn) this.backtestStn = parseInt(savedStn, 10);
+        if (savedStn) this.backtestStn.set(parseInt(savedStn, 10));
         this.calculate();
         this.loadStations();
     }
@@ -211,10 +209,10 @@ export class SolarComponent implements OnInit, OnDestroy {
     // ── getters ────────────────────────────────────────────────────────────────
 
     get efficiency(): number {
-        return (1 - this.cfg.lossInverter / 100)
-             * (1 - this.cfg.lossWiring   / 100)
-             * (1 - this.cfg.lossSoiling  / 100)
-             * (1 - this.cfg.lossTemp     / 100);
+        return (1 - this.cfg().lossInverter / 100)
+             * (1 - this.cfg().lossWiring   / 100)
+             * (1 - this.cfg().lossSoiling  / 100)
+             * (1 - this.cfg().lossTemp     / 100);
     }
 
     get efficiencyPct(): string {
@@ -222,17 +220,17 @@ export class SolarComponent implements OnInit, OnDestroy {
     }
 
     get totalWp(): number {
-        return this.cfg.inverters.reduce((s, inv) =>
+        return this.cfg().inverters.reduce((s, inv) =>
             s + inv.arrays.reduce((as, a) => as + a.panels * a.wp, 0), 0);
     }
 
     get totalPanels(): number {
-        return this.cfg.inverters.reduce((s, inv) =>
+        return this.cfg().inverters.reduce((s, inv) =>
             s + inv.arrays.reduce((as, a) => as + a.panels, 0), 0);
     }
 
     get selectedDay(): SolarDay | null {
-        return this.result?.days[this.selectedDayIndex] ?? null;
+        return this.result()?.days[this.selectedDayIndex()] ?? null;
     }
 
     get dateLabel(): string {
@@ -254,20 +252,20 @@ export class SolarComponent implements OnInit, OnDestroy {
     // ── inverter helpers ───────────────────────────────────────────────────────
 
     invTotalWp(ii: number): number {
-        return this.cfg.inverters[ii].arrays.reduce((s, a) => s + a.panels * a.wp, 0);
+        return this.cfg().inverters[ii].arrays.reduce((s, a) => s + a.panels * a.wp, 0);
     }
 
     invTotalPanels(ii: number): number {
-        return this.cfg.inverters[ii].arrays.reduce((s, a) => s + a.panels, 0);
+        return this.cfg().inverters[ii].arrays.reduce((s, a) => s + a.panels, 0);
     }
 
     setInverterType(ii: number, type: InverterType) {
-        this.cfg.inverters[ii].type = type;
+        this.cfg().inverters[ii].type = type;
     }
 
     addInverter() {
-        this.cfg.inverters = [...this.cfg.inverters, {
-            name:   `Omvormer ${this.cfg.inverters.length + 1}`,
+        this.cfg().inverters = [...this.cfg().inverters, {
+            name:   `Omvormer ${this.cfg().inverters.length + 1}`,
             type:   'string',
             maxAcW: 5000,
             arrays: [{ ...DEFAULT_ARRAY }],
@@ -275,18 +273,18 @@ export class SolarComponent implements OnInit, OnDestroy {
     }
 
     removeInverter(ii: number) {
-        if (this.cfg.inverters.length > 1) {
-            this.cfg.inverters = this.cfg.inverters.filter((_, i) => i !== ii);
+        if (this.cfg().inverters.length > 1) {
+            this.cfg().inverters = this.cfg().inverters.filter((_, i) => i !== ii);
         }
     }
 
     addArray(ii: number) {
-        const inv = this.cfg.inverters[ii];
+        const inv = this.cfg().inverters[ii];
         inv.arrays = [...inv.arrays, { ...DEFAULT_ARRAY }];
     }
 
     removeArray(ii: number, ai: number) {
-        const inv = this.cfg.inverters[ii];
+        const inv = this.cfg().inverters[ii];
         if (inv.arrays.length > 1) {
             inv.arrays = inv.arrays.filter((_, i) => i !== ai);
         }
@@ -306,8 +304,9 @@ export class SolarComponent implements OnInit, OnDestroy {
     }
 
     selectDay(i: number) {
-        this.selectedDayIndex = i;
-        if (this.result) this.buildChart(this.result.days[i]);
+        this.selectedDayIndex.set(i);
+        const result = this.result();
+        if (result) this.buildChart(result.days[i]);
     }
 
     // ── config persistence ─────────────────────────────────────────────────────
@@ -315,13 +314,13 @@ export class SolarComponent implements OnInit, OnDestroy {
     loadConfig() {
         try {
             const v3 = localStorage.getItem(STORAGE_KEY);
-            if (v3) { this.cfg = { ...DEFAULT, ...JSON.parse(v3) }; return; }
+            if (v3) { this.cfg.set({ ...DEFAULT, ...JSON.parse(v3) }); return; }
 
             // Migrate from solar_config_v2 (arrays + maxAcW at top level)
             const v2str = localStorage.getItem('solar_config_v2');
             if (v2str) {
                 const v2 = JSON.parse(v2str);
-                this.cfg = {
+                this.cfg.set({
                     ...DEFAULT,
                     lat:          v2.lat          ?? DEFAULT.lat,
                     lon:          v2.lon          ?? DEFAULT.lon,
@@ -335,61 +334,61 @@ export class SolarComponent implements OnInit, OnDestroy {
                         maxAcW: v2.maxAcW ?? DEFAULT.inverters[0].maxAcW,
                         arrays: v2.arrays ?? DEFAULT.inverters[0].arrays,
                     }],
-                };
+                });
             }
         } catch { /* use defaults */ }
     }
 
     saveConfig() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.cfg));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.cfg()));
     }
 
     resetLossDefaults() {
-        this.cfg.lossInverter = DEFAULT.lossInverter;
-        this.cfg.lossWiring   = DEFAULT.lossWiring;
-        this.cfg.lossSoiling  = DEFAULT.lossSoiling;
-        this.cfg.lossTemp     = DEFAULT.lossTemp;
+        this.cfg().lossInverter = DEFAULT.lossInverter;
+        this.cfg().lossWiring   = DEFAULT.lossWiring;
+        this.cfg().lossSoiling  = DEFAULT.lossSoiling;
+        this.cfg().lossTemp     = DEFAULT.lossTemp;
     }
 
     // ── calculate ──────────────────────────────────────────────────────────────
 
     calculate() {
         this.saveConfig();
-        this.loading      = true;
-        this.errorMessage = null;
+        this.loading.set(true);
+        this.errorMessage.set(null);
 
         const apiCfg: SolarConfig = {
-            inverters:  this.cfg.inverters,
-            lat:        this.cfg.lat,
-            lon:        this.cfg.lon,
+            inverters:  this.cfg().inverters,
+            lat:        this.cfg().lat,
+            lon:        this.cfg().lon,
             efficiency: this.efficiency,
         };
 
         this.svc.getTomorrow(apiCfg).subscribe({
-            next:  (data) => { this.loading = false; this.build(data); },
-            error: (err)  => { this.loading = false; this.errorMessage = err.message || 'Fout bij ophalen voorspelling'; }
+            next:  (data) => { this.loading.set(false); this.build(data); },
+            error: (err)  => { this.loading.set(false); this.errorMessage.set(err.message || 'Fout bij ophalen voorspelling'); }
         });
     }
 
     private build(data: SolarForecast) {
-        this.result = data;
-        this.buildChart(data.days[this.selectedDayIndex]);
+        this.result.set(data);
+        this.buildChart(data.days[this.selectedDayIndex()]);
     }
 
     private buildChart(day: SolarDay) {
         const activeHours = day.hourly.filter(h => h.energy_wh > 0);
         const maxWh = activeHours.length ? Math.max(...activeHours.map(h => h.energy_wh)) : 1;
 
-        this.chartData = {
+        this.chartData.set({
             labels: day.hourly.map(h => `${String(h.hour).padStart(2, '0')}:00`),
             datasets: [{
                 data:            day.hourly.map(h => h.energy_wh),
                 backgroundColor: day.hourly.map(h => this.barColor(h.energy_wh, maxWh)),
                 borderWidth:     1,
             }]
-        };
+        });
 
-        this.chartOptions = {
+        this.chartOptions.set({
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
@@ -414,7 +413,7 @@ export class SolarComponent implements OnInit, OnDestroy {
                 },
                 x: { grid: { display: false } }
             }
-        };
+        });
     }
 
     private barColor(wh: number, maxWh: number): string {
@@ -435,17 +434,17 @@ export class SolarComponent implements OnInit, OnDestroy {
     private loadStations() {
         this.svc.getStations().subscribe({
             next: (stations: Station[]) => {
-                this.stationOptions = stations.map(s => ({
+                this.stationOptions.set(stations.map(s => ({
                     label: `${s.name} (${s.code})`,
                     value: s.code,
-                }));
+                })));
             },
             error: () => { /* non-critical, backtest still works if stations fail */ }
         });
     }
 
     toggleBacktest() {
-        this.backtestExpanded = !this.backtestExpanded;
+        this.backtestExpanded.set(!this.backtestExpanded());
     }
 
     private localDateToUtcRange(d: Date): { from: string; to: string } {
@@ -456,53 +455,52 @@ export class SolarComponent implements OnInit, OnDestroy {
     }
 
     runBacktest() {
-        localStorage.setItem(BACKTEST_STN_KEY, String(this.backtestStn));
-        this.backtestLoading     = true;
-        this.backtestError       = null;
-        this.backtestResultDate  = this.backtestDate;
+        localStorage.setItem(BACKTEST_STN_KEY, String(this.backtestStn()));
+        this.backtestLoading.set(true);
+        this.backtestError.set(null);
+        this.backtestResultDate.set(this.backtestDate());
 
         const cfg: SolarConfig = {
-            inverters:  this.cfg.inverters,
+            inverters:  this.cfg().inverters,
             efficiency: this.efficiency,
-            lat:        this.cfg.lat,
-            lon:        this.cfg.lon,
+            lat:        this.cfg().lat,
+            lon:        this.cfg().lon,
         };
-        const { from, to } = this.localDateToUtcRange(this.backtestDate);
+        const { from, to } = this.localDateToUtcRange(this.backtestDate());
 
-        this.svc.getBacktest(cfg, this.backtestStn, from, to).subscribe({
+        this.svc.getBacktest(cfg, this.backtestStn(), from, to).subscribe({
             next: (result: BacktestResult) => {
-                this.backtestLoading = false;
-                this.backtestResult  = result;
+                this.backtestLoading.set(false);
+                this.backtestResult.set(result);
                 this.buildBacktestChart(result);
             },
             error: (err: any) => {
-                this.backtestLoading  = false;
-                this.backtestResult   = null;
-                this.backtestChartData = null;
-                this.backtestError = err.status === 404
+                this.backtestLoading.set(false);
+                this.backtestResult.set(null);
+                this.backtestChartData.set(null);
+                this.backtestError.set(err.status === 404
                     ? 'Geen data beschikbaar voor deze datum.'
-                    : err.error?.error || err.message || 'Fout bij ophalen historische data';
+                    : err.error?.error || err.message || 'Fout bij ophalen historische data');
             }
         });
     }
 
     get backtestPeakW(): number {
-        if (!this.backtestResult) return 0;
-        return Math.max(...this.backtestResult.hourly.map(h => h.power_w));
+        const result = this.backtestResult();
+        return result ? Math.max(...result.hourly.map(h => h.power_w)) : 0;
     }
 
     get backtestSunHours(): number {
-        if (!this.backtestResult) return 0;
-        return this.backtestResult.hourly.filter(h => h.energy_wh > 0).length;
+        return this.backtestResult()?.hourly.filter(h => h.energy_wh > 0).length ?? 0;
     }
 
     get backtestDateLabel(): string {
-        const d = this.backtestResultDate ?? this.backtestDate;
+        const d = this.backtestResultDate() ?? this.backtestDate();
         return d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     get backtestTzLabel(): string {
-        const dt = this.backtestResult?.hourly?.find(h => h.datum_tijd_van)?.datum_tijd_van;
+        const dt = this.backtestResult()?.hourly?.find(h => h.datum_tijd_van)?.datum_tijd_van;
         if (!dt) return '';
         const offset = -new Date(dt).getTimezoneOffset();
         return offset === 120 ? 'CEST (UTC+2)' : offset === 60 ? 'CET (UTC+1)' : `UTC+${offset / 60}`;
@@ -521,16 +519,16 @@ export class SolarComponent implements OnInit, OnDestroy {
         const activeHours = result.hourly.filter(h => h.energy_wh > 0);
         const maxWh = activeHours.length ? Math.max(...activeHours.map(h => h.energy_wh)) : 1;
 
-        this.backtestChartData = {
+        this.backtestChartData.set({
             labels: result.hourly.map(h => new Date(h.datum_tijd_van).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', hour12: false })),
             datasets: [{
                 data:            result.hourly.map(h => h.energy_wh),
                 backgroundColor: result.hourly.map(h => this.barColor(h.energy_wh, maxWh)),
                 borderWidth:     1,
             }]
-        };
+        });
 
-        this.backtestChartOptions = {
+        this.backtestChartOptions.set({
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
@@ -560,6 +558,6 @@ export class SolarComponent implements OnInit, OnDestroy {
                 },
                 x: { grid: { display: false } }
             }
-        };
+        });
     }
 }

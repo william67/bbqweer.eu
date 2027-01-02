@@ -3,26 +3,26 @@
     <div #mapElement class="map-container"></div>
 
     <div class="show-markers-container">
-      @if (!satelliteMode) {
+      @if (!satelliteMode()) {
         <button matButton="filled" type="button" (click)="toggleSatellite()"><mat-icon>image</mat-icon> Satellite</button>
       }
-      @if (satelliteMode) {
+      @if (satelliteMode()) {
         <button matButton="filled" type="button" (click)="toggleSatellite()"><mat-icon>map</mat-icon> Street map</button>
       }
-      <app-my-map-settings [map]="map" storageKey="rainradar_settings" [showOpacity]="true" [defaultOpacity]="0.7"
+      <app-my-map-settings [map]="mapInput()" storageKey="rainradar_settings" [showOpacity]="true" [defaultOpacity]="0.7"
         (opacityChange)="onOpacityChange($event)">
         <div class="ms-setting">
-          <label>Area outline <span class="ms-value">{{ showArea ? 'on' : 'off' }}</span></label>
+          <label>Area outline <span class="ms-value">{{ showArea() ? 'on' : 'off' }}</span></label>
           <div class="ms-choices">
-            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showArea ? 'primary' : 'secondary')" (click)="setArea(true)">On</button>
-            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showArea ? 'secondary' : 'primary')" (click)="setArea(false)">Off</button>
+            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showArea() ? 'primary' : 'secondary')" (click)="setArea(true)">On</button>
+            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showArea() ? 'secondary' : 'primary')" (click)="setArea(false)">Off</button>
           </div>
           <small class="ms-hint">The dashed rectangle is the area of the radar picture: nothing is drawn outside it.</small>
         </div>
       </app-my-map-settings>
 
       <!-- Layer: precipitation, echo top or hail -->
-      <app-select [options]="layerButtons" [ngModel]="layer" (changed)="setLayer($event)" optionLabel="label" optionValue="id" style="min-width:11rem">
+      <app-select [options]="layerButtons" [ngModel]="layer()" (changed)="setLayer($event)" optionLabel="label" optionValue="id" style="min-width:11rem">
         <ng-template #selectedItem let-l>
           <span class="radar-layer-item"><mat-icon>{{ l.icon ?? 'image' }}</mat-icon>{{ l.label }}</span>
         </ng-template>
@@ -36,16 +36,16 @@
 
       <!-- Live / History -->
       <div class="radar-mode">
-        <button matButton="filled" type="button" [class]="'btn-' + (mode === 'live' ? 'primary' : 'secondary')" (click)="setMode('live')">Live</button>
-        <button matButton="filled" type="button" [class]="'btn-' + (mode === 'history' ? 'primary' : 'secondary')" (click)="setMode('history')" [matTooltip]="'Radar of the last ' + historyDays + ' days'" matTooltipPosition="below"><mat-icon>history</mat-icon> History</button>
+        <button matButton="filled" type="button" [class]="'btn-' + (mode() === 'live' ? 'primary' : 'secondary')" (click)="setMode('live')">Live</button>
+        <button matButton="filled" type="button" [class]="'btn-' + (mode() === 'history' ? 'primary' : 'secondary')" (click)="setMode('history')" [matTooltip]="'Radar of the last ' + historyDays() + ' days'" matTooltipPosition="below"><mat-icon>history</mat-icon> History</button>
       </div>
     </div>
 
     <!-- The time of the frame on screen, straight at the top; a click on it opens the player (day, rain strip, play, slider) -->
-    @if (slotCount || mode === 'history') {
+    @if (slotCount() || mode() === 'history') {
       <div #topEl class="rr-top">
         <div class="rr-date">
-          <button type="button" class="rr-nav" (click)="stepBy(-1)" [disabled]="!slotCount" aria-label="One frame back">
+          <button type="button" class="rr-nav" (click)="stepBy(-1)" [disabled]="!slotCount()" aria-label="One frame back">
             <mat-icon>chevron_left</mat-icon>
           </button>
           <div class="rr-date-click" (click)="openPlayer()" title="Click for the day, play and the slider">
@@ -54,15 +54,15 @@
               <div class="rr-date-sub" [class.radar-forecast]="isForecast">{{ offsetLabel }}</div>
             }
           </div>
-          <button type="button" class="rr-nav" (click)="stepBy(1)" [disabled]="!slotCount" aria-label="One frame forward">
+          <button type="button" class="rr-nav" (click)="stepBy(1)" [disabled]="!slotCount()" aria-label="One frame forward">
             <mat-icon>chevron_right</mat-icon>
           </button>
-          @if (playing) {
+          @if (playing()) {
             <button type="button" class="rr-nav rr-nav-stop" (click)="togglePlay()" aria-label="Stop playing" title="Stop playing">
               <mat-icon>pause</mat-icon>
             </button>
           } @else {
-            <button type="button" class="rr-nav" (click)="togglePlay()" [disabled]="!slotCount" aria-label="Play" title="Play">
+            <button type="button" class="rr-nav" (click)="togglePlay()" [disabled]="!slotCount()" aria-label="Play" title="Play">
               <mat-icon>play_arrow</mat-icon>
             </button>
           }
@@ -70,25 +70,25 @@
         @if (noDataForDay) {
           <div class="radar-error">No radar frames for this day</div>
         }
-        @if (errorMessage) {
-          <div class="radar-error">{{ errorMessage }}</div>
+        @if (errorMessage()) {
+          <div class="radar-error">{{ errorMessage() }}</div>
         }
       </div>
     }
 
     <!-- Not modal, so the map stays visible; starting to play closes it, and closing it does not stop a running play -->
-    <app-dialog [(visible)]="playerVisible" [modal]="false" [focusOnShow]="false" [draggable]="true" width="36rem" [top]="playerTop + 'px'" styleClass="map-dialog">
+    <app-dialog [(visible)]="playerVisible" [modal]="false" [focusOnShow]="false" [draggable]="true" width="36rem" [top]="playerTop() + 'px'" styleClass="map-dialog">
       <!-- The header: the title, and in History the day picker between the title and the close cross (no row of its own) -->
       <div app-header class="radar-head">
           <span class="radar-head-title">Player</span>
-          @if (mode === 'history' && days.length) {
+          @if (mode() === 'history' && days().length) {
             <!-- mousedown stays here: otherwise the dialog starts a drag, which resets its margin and makes it jump to the top -->
             <div class="radar-day" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
               <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="!hasPrevDay" (click)="goDay(-1)" matTooltip="Previous day" matTooltipPosition="above"><mat-icon>chevron_left</mat-icon></button>
-              <app-date-picker class="radar-date" readonly [value]="selectedDate" [min]="minDate" [max]="maxDate" [filter]="hasData"
-                (valueChange)="selectedDate = $event; onDateChange($event)"></app-date-picker>
+              <app-date-picker class="radar-date" readonly [value]="selectedDate()" [min]="minDate()" [max]="maxDate()" [filter]="hasData"
+                (valueChange)="selectedDate.set($event); onDateChange($event)"></app-date-picker>
               <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="!hasNextDay" (click)="goDay(1)" matTooltip="Next day" matTooltipPosition="above"><mat-icon>chevron_right</mat-icon></button>
-              @if (loadingDay) {
+              @if (loadingDay()) {
                 <mat-icon class="spin radar-spinner">progress_activity</mat-icon>
               }
             </div>
@@ -98,11 +98,11 @@
         <!-- A grid: the play buttons share a row with the slider, so they line up with it; the rain
              strip (History) sits above the slider and the day labels below it, in the same column -->
         <div class="radar-main">
-          @if (mode === 'history') {
-            <div class="rain-strip" [class.rain-strip-dense]="slotCount > 100" (click)="onStripClick($event)"
+          @if (mode() === 'history') {
+            <div class="rain-strip" [class.rain-strip-dense]="slotCount() > 100" (click)="onStripClick($event)"
                  matTooltip="Bar height ~ amount of rain in the picture, click to jump" matTooltipPosition="above" [matTooltipShowDelay]="800">
-              @for (bar of bars; track $index) {
-                <div class="rain-bar" [class.current]="$index === slot"
+              @for (bar of bars(); track $index) {
+                <div class="rain-bar" [class.current]="$index === slot()"
                      [class.bar-observed]="bar.kind === 'observed'" [class.bar-forecast]="bar.kind === 'forecast'"
                      [class.bar-missing]="bar.kind === 'missing'" [style.height.%]="bar.kind === 'missing' ? null : bar.h"></div>
               }
@@ -111,24 +111,24 @@
 
           <div class="radar-buttons">
             <button matButton type="button" class="btn-secondary btn-sm btn-icon" (click)="step(-1)" matTooltip="Previous frame (←)" matTooltipPosition="above"><mat-icon>skip_previous</mat-icon></button>
-            <button matButton="filled" type="button" class="btn-sm btn-icon" (click)="togglePlay()" [matTooltip]="playing ? 'Pause (space)' : 'Play (space)'" matTooltipPosition="above"><mat-icon>{{ playing ? 'pause' : 'play_arrow' }}</mat-icon></button>
+            <button matButton="filled" type="button" class="btn-sm btn-icon" (click)="togglePlay()" [matTooltip]="playing() ? 'Pause (space)' : 'Play (space)'" matTooltipPosition="above"><mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon></button>
             <button matButton type="button" class="btn-secondary btn-sm btn-icon" (click)="step(1)" matTooltip="Next frame (→)" matTooltipPosition="above"><mat-icon>skip_next</mat-icon></button>
           </div>
 
-          <input type="range" class="radar-slider" min="0" [max]="slotCount > 0 ? slotCount - 1 : 0" step="1"
-            [value]="slot" (input)="onSlide($event)" [disabled]="!slotCount">
+          <input type="range" class="radar-slider" min="0" [max]="slotCount() > 0 ? slotCount() - 1 : 0" step="1"
+            [value]="slot()" (input)="onSlide($event)" [disabled]="!slotCount()">
 
-          @if (mode === 'live') {
+          @if (mode() === 'live') {
             <button matButton type="button" class="radar-now btn-secondary btn-sm" (click)="goNow()">Now</button>
           }
 
-          @if (mode === 'history') {
+          @if (mode() === 'history') {
             <div class="radar-speed">
               <span class="radar-small">Playback speed</span>
               <button matButton type="button" class="btn-secondary btn-sm" (click)="cycleSpeed()" matTooltip="Click for the next speed" matTooltipPosition="above">{{ speed + '×' }}</button>
             </div>
             <div class="radar-ticks">
-              @for (t of dayTicks; track $index) {
+              @for (t of dayTicks(); track $index) {
                 <span class="radar-tick" [style.left.%]="t.left">{{ t.label }}</span>
               }
             </div>

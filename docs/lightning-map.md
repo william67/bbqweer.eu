@@ -28,7 +28,7 @@ Data source: [lightningmaps.org](https://lightningmaps.org) WebSocket (Blitzortu
 - [x] Triple flash on new strike — white→yellow×3 over 550ms (5 chained `setTimeout` calls)
 - [x] Navigate-back fix — `Router` + `NavigationEnd` (skip first) → `map.invalidateSize()` + `requestInitialList()` after 50ms
 - [x] Reconnect fix — `socketReconnect$ Subject<void>` in service, fired by `socket.io.on('reconnect')`, component calls `requestInitialList()` on each reconnect
-- [x] `StrikeOverlay` — two-canvas overlay (grey + live) replaces per-strike Leaflet markers; `NgZone.runOutsideAngular` for all timers; `addToGrey()` incremental paint on live→grey transition
+- [x] `StrikeOverlay` — two-canvas overlay (grey + live) replaces per-strike Leaflet markers; timers only write signals when a count changes (no Zone.js); `addToGrey()` incremental paint on live→grey transition
 - [x] Age-as-pure-function — no per-strike `styleTimer` setTimeouts; phase computed from `now - entry.timeMs` each frame; `_liveKeys` set detects transitions; active count recomputed from map each frame
 - [x] RAF loop — live canvas driven by `requestAnimationFrame` instead of `setInterval(100ms)`
 - [x] Playback timestamp chip — `lastMs` in `lightning-index`, shown in counter pill as `HH:MM:SS` / `DD-MM HH:MM:SS` with "laatste" label
@@ -306,7 +306,7 @@ location /socket.io/ {
 5. Subscribe to `svc.prefillDone$` — calls `requestInitialList()` when playback prefill completes
 6. Subscribe to `router.events` filtered to `NavigationEnd` on `'lightning'` URL, `skip(1)` — after 50ms calls `map.invalidateSize()` + `requestInitialList()` (navigate-back fix)
 7. If already connected: `svc.requestInitialList()` (handles second-visit case where `connect` won't fire)
-8. `requestAnimationFrame` loop and `fade` setInterval (10s) started via `ngZone.runOutsideAngular()`
+8. `requestAnimationFrame` loop and `fade` setInterval (10s) started (they touch change detection only when a count signal changes)
 
 **Strike lifecycle — `flashStrike(strike)`**:
 1. Dedup check via `strikeMap.has(key)` (key = `timeMs:lat(4dp):lon(4dp)`)

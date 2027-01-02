@@ -1,7 +1,7 @@
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
-import { Component, AfterViewInit, ElementRef, OnDestroy, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { Component, AfterViewInit, ElementRef, OnDestroy, inject, viewChild, signal } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -30,7 +30,6 @@ interface PlottedStar { star: Star; x: number; y: number; hitR: number; }
     standalone: true,
     imports: [CommonModule, FormsModule, DialogComponent, SelectComponent, SlicePipe, MatButton, MatIcon],
     templateUrl: './my-planetarium.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-planetarium.component.css']
 })
 export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
@@ -43,34 +42,34 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
 
     readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
-    lat =  52.0;
-    lng =   5.0;
-    locationLabel = '';
+    readonly lat = signal(52.0);
+    readonly lng = signal(5.0);
+    readonly locationLabel = signal('');
 
-    mapDialogVisible = false;
-    savingLocation   = false;
+    readonly mapDialogVisible = signal(false);
+    readonly savingLocation = signal(false);
     private pendingLat = 52.0;
     private pendingLng =  5.0;
     private locMap:    L.Map    | null = null;
     private locMarker: L.Marker | null = null;
     readonly locationMapEl = viewChild.required<ElementRef>('locationMapEl');
 
-    loading = true;
-    currentTime = new Date();
-    isActualTime = true;
-    renderMs = 0;
-    hoveredStar: Star | null = null;
-    hoveredSat: SatellitePosition | null = null;
-    tooltipX = 0;
-    tooltipY = 0;
-    showSatList = false;
-    showPasses = false;
-    passes: PassInfo[] = [];
-    computingPasses = false;
-    passFilterSatnum: string | null = null;
-    passSatOptions: { label: string; value: string }[] = [];
-    passHours = 24;
-    passMinElev = 5;
+    readonly loading = signal(true);
+    readonly currentTime = signal(new Date());
+    readonly isActualTime = signal(true);
+    readonly renderMs = signal(0);
+    readonly hoveredStar = signal<Star | null>(null);
+    readonly hoveredSat = signal<SatellitePosition | null>(null);
+    readonly tooltipX = signal(0);
+    readonly tooltipY = signal(0);
+    readonly showSatList = signal(false);
+    readonly showPasses = signal(false);
+    readonly passes = signal<PassInfo[]>([]);
+    readonly computingPasses = signal(false);
+    readonly passFilterSatnum = signal<string | null>(null);
+    readonly passSatOptions = signal<{ label: string; value: string }[]>([]);
+    readonly passHours = signal(24);
+    readonly passMinElev = signal(5);
     passHoursOptions = [
         { label: '6 hours', value: 6  },
         { label: '12 hours', value: 12 },
@@ -85,7 +84,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         { label: '30°', value: 30 },
     ];
 
-    viewMode: 'dome' | 'horizon' = 'dome';
+    readonly viewMode = signal<'dome' | 'horizon'>('dome');
 
     viewAz  = 180;
     viewAlt =   0;
@@ -107,7 +106,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     domeRotation = 0;
     domeViewAlt  = 90;
 
-    isDragging = false;
+    readonly isDragging = signal(false);
     private pinchDistance = 0;
     private dragStartX      = 0;
     private dragStartY      = 0;
@@ -118,7 +117,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
 
     private timer: any;
 
-    satPositions: SatellitePosition[] = [];
+    readonly satPositions = signal<SatellitePosition[]>([]);
 
     ngAfterViewInit(): void {
         this.ctx = this.canvasRef().nativeElement.getContext('2d')!;
@@ -126,7 +125,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
 
         this.resizeObserver = new ResizeObserver(() => {
             this.updateSize();
-            if (!this.loading) this.draw();
+            if (!this.loading()) this.draw();
         });
         this.resizeObserver.observe(this.canvasRef().nativeElement);
 
@@ -134,14 +133,14 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         if (stored) {
             try {
                 const loc = JSON.parse(stored);
-                this.lat = loc.lat; this.lng = loc.lng; this.locationLabel = loc.label ?? '';
+                this.lat.set(loc.lat); this.lng.set(loc.lng); this.locationLabel.set(loc.label ?? '');
             } catch {}
         }
         const storedView = this.localStorage.getData(PLANETARIUM_VIEW_KEY);
         if (storedView) {
             try {
                 const v = JSON.parse(storedView);
-                if (v.viewMode)      this.viewMode      = v.viewMode;
+                if (v.viewMode)      this.viewMode.set(v.viewMode);
                 if (v.domeRotation  !== undefined) this.domeRotation  = v.domeRotation;
                 if (v.domeViewAlt   !== undefined) this.domeViewAlt   = v.domeViewAlt;
                 if (v.viewAz        !== undefined) this.viewAz        = v.viewAz;
@@ -154,7 +153,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
 
     private updateSize(): void {
         const canvas = this.canvasRef().nativeElement;
-        if (this.viewMode === 'dome') {
+        if (this.viewMode() === 'dome') {
             const size = canvas.parentElement!.clientWidth || 900;
             this.cx     = size / 2;
             this.cy     = size / 2;
@@ -178,37 +177,37 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     }
 
     openPasses(): void {
-        this.showPasses = !this.showPasses;
-        if (this.showPasses) this.recomputePasses();
+        this.showPasses.set(!this.showPasses());
+        if (this.showPasses()) this.recomputePasses();
     }
 
     recomputePasses(): void {
-        this.computingPasses = true;
-        this.passes = [];
-        this.passFilterSatnum = null;
+        this.computingPasses.set(true);
+        this.passes.set([]);
+        this.passFilterSatnum.set(null);
         setTimeout(() => {
-            this.passes = this.satellitesSvc.computePasses(new Date(), this.lat, this.lng, this.passHours, this.passMinElev);
+            this.passes.set(this.satellitesSvc.computePasses(new Date(), this.lat(), this.lng(), this.passHours(), this.passMinElev()));
             const seen = new Map<string, string>();
-            for (const p of this.passes) {
+            for (const p of this.passes()) {
                 if (!seen.has(p.satnum)) seen.set(p.satnum, p.name);
             }
-            this.passSatOptions = [
+            this.passSatOptions.set([
                 { label: 'All satellites', value: '' },
                 ...[...seen.entries()]
                     .map(([satnum, name]) => ({ label: `${name} (${satnum})`, value: satnum }))
                     .sort((a, b) => a.label.localeCompare(b.label))
-            ];
-            this.computingPasses = false;
+            ]);
+            this.computingPasses.set(false);
         }, 10);
     }
 
     get filteredPasses(): PassInfo[] {
-        if (!this.passFilterSatnum) return this.passes;
-        return this.passes.filter(p => p.satnum === this.passFilterSatnum);
+        if (!this.passFilterSatnum()) return this.passes();
+        return this.passes().filter(p => p.satnum === this.passFilterSatnum());
     }
 
     setViewMode(mode: 'dome' | 'horizon'): void {
-        this.viewMode = mode;
+        this.viewMode.set(mode);
         this.updateSize();
         if (mode === 'horizon') {
             this.viewAlt = 0;
@@ -219,12 +218,12 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     private loadStars(): void {
         this.starsService.getStars(6.5).subscribe(stars => {
             this.stars = stars;
-            this.loading = false;
+            this.loading.set(false);
             this.satellitesSvc.loadTles();
             this.draw();
             this.timer = setInterval(() => {
-                if (this.isActualTime) this.currentTime = new Date();
-                this.satPositions = this.satellitesSvc.getPositions(this.currentTime, this.lat, this.lng);
+                if (this.isActualTime()) this.currentTime.set(new Date());
+                this.satPositions.set(this.satellitesSvc.getPositions(this.currentTime(), this.lat(), this.lng()));
                 this.draw();
             }, 200);
         });
@@ -233,14 +232,14 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     draw(): void {
         if (!this.ctx) return;
         const t0 = performance.now();
-        if (this.viewMode === 'dome') this.drawDome();
+        if (this.viewMode() === 'dome') this.drawDome();
         else this.drawHorizon();
-        this.renderMs = Math.round(performance.now() - t0);
+        this.renderMs.set(Math.round(performance.now() - t0));
     }
 
     private drawDome(): void {
         const ctx = this.ctx;
-        const lst = this.calc.getLST(this.currentTime, this.lng);
+        const lst = this.calc.getLST(this.currentTime(), this.lng());
         this.plotted = [];
 
         ctx.fillStyle = '#080818';
@@ -320,7 +319,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         const ctx  = this.ctx;
         const W    = this.HRZ_W;
         const H    = this.HRZ_H;
-        const lst  = this.calc.getLST(this.currentTime, this.lng);
+        const lst  = this.calc.getLST(this.currentTime(), this.lng());
         const scale = W / this.horizonFov;
         const centreY = H;
         const hrzY  = centreY + this.viewAlt * scale;
@@ -413,7 +412,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     private drawStars(lst: number, project: (alt: number, az: number) => { x: number; y: number } | null): void {
         const ctx = this.ctx;
         for (const star of this.stars) {
-            const { alt, az } = this.calc.raDecToAltAz(star.RA, star.Decl, lst, this.lat);
+            const { alt, az } = this.calc.raDecToAltAz(star.RA, star.Decl, lst, this.lat());
             const pos = project(alt, az);
             if (!pos) continue;
 
@@ -447,23 +446,23 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     }
 
     private drawSolarSystem(lst: number, project: (alt: number, az: number) => { x: number; y: number } | null): void {
-        const pxPerDeg = this.viewMode === 'horizon'
+        const pxPerDeg = this.viewMode() === 'horizon'
             ? this.HRZ_W / this.horizonFov
             : this.radius / 90;
         const bodyR = Math.max(10, pxPerDeg);
 
-        const sun = this.calc.getSunPosition(this.currentTime);
-        const { alt: sAlt, az: sAz } = this.calc.raDecToAltAz(sun.ra, sun.dec, lst, this.lat);
+        const sun = this.calc.getSunPosition(this.currentTime());
+        const { alt: sAlt, az: sAz } = this.calc.raDecToAltAz(sun.ra, sun.dec, lst, this.lat());
         const sunPos = project(sAlt, sAz);
         if (sunPos) this.drawSun(sunPos.x, sunPos.y, bodyR);
 
-        const moon = this.calc.getMoonPosition(this.currentTime);
-        const { alt: mAlt, az: mAz } = this.calc.raDecToAltAz(moon.ra, moon.dec, lst, this.lat);
+        const moon = this.calc.getMoonPosition(this.currentTime());
+        const { alt: mAlt, az: mAz } = this.calc.raDecToAltAz(moon.ra, moon.dec, lst, this.lat());
         const moonPos = project(mAlt, mAz);
         if (moonPos) this.drawMoon(moonPos.x, moonPos.y, moon.phase, moon.waxing, bodyR);
 
-        for (const planet of this.calc.getPlanetPositions(this.currentTime)) {
-            const { alt, az } = this.calc.raDecToAltAz(planet.ra, planet.dec, lst, this.lat);
+        for (const planet of this.calc.getPlanetPositions(this.currentTime())) {
+            const { alt, az } = this.calc.raDecToAltAz(planet.ra, planet.dec, lst, this.lat());
             const pos = project(alt, az);
             if (pos) this.drawPlanet(pos.x, pos.y, planet);
         }
@@ -474,11 +473,11 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     private drawSatellites(project: (alt: number, az: number) => { x: number; y: number } | null): void {
         const ctx = this.ctx;
         this.plottedSats = [];
-        for (const sat of this.satPositions) {
+        for (const sat of this.satPositions()) {
             const pos = project(sat.alt, sat.az);
             if (!pos) continue;
             this.plottedSats.push({ sat, x: pos.x, y: pos.y });
-            const isHovered = this.hoveredSat === sat;
+            const isHovered = this.hoveredSat() === sat;
             const color = isHovered ? '#ffdd44' : '#ffffff';
             ctx.fillStyle = color;
             ctx.strokeStyle = color;
@@ -585,14 +584,14 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         const mx = (event.clientX - rect.left) * scaleX;
         const my = (event.clientY - rect.top)  * scaleY;
 
-        if (this.isDragging && this.viewMode === 'dome') {
+        if (this.isDragging() && this.viewMode() === 'dome') {
             const angle = Math.atan2(mx - this.cx, -(my - this.cy)) * 180 / Math.PI;
             this.domeRotation = this.dragStartRotation - (angle - this.dragStartAngle);
             this.draw();
             return;
         }
 
-        if (this.isDragging && this.viewMode === 'horizon') {
+        if (this.isDragging() && this.viewMode() === 'horizon') {
             const degPerPixel = this.horizonFov / rect.width;
             const dx = event.clientX - this.dragStartX;
             const dy = event.clientY - this.dragStartY;
@@ -603,26 +602,26 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         }
 
         const hit = this.plotted.find(s => Math.hypot(s.x - mx, s.y - my) <= s.hitR + 3);
-        this.hoveredStar = hit?.star ?? null;
+        this.hoveredStar.set(hit?.star ?? null);
         const hitSat = this.plottedSats.find(s => Math.hypot(s.x - mx, s.y - my) <= 10);
         const newHoveredSat = hitSat?.sat ?? null;
-        if (newHoveredSat !== this.hoveredSat) { this.hoveredSat = newHoveredSat; this.draw(); }
-        this.tooltipX = Math.min(event.clientX + 14, window.innerWidth - 200);
-        this.tooltipY = event.clientY - 10;
+        if (newHoveredSat !== this.hoveredSat()) { this.hoveredSat.set(newHoveredSat); this.draw(); }
+        this.tooltipX.set(Math.min(event.clientX + 14, window.innerWidth - 200));
+        this.tooltipY.set(event.clientY - 10);
     }
 
     onMouseDown(event: MouseEvent): void {
-        if (this.viewMode === 'dome') {
+        if (this.viewMode() === 'dome') {
             const rect = this.canvasRef().nativeElement.getBoundingClientRect();
             const scaleX = this.canvasRef().nativeElement.width / rect.width;
             const scaleY = this.canvasRef().nativeElement.height / rect.height;
             const mx = (event.clientX - rect.left) * scaleX;
             const my = (event.clientY - rect.top)  * scaleY;
-            this.isDragging        = true;
+            this.isDragging.set(true);
             this.dragStartAngle    = Math.atan2(mx - this.cx, -(my - this.cy)) * 180 / Math.PI;
             this.dragStartRotation = this.domeRotation;
-        } else if (this.viewMode === 'horizon') {
-            this.isDragging   = true;
+        } else if (this.viewMode() === 'horizon') {
+            this.isDragging.set(true);
             this.dragStartX   = event.clientX;
             this.dragStartY   = event.clientY;
             this.dragStartAz  = this.viewAz;
@@ -630,11 +629,11 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         }
     }
 
-    onMouseUp(): void    { this.isDragging = false; }
-    onMouseLeave(): void { this.isDragging = false; this.hoveredStar = null; this.hoveredSat = null; }
+    onMouseUp(): void    { this.isDragging.set(false); }
+    onMouseLeave(): void { this.isDragging.set(false); this.hoveredStar.set(null); this.hoveredSat.set(null); }
 
     onWheel(event: WheelEvent): void {
-        if (this.viewMode !== 'horizon') return;
+        if (this.viewMode() !== 'horizon') return;
         event.preventDefault();
         this.zoomHorizon(event.deltaY > 0 ? 1.12 : 0.89);
     }
@@ -644,18 +643,18 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         if (event.touches.length === 1) {
             this.onMouseDown(event.touches[0] as unknown as MouseEvent);
         } else {
-            this.isDragging = false;
+            this.isDragging.set(false);
             this.pinchDistance = this.touchDistance(event);
         }
     }
 
     onTouchMove(event: TouchEvent): void {
         if (event.touches.length === 1) {
-            if (this.isDragging) this.onMouseMove(event.touches[0] as unknown as MouseEvent);
+            if (this.isDragging()) this.onMouseMove(event.touches[0] as unknown as MouseEvent);
             return;
         }
         const distance = this.touchDistance(event);
-        if (this.viewMode === 'horizon' && this.pinchDistance && distance) {
+        if (this.viewMode() === 'horizon' && this.pinchDistance && distance) {
             this.zoomHorizon(this.pinchDistance / distance);
         }
         this.pinchDistance = distance;
@@ -665,7 +664,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         this.pinchDistance = 0;
         // from two fingers back to one: start a new drag from where that finger is
         if (event.touches.length === 1) this.onMouseDown(event.touches[0] as unknown as MouseEvent);
-        else this.isDragging = false;
+        else this.isDragging.set(false);
     }
 
     private touchDistance(event: TouchEvent): number {
@@ -699,33 +698,33 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     }
 
     get editTimeValue(): string {
-        const d = this.currentTime;
+        const d = this.currentTime();
         const p = (n: number) => String(n).padStart(2, '0');
         return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
     }
 
     onTimeEdit(event: Event): void {
         const val = (event.target as HTMLInputElement).value;
-        if (val) { this.currentTime = new Date(val); this.isActualTime = false; this.draw(); }
+        if (val) { this.currentTime.set(new Date(val)); this.isActualTime.set(false); this.draw(); }
     }
 
     setActualTime(): void {
-        this.isActualTime = true;
-        this.currentTime = new Date();
+        this.isActualTime.set(true);
+        this.currentTime.set(new Date());
         this.draw();
     }
 
     get lstFormatted(): string {
-        const lst = this.calc.getLST(this.currentTime, this.lng);
+        const lst = this.calc.getLST(this.currentTime(), this.lng());
         const h = Math.floor(lst / 15);
         const m = Math.floor((lst % 15) * 4);
         return `LST ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m`;
     }
 
     openMapDialog() {
-        this.pendingLat = this.lat;
-        this.pendingLng = this.lng;
-        this.mapDialogVisible = true;
+        this.pendingLat = this.lat();
+        this.pendingLng = this.lng();
+        this.mapDialogVisible.set(true);
     }
 
     onMapDialogShow() {
@@ -737,7 +736,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     }
 
     saveLocation() {
-        this.savingLocation = true;
+        this.savingLocation.set(true);
         const lat = Math.round(this.pendingLat * 10000) / 10000;
         const lng = Math.round(this.pendingLng * 10000) / 10000;
         this.http.get<any>(
@@ -754,7 +753,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
 
     saveView() {
         this.localStorage.saveData(PLANETARIUM_VIEW_KEY, JSON.stringify({
-            viewMode:     this.viewMode,
+            viewMode:     this.viewMode(),
             domeRotation: this.domeRotation,
             domeViewAlt:  this.domeViewAlt,
             viewAz:       this.viewAz,
@@ -764,14 +763,14 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     }
 
     cancelMap() {
-        this.mapDialogVisible = false;
+        this.mapDialogVisible.set(false);
     }
 
     private applyLocation(lat: number, lng: number, label: string) {
-        this.lat = lat; this.lng = lng; this.locationLabel = label;
+        this.lat.set(lat); this.lng.set(lng); this.locationLabel.set(label);
         this.localStorage.saveData(PLANETARIUM_LOCATION_KEY, JSON.stringify({ lat, lng, label }));
-        this.savingLocation   = false;
-        this.mapDialogVisible = false;
+        this.savingLocation.set(false);
+        this.mapDialogVisible.set(false);
     }
 
     private initLocMap() {

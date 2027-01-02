@@ -1,7 +1,7 @@
 import { MatIcon } from '@angular/material/icon';
 import { CdkOverlayOrigin, ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, TemplateRef, booleanAttribute, contentChild, forwardRef, inject, input, output, ChangeDetectionStrategy, viewChild } from '@angular/core';
+import { Component, ElementRef, TemplateRef, booleanAttribute, contentChild, forwardRef, inject, input, output, viewChild, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 const POSITIONS: ConnectedPosition[] = [
@@ -19,7 +19,6 @@ const POSITIONS: ConnectedPosition[] = [
     imports: [MatIcon, NgTemplateOutlet, OverlayModule],
     templateUrl: './select.component.html',
     styleUrls: ['./select.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectComponent), multi: true }],
 })
 export class SelectComponent implements ControlValueAccessor {
@@ -42,51 +41,51 @@ export class SelectComponent implements ControlValueAccessor {
     private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
     readonly positions = POSITIONS;
-    value: any = null;
-    disabled = false;
-    open = false;
-    query = '';
-    active = 0;
-    width = 0;
+    readonly value = signal<any>(null);
+    readonly disabled = signal(false);
+    readonly open = signal(false);
+    readonly query = signal('');
+    readonly active = signal(0);
+    readonly width = signal(0);
 
     private onChange: (value: any) => void = () => {};
     private onTouched: () => void = () => {};
 
     get selected(): any {
-        return (this.options() ?? []).find(o => o[this.optionValue()] === this.value) ?? null;
+        return (this.options() ?? []).find(o => o[this.optionValue()] === this.value()) ?? null;
     }
 
     get shown(): readonly any[] {
         const options = this.options() ?? [];
-        const query = this.query.trim().toLowerCase();
+        const query = this.query().trim().toLowerCase();
         return query ? options.filter(o => this.label(o).toLowerCase().includes(query)) : options;
     }
 
     get hasValue(): boolean {
-        return this.value !== null && this.value !== undefined && this.value !== '';
+        return this.value() !== null && this.value() !== undefined && this.value() !== '';
     }
 
     label(option: any): string {
         return String(option?.[this.optionLabel()] ?? '');
     }
 
-    writeValue(value: any) { this.value = value; }
+    writeValue(value: any) { this.value.set(value); }
     registerOnChange(fn: (value: any) => void) { this.onChange = fn; }
     registerOnTouched(fn: () => void) { this.onTouched = fn; }
-    setDisabledState(disabled: boolean) { this.disabled = disabled; if (disabled) this.open = false; }
+    setDisabledState(disabled: boolean) { this.disabled.set(disabled); if (disabled) this.open.set(false); }
 
     toggle() {
-        if (this.open) this.close();
+        if (this.open()) this.close();
         else this.show();
     }
 
     private show() {
-        if (this.disabled) return;
-        this.query = '';
-        this.width = this.trigger().nativeElement.offsetWidth;
+        if (this.disabled()) return;
+        this.query.set('');
+        this.width.set(this.trigger().nativeElement.offsetWidth);
         const options = this.options() ?? [];
-        this.active = Math.max(0, options.findIndex(o => o[this.optionValue()] === this.value));
-        this.open = true;
+        this.active.set(Math.max(0, options.findIndex(o => o[this.optionValue()] === this.value())));
+        this.open.set(true);
     }
 
     attached() {
@@ -97,8 +96,8 @@ export class SelectComponent implements ControlValueAccessor {
     }
 
     close(focus = false) {
-        if (!this.open) return;
-        this.open = false;
+        if (!this.open()) return;
+        this.open.set(false);
         this.onTouched();
         if (focus) this.trigger().nativeElement.focus();
     }
@@ -119,14 +118,14 @@ export class SelectComponent implements ControlValueAccessor {
     }
 
     filtered(query: string) {
-        this.query = query;
-        this.active = 0;
+        this.query.set(query);
+        this.active.set(0);
     }
 
     onKey(event: KeyboardEvent) {
         const key = event.key;
         if (key === 'Tab') { this.close(true); return; }     // the browser then moves on from the field
-        if (!this.open) {
+        if (!this.open()) {
             if (key === 'Enter' || key === ' ' || key === 'ArrowDown' || key === 'ArrowUp') {
                 event.preventDefault();
                 event.stopPropagation();       // not also a shortcut of the page (space = play on the map pages)
@@ -138,10 +137,10 @@ export class SelectComponent implements ControlValueAccessor {
         if (key === 'Escape') {
             this.close(true);          // only the list, not a dialog around it
         } else if (key === 'ArrowDown' || key === 'ArrowUp') {
-            this.active = Math.min(Math.max(this.active + (key === 'ArrowDown' ? 1 : -1), 0), this.shown.length - 1);
+            this.active.set(Math.min(Math.max(this.active() + (key === 'ArrowDown' ? 1 : -1), 0), this.shown.length - 1));
             setTimeout(() => this.reveal());
         } else if (key === 'Enter' || (key === ' ' && !typing)) {
-            const option = this.shown[this.active];
+            const option = this.shown[this.active()];
             if (option) this.pick(option);
         } else {
             return;
@@ -151,13 +150,13 @@ export class SelectComponent implements ControlValueAccessor {
     }
 
     private set(value: any) {
-        if (value === this.value) return;
-        this.value = value;
+        if (value === this.value()) return;
+        this.value.set(value);
         this.onChange(value);
         this.changed.emit(value);
     }
 
     private reveal() {
-        this.list()?.nativeElement.children[this.active]?.scrollIntoView({ block: 'nearest' });
+        this.list()?.nativeElement.children[this.active()]?.scrollIntoView({ block: 'nearest' });
     }
 }

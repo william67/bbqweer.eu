@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { twoline2satrec, propagate, gstime,
@@ -34,7 +34,7 @@ export class SatellitesService {
 
     private records: { name: string; satrec: SatRec }[] = [];
     loaded = false;
-    recordCount = 0;
+    readonly recordCount = signal(0);
 
     loadTles(group?: string): void {
         let url = `${environment.apiUrl}/satellites/tle`;
@@ -43,7 +43,7 @@ export class SatellitesService {
             next: text => {
                 this.records = this.parseTles(text);
                 this.loaded = true;
-                this.recordCount = this.records.length;
+                this.recordCount.set(this.records.length);
             },
             error: err => console.error('[Satellites] TLE fetch failed:', err)
         });

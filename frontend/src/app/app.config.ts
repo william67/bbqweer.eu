@@ -1,4 +1,4 @@
-import { ApplicationConfig, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, withHashLocation } from '@angular/router';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
@@ -9,7 +9,6 @@ import { MessageServiceWrapper } from './services/message.service';
 
 export const appConfig: ApplicationConfig = {
     providers: [
-        provideZoneChangeDetection(),
         provideRouter(routes, withHashLocation()),
         provideHttpClient(),
         MessageServiceWrapper,

@@ -1,24 +1,25 @@
+@let sel = selected();
 <div class="bbq">
 
-  <section class="hero" [class.wet]="selected && selected.rain > 0.2" [style.--heat]="(selected?.score ?? 0) / 10">
+  <section class="hero" [class.wet]="sel && sel.rain > 0.2" [style.--heat]="(sel?.score ?? 0) / 10">
     <div class="hero-text">
       <div class="place">
-        <span><mat-icon>location_on</mat-icon> {{ location.label }}</span>
-        <button type="button" (click)="useMyLocation()" [disabled]="locating">{{ locating ? 'Plaats zoeken…' : 'Mijn plaats' }}</button>
+        <span><mat-icon>location_on</mat-icon> {{ location().label }}</span>
+        <button type="button" (click)="useMyLocation()" [disabled]="locating()">{{ locating() ? 'Plaats zoeken…' : 'Mijn plaats' }}</button>
         <button type="button" (click)="openMap()">Kies op kaart</button>
       </div>
 
-      @if (selected) {
-        <h1>{{ selected.name }} {{ selected.verdict }}</h1>
-        <p class="reason">{{ selected.reason }}</p>
+      @if (sel) {
+        <h1>{{ sel.name }} {{ sel.verdict }}</h1>
+        <p class="reason">{{ sel.reason }}</p>
 
-        <div class="score" role="img" [attr.aria-label]="'BBQ-cijfer ' + selected.score + ' van 10'">
-          <span class="number">{{ selected.score }}</span>
+        <div class="score" role="img" [attr.aria-label]="'BBQ-cijfer ' + sel.score + ' van 10'">
+          <span class="number">{{ sel.score }}</span>
           <span class="briquettes">
-            @for (i of briquettes; track i) { <span class="briquette" [class.lit]="i < selected.score"></span> }
+            @for (i of briquettes; track i) { <span class="briquette" [class.lit]="i < sel.score"></span> }
           </span>
         </div>
-      } @else if (loading) {
+      } @else if (loading()) {
         <h1>Even de lucht bekijken…</h1>
       } @else {
         <h1>Geen verwachting</h1>
@@ -26,7 +27,7 @@
         <button type="button" class="retry" (click)="load()">Opnieuw proberen</button>
       }
 
-      @if (message) { <p class="message">{{ message }}</p> }
+      @if (message()) { <p class="message">{{ message() }}</p> }
     </div>
 
     <svg class="kettle" viewBox="0 0 240 260" aria-hidden="true">
@@ -52,15 +53,15 @@
     </svg>
   </section>
 
-  @if (selected) {
+  @if (sel) {
     <section class="window">
-      <h2>{{ selected.name }} van 17 tot 19 uur</h2>
+      <h2>{{ sel.name }} van 17 tot 19 uur</h2>
       <table>
         <thead>
           <tr><th scope="col">Tijd</th><th scope="col">Regen</th><th scope="col">Voelt als</th><th scope="col">Wind</th><th scope="col">Bewolking</th></tr>
         </thead>
         <tbody>
-          @for (hour of selected.hours; track hour.time) {
+          @for (hour of sel.hours; track hour.time) {
             <tr>
               <th scope="row">{{ hour.time }}</th>
               <td>{{ hour.rain > 0 ? (hour.rain | number:'1.1-1') + ' mm' : 'droog' }}</td>
@@ -76,8 +77,8 @@
     <section class="week">
       <h2>De komende avonden</h2>
       <div class="evenings">
-        @for (e of evenings; track e.date) {
-          <button type="button" class="evening" [class.selected]="e === selected" [attr.aria-pressed]="e === selected" (click)="selected = e">
+        @for (e of evenings(); track e.date) {
+          <button type="button" class="evening" [class.selected]="e === sel" [attr.aria-pressed]="e === sel" (click)="selected.set(e)">
             <span class="day">{{ e.shortName }}</span>
             <span class="bar"><span [style.height.%]="e.score * 10"></span></span>
             <span class="mark">{{ e.score }}</span>
@@ -97,7 +98,7 @@
 <app-dialog header="Plaats kiezen" [(visible)]="mapDialogVisible" [modal]="true" width="min(600px, 95vw)" (shown)="onMapShow()" (hidden)="destroyMap()">
   <div #mapEl class="map"></div>
   <ng-container ngProjectAs="[app-footer]">
-    <button matButton="filled" type="button" class="btn-secondary" (click)="mapDialogVisible = false">Annuleren</button>
+    <button matButton="filled" type="button" class="btn-secondary" (click)="mapDialogVisible.set(false)">Annuleren</button>
     <button matButton="filled" type="button" (click)="confirmMap()"><mat-icon>check</mat-icon> Opslaan</button>
   </ng-container>
 </app-dialog>

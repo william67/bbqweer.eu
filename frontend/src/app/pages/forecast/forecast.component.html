@@ -6,27 +6,27 @@
       <div class="flex align-items-center justify-content-between mb-3">
         <h5 class="m-0">Weersverwachting (10 dagen)</h5>
         <div class="flex gap-2 align-items-center">
-          <span class="text-color-secondary" style="font-size:0.9rem">{{ selectedLocation.label }}</span>
+          <span class="text-color-secondary" style="font-size:0.9rem">{{ selectedLocation().label }}</span>
           <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openMapDialog()"><mat-icon>location_on</mat-icon> Locatie op kaart</button>
         </div>
       </div>
 
-      @if (errorMessage) {
-        <div class="app-message app-message-error mb-3">{{ errorMessage }}</div>
+      @if (errorMessage()) {
+        <div class="app-message app-message-error mb-3">{{ errorMessage() }}</div>
       }
 
-      @if (loading) {
+      @if (loading()) {
         <div class="flex justify-content-center p-4">
           <mat-icon class="spin text-3xl text-color-secondary">progress_activity</mat-icon>
         </div>
       }
 
-      @if (!loading && days.length) {
+      @if (!loading() && days().length) {
 
         <!-- Day selector cards -->
         <div class="flex gap-3 mb-4 flex-wrap">
-          @for (day of days; track day.date) {
-            <div class="day-card" [class.selected]="selectedDay === day.date" (click)="selectedDay = day.date">
+          @for (day of days(); track day.date) {
+            <div class="day-card" [class.selected]="selectedDay() === day.date" (click)="selectedDay.set(day.date)">
               <div class="day-label">{{ day.dateLabel }}</div>
               <div class="day-icon">{{ day.wmoIcon }}</div>
               <div class="day-temps">
@@ -39,7 +39,7 @@
         </div>
 
         <!-- Hourly table -->
-        <app-simple-table [rows]="filteredHours" striped scrollHeight="calc(100vh - 380px)">
+        <app-simple-table [rows]="filteredHours()" striped scrollHeight="calc(100vh - 380px)">
           <ng-template #head>
             <tr>
               <th style="width:70px">Tijd</th>
@@ -106,19 +106,21 @@
   <div #mapEl class="location-map"></div>
   <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-color-secondary)">
     Klik op de kaart om een locatie te kiezen.
-    @if (pendingLocation.label) {
-      <span style="margin-left:0.5rem;font-weight:600">{{ pendingLocation.label }}</span>
+    @if (pendingLocation().label) {
+      <span style="margin-left:0.5rem;font-weight:600">{{ pendingLocation().label }}</span>
     }
   </div>
 
   <ng-container ngProjectAs="[app-footer]">
     <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><mat-icon>close</mat-icon> Annuleren</button>
-    <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
+    <button matButton="filled" type="button" [disabled]="savingLocation()" (click)="saveLocation()">@if (savingLocation()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>
 
 </app-dialog>
 
 <!-- Chart of one parameter over the whole forecast period -->
-<app-dialog [header]="chartTitle" [(visible)]="chartVisible" [modal]="true" width="min(1200px, 95vw)">
-  <app-my-weather-chart [times]="chartTimes" [series]="chartSeries" [unit]="chartUnit" [refLine]="chartRefLine" [highlightDate]="selectedDay" />
+<app-dialog [header]="chart()?.title ?? ''" [(visible)]="chartVisible" [modal]="true" width="min(1200px, 95vw)">
+  @if (chart(); as c) {
+    <app-my-weather-chart [times]="c.times" [series]="c.series" [unit]="c.unit" [refLine]="c.refLine" [highlightDate]="selectedDay()" />
+  }
 </app-dialog>

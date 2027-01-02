@@ -5,14 +5,14 @@
   <!-- Toolbar — top-left, consistent with Filemeldingen page -->
   <div class="toolbar-container">
     @if (authService.isLoggedIn()) {
-      <app-area-manager [map]="map" [areasService]="areasService" [showIncidentCount]="true" incidentCountLabel="Inslagen (laatste 2 min)"></app-area-manager>
+      <app-area-manager [map]="mapInput()" [areasService]="areasService" [showIncidentCount]="true" incidentCountLabel="Inslagen (laatste 2 min)"></app-area-manager>
       <button matButton="filled" type="button" class="btn-secondary" (click)="sendTestMessage()"><mat-icon>send</mat-icon> Test bericht</button>
     }
   </div>
 
   <!-- Counter pill — top-center -->
   <div class="map-pill counter-pill">
-    <span class="total-chip">{{ totalCount }} / {{ viewportTotalCount }}</span>
+    <span class="total-chip">{{ totalCount() }} / {{ viewportTotalCount() }}</span>
     <span class="pill-label">10 min totaal / zichtbaar</span>
     <span class="legend">
       <svg width="11" height="17" viewBox="0 0 10 16"><path d="M6 0L0 9h4l-1 7 7-9H6Z" fill="#facc15" stroke="#ef4444" stroke-width="0.8"/></svg>
@@ -21,14 +21,14 @@
       oud
     </span>
     <span class="divider"></span>
-    <span class="strike-badge">⚡ {{ activeCount }} / {{ viewportCount }}</span>
+    <span class="strike-badge">⚡ {{ activeCount() }} / {{ viewportCount() }}</span>
     <span class="pill-label">actief / zichtbaar</span>
     <span class="divider"></span>
     <span class="delay-chip"
           [matTooltip]="delayTooltip"
           matTooltipPosition="below">~{{ avgDelayMs }}ms</span>
     <span class="pill-label">vertraging</span>
-    @if (lastStrikeMs) {
+    @if (lastStrikeMs()) {
       <span class="divider"></span>
       <span class="time-chip">{{ lastStrikeTime }}</span>
       <span class="pill-label">laatste</span>
@@ -36,15 +36,15 @@
   </div>
 
   <!-- Ring distance tooltip -->
-  @if (ringTooltip) {
+  @if (ringTooltip(); as ringTooltip) {
     <div class="ring-tooltip" [style.left.px]="ringTooltip.x" [style.top.px]="ringTooltip.y">{{ ringTooltip.text }}</div>
   }
 
   <!-- Zoom + satellite pill — top-right -->
   <div class="map-pill zoom-pill">
-    <span class="pill-label">Zoom</span>&nbsp;<strong>{{ mapZoom }}</strong>
+    <span class="pill-label">Zoom</span>&nbsp;<strong>{{ mapZoom() }}</strong>
     <span class="divider"></span>
-    <button class="sat-btn" [class.active]="showSatellite" (click)="toggleSatellite()">Satelliet</button>
+    <button class="sat-btn" [class.active]="showSatellite()" (click)="toggleSatellite()">Satelliet</button>
   </div>
 
 </div>

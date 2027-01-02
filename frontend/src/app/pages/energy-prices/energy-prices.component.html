@@ -5,48 +5,49 @@
         <p class="source-info">Bron: energyzero.nl &mdash; stroomprijs incl. btw (€/kWh)</p>
     </div>
 
-    @if (loading) {
+    @if (loading()) {
         <div class="loading-state">
             <mat-spinner diameter="48"></mat-spinner>
         </div>
     }
 
-    @if (errorMessage) {
-        <div class="app-message app-message-error mb-4">{{ errorMessage }}</div>
+    @if (errorMessage()) {
+        <div class="app-message app-message-error mb-4">{{ errorMessage() }}</div>
     }
 
-    @if (!loading && !errorMessage) {
+    @if (!loading() && !errorMessage()) {
+        @let p = prices();
 
         <!-- Summary cards today -->
-        @if (currentPrice !== null || avgToday !== null) {
+        @if (p.currentPrice !== null || p.today.avg !== null) {
             <div class="summary-cards">
-                @if (currentPrice !== null) {
+                @if (p.currentPrice !== null) {
                     <div class="summary-card">
                         <span class="card-label">Nu</span>
-                        <span class="card-value">{{ formatEur(currentPrice) }}</span>
+                        <span class="card-value">{{ formatEur(p.currentPrice) }}</span>
                     </div>
                 }
                 <div class="summary-card">
                     <span class="card-label">Gemiddeld vandaag</span>
-                    <span class="card-value">{{ formatEur(avgToday) }}</span>
+                    <span class="card-value">{{ formatEur(p.today.avg) }}</span>
                 </div>
                 <div class="summary-card">
                     <span class="card-label">Laagste</span>
-                    <span class="card-value card-low">{{ formatEur(minToday) }}</span>
+                    <span class="card-value card-low">{{ formatEur(p.today.min) }}</span>
                 </div>
                 <div class="summary-card">
                     <span class="card-label">Hoogste</span>
-                    <span class="card-value card-high">{{ formatEur(maxToday) }}</span>
+                    <span class="card-value card-high">{{ formatEur(p.today.max) }}</span>
                 </div>
             </div>
         }
 
         <!-- Today -->
         <div class="chart-section">
-            <h3>Vandaag &mdash; {{ todayLabel }}</h3>
-            @if (todayData) {
+            <h3>Vandaag &mdash; {{ p.todayLabel }}</h3>
+            @if (p.todayData) {
                 <div class="chart-wrap">
-                    <app-chart type="bar" [data]="todayData" [options]="chartOptions"></app-chart>
+                    <app-chart type="bar" [data]="p.todayData" [options]="chartOptions"></app-chart>
                 </div>
             } @else {
                 <p class="no-data">Geen prijzen beschikbaar voor vandaag.</p>
@@ -54,30 +55,30 @@
         </div>
 
         <!-- Tomorrow -->
-        @if (tomorrowAvailable) {
+        @if (p.tomorrowData) {
             <div class="chart-section">
-                <h3>Morgen &mdash; {{ tomorrowLabel }}</h3>
+                <h3>Morgen &mdash; {{ p.tomorrowLabel }}</h3>
                 <div class="summary-cards">
                     <div class="summary-card">
                         <span class="card-label">Gemiddeld</span>
-                        <span class="card-value">{{ formatEur(avgTomorrow) }}</span>
+                        <span class="card-value">{{ formatEur(p.tomorrow.avg) }}</span>
                     </div>
                     <div class="summary-card">
                         <span class="card-label">Laagste</span>
-                        <span class="card-value card-low">{{ formatEur(minTomorrow) }}</span>
+                        <span class="card-value card-low">{{ formatEur(p.tomorrow.min) }}</span>
                     </div>
                     <div class="summary-card">
                         <span class="card-label">Hoogste</span>
-                        <span class="card-value card-high">{{ formatEur(maxTomorrow) }}</span>
+                        <span class="card-value card-high">{{ formatEur(p.tomorrow.max) }}</span>
                     </div>
                 </div>
                 <div class="chart-wrap">
-                    <app-chart type="bar" [data]="tomorrowData" [options]="chartOptions"></app-chart>
+                    <app-chart type="bar" [data]="p.tomorrowData" [options]="chartOptions"></app-chart>
                 </div>
             </div>
         } @else {
             <div class="chart-section no-tomorrow">
-                <h3>Morgen &mdash; {{ tomorrowLabel }}</h3>
+                <h3>Morgen &mdash; {{ p.tomorrowLabel }}</h3>
                 <p>Prijzen voor morgen worden gepubliceerd rond 14:00.</p>
                 <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="load()"><mat-icon>refresh</mat-icon> Vernieuwen</button>
             </div>
@@ -87,42 +88,42 @@
         <div class="chart-section historical-section">
             <div class="historical-header">
                 <h3>Historisch</h3>
-                <app-date-picker clearable [value]="historicalSelectedDate" [max]="maxHistoricalDate" placeholder="Kies een datum"
-                    (valueChange)="historicalSelectedDate = $event; $event ? onHistoricalDateSelect($event) : clearHistoricalDate()">
+                <app-date-picker clearable [value]="historicalSelectedDate()" [max]="maxHistoricalDate" placeholder="Kies een datum"
+                    (valueChange)="onHistoricalDateChange($event)">
                 </app-date-picker>
             </div>
 
-            @if (historicalLoading) {
+            @if (historicalLoading()) {
                 <mat-spinner diameter="32"></mat-spinner>
             }
 
-            @if (!historicalLoading && historicalData) {
+            @if (!historicalLoading() && historicalData()) {
                 <div class="summary-cards">
                     <div class="summary-card">
                         <span class="card-label">Gemiddeld</span>
-                        <span class="card-value">{{ formatEur(historicalStats.avg) }}</span>
+                        <span class="card-value">{{ formatEur(historicalStats().avg) }}</span>
                     </div>
                     <div class="summary-card">
                         <span class="card-label">Laagste</span>
-                        <span class="card-value card-low">{{ formatEur(historicalStats.min) }}</span>
+                        <span class="card-value card-low">{{ formatEur(historicalStats().min) }}</span>
                     </div>
                     <div class="summary-card">
                         <span class="card-label">Hoogste</span>
-                        <span class="card-value card-high">{{ formatEur(historicalStats.max) }}</span>
+                        <span class="card-value card-high">{{ formatEur(historicalStats().max) }}</span>
                     </div>
                 </div>
-                <h4>{{ historicalDate }}</h4>
+                <h4>{{ historicalDate() }}</h4>
                 <div class="chart-wrap">
-                    <app-chart type="bar" [data]="historicalData" [options]="chartOptions"></app-chart>
+                    <app-chart type="bar" [data]="historicalData()" [options]="chartOptions"></app-chart>
                 </div>
             }
 
-            @if (!historicalLoading && historicalSelectedDate && !historicalData) {
+            @if (!historicalLoading() && historicalSelectedDate() && !historicalData()) {
                 <p class="no-data">Geen prijzen beschikbaar voor deze datum.</p>
             }
         </div>
 
-        <p class="updated-info">Bijgewerkt om {{ updatedAt }}</p>
+        <p class="updated-info">Bijgewerkt om {{ updatedAt() }}</p>
 
     }
 

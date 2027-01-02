@@ -251,14 +251,11 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 ```
 
 ## Angular Setup Notes
-- Angular 22.3, TypeScript 6, standalone components only (no NgModules), Zone.js. Config in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (pages with `loadComponent`). A component imports what its template uses: a missing import of a directive with a fixed value (`matTooltip="..."`) gives no build error, it just does nothing
-- **Angular 22 makes `OnPush` the default.** All components carry `changeDetection: ChangeDetectionStrategy.Eager` (added by the update); give a new component the same, or drive its template only with signals. Without it a value set after an HTTP call or timer does not show
+- Angular 22.3, TypeScript 6, standalone components only (no NgModules), zoneless (no Zone.js), signals. Config in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (pages with `loadComponent`). A component imports what its template uses: a missing import of a directive with a fixed value (`matTooltip="..."`) gives no build error, it just does nothing
+- **No Zone.js, `OnPush` everywhere** (the Angular 22 default; no component sets `changeDetection`). The page is redrawn only when a signal read by the template changes, an input changes or a template event fires. So: everything the template shows and that can change is a `signal` / `computed` / `input` / `model`; a plain field assigned in a subscribe, timer, Leaflet or socket callback does **not** show, and the build says nothing. Do not change an object inside a signal from such a callback (`x().a = 1`, `push`): give a new value with `set` / `update`. A child that needs the Leaflet map gets a signal (`mapInput()`), not the plain `map` field
 - **UI: Material (`src/app/ui/ui.module.ts`) plus own components in `src/app/ui/`: `app-chart`, `app-date-picker` (own calendar), `app-dialog`, `app-select`, `app-table` (columns from a list, sort and pages), `app-simple-table` (own rows), own toasts via `MessageServiceWrapper`. Menus: `mat-menu`, tooltips: `matTooltip`. Not `MatDialog`, `mat-select`, `mat-datepicker` or `mat-paginator`.** PrimeNG was removed (2027-01, version 22 is commercial): do not add it again, see `c:\Apps\dev-standards\frontend\primeng-to-material.md`. Colour variables: `assets/styles/_tokens.scss` (names still `--p-*`), theme: `_material.scss`, tables: `_tables.scss`. Utility classes (`flex`, spacing, `text-*`, `grid`) are in `assets/styles/_utilities.scss` (taken from PrimeFlex, which is removed): only what the app uses, so add a new class there first. Icons: `<mat-icon>name</mat-icon>` with Material Symbols (PrimeIcons is removed); the font in `assets/fonts/` holds only the names listed in `frontend/scripts/fetch-icons.mjs`, so for a new icon add the name there and run `node scripts/fetch-icons.mjs`, otherwise the name shows as text. Sizes and the `spin` class: `assets/styles/_icons.scss`
 - Font: Nunito (Google Fonts)
 - Hash routing (`useHash: true`) — `/#/knmidata`, `/#/planetarium`
-- `zone.js` installed and configured — required for automatic change detection after async ops
-  - `"polyfills": ["zone.js"]` in `angular.json` build options
-  - `provideZoneChangeDetection()` in `src/app/app.config.ts`
 - Every page is its own lazy chunk (`loadComponent`)
 - `socket.io-client` installed; added to `allowedCommonJsDependencies`; `environment.wsUrl` points to backend Socket.IO server (`http://localhost:3031` dev, `''` prod)
 - Budget limit raised to `2MB` warn / `3MB` error in `angular.json`
@@ -349,7 +346,7 @@ shows the count with no drilldown).
   - **Navigate-back fix**: `Router` + `NavigationEnd` (skip first) → after 50ms calls `map.invalidateSize()` + `requestInitialList()` — fixes blank map on back-navigation
   - **Reconnect fix**: `socketReconnect$ = new Subject<void>()` in service, fired by `socket.io.on('reconnect')`; component subscribes and calls `requestInitialList()` — recovers strike list after connection drops
   - **Canvas overlay** (`StrikeOverlay`): single `<canvas>` per layer (grey + live) in `overlayPane`; layer coordinates + 300px padding so pan is a CSS transform with no per-frame redraws. `zoomAnimation: false` on the Leaflet map so canvas redraws instantly at zoomend with no CSS-scale distortion. See `docs/lightning-map.md`.
-  - **NgZone**: tick/fade `setInterval` and all `styleTimer` `setTimeout` calls run via `ngZone.runOutsideAngular()`; CD triggered only when counts change — eliminates zone.js overhead at high strike counts
+  - **Counters**: the tick/fade timers run every frame without touching change detection (no Zone.js); the page is redrawn only when a count signal changes
   - **Two-canvas split**: `drawLive()` in RAF frame draws only active strikes (<1ms); `addToGrey()` paints one bolt additively on transition; full grey redraw only on pan/zoom end and `fade()` — map stays smooth at 7000+ total strikes
   - **Age-as-pure-function**: no per-strike `styleTimer` setTimeouts — live/grey phase is `now - entry.timeMs < RING_DURATION_MS` computed each frame; `_liveKeys` set detects transitions for additive grey paint; active count recomputed from age each frame
   - **RAF loop**: live canvas driven by `requestAnimationFrame` (not `setInterval(100ms)`) — smooth flash animation, auto-pauses when tab is hidden
@@ -408,7 +405,7 @@ private initMap() {
 
 **Why module level for icon fix**: `delete _getIconUrl` must run once before any marker is created. Module level is cleaner and ensures it runs exactly once regardless of how many times the map is toggled.
 
-**No NgZone needed** — zone.js patches native DOM `addEventListener`, so Leaflet click events naturally run inside Angular's zone.
+**Leaflet callbacks and change detection**: without Zone.js a Leaflet event (`map.on(...)`, marker drag) redraws nothing by itself; write what the template shows to a signal.
 
 Template: `<div class="location-map mb-3" #mapEl></div>` (use `@if (mapVisible)` wrapper)
 angular.json: add `node_modules/leaflet/dist/leaflet.css` to styles array and `"leaflet"` to allowedCommonJsDependencies.
@@ -425,7 +422,7 @@ angular.json: add `node_modules/leaflet/dist/leaflet.css` to styles array and `"
 - **config.local.ini vs config.ini**: pool helper auto-selects — never manually edit config.ini for local dev
 - **Angular budget**: initial bundle is ~1.5MB, warning at 2MB
 - **Windows live reload**: `poll: 1000` in angular.json serve options — without it, file changes may not trigger auto-reload
-- **zone.js is mandatory**: without it, async callbacks (HTTP, geolocation, timers) won't trigger change detection — pages will appear blank until a user click forces a CD cycle
+- **Value does not show until a click**: a plain field that the template reads is set in an async callback; make it a signal (no Zone.js)
 - **`docker compose restart nodejs` does NOT deploy new backend code** — nodejs is baked into a Docker image, so `restart` just restarts the old image. Always use `docker compose up -d --build nodejs` after a `git pull` to rebuild the image with the new code.
 - **`nginx/nginx.conf` changes need `docker compose restart nginx`** — it is bind-mounted as a single file, so after a `git pull` a reload (also the one in `deploy-hetzner.ps1 -Service nodejs`) still reads the old file. Test first: `docker compose run --rm --no-deps nginx nginx -t`.
 - **Login rate limit**: nginx limits `/api/auth/login` per IP (5/min, burst 5, HTTP 429).

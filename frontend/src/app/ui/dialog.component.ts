@@ -5,8 +5,8 @@ import { hasModifierKey } from '@angular/cdk/keycodes';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import {
-  Component, NgZone, OnDestroy, TemplateRef, ViewContainerRef, booleanAttribute, effect, inject, input, model, output, untracked,
-  ChangeDetectionStrategy,
+  Component, OnDestroy, TemplateRef, ViewContainerRef, booleanAttribute, effect, inject, input, model, output, untracked,
+ 
   viewChild
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,7 +21,6 @@ let nextId = 0;
     standalone: true,
     imports: [MatIcon, A11yModule, DragDropModule, MatButtonModule],
     templateUrl: './dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./dialog.component.scss'],
 })
 export class DialogComponent implements OnDestroy {
@@ -47,7 +46,6 @@ export class DialogComponent implements OnDestroy {
 
     private overlay = inject(Overlay);
     private container = inject(ViewContainerRef);
-    private zone = inject(NgZone);
     private ref: OverlayRef | null = null;
     private previousFocus: HTMLElement | null = null;
     private destroyed = false;
@@ -89,11 +87,11 @@ export class DialogComponent implements OnDestroy {
             disposeOnNavigation: true,
         });
         ref.attach(new TemplatePortal(this.template(), this.container));
-        ref.backdropClick().subscribe(() => this.zone.run(() => { if (this.dismissableMask()) this.close(); }));
+        ref.backdropClick().subscribe(() => { if (this.dismissableMask()) this.close(); });
         ref.keydownEvents().subscribe(event => {
             if (event.key !== 'Escape' || hasModifierKey(event) || !this.closable()) return;
             event.preventDefault();
-            this.zone.run(() => this.close());
+            this.close();
         });
         // Taken away by something else (navigation)
         ref.detachments().subscribe(() => {
@@ -106,7 +104,7 @@ export class DialogComponent implements OnDestroy {
         setTimeout(() => {
             if (this.ref !== ref) return;
             if (this.modal() || this.focusOnShow()) this.focus(ref.overlayElement);
-            this.zone.run(() => this.shown.emit());
+            this.shown.emit();
         });
     }
 

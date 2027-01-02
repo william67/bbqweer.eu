@@ -1,4 +1,4 @@
-import { Component, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
+import { Component, OnChanges, OnDestroy, SimpleChanges, inject, input, output, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import { AuthService } from 'src/app/services/auth.service';
@@ -26,7 +26,6 @@ const AREAS_LIST_REFRESH_MS = 15 * 1000;
     selector: 'app-area-manager',
     templateUrl: './area-manager.component.html',
     styleUrls: ['./area-manager.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, MatIcon, DialogComponent, MatFormField, MatPrefix, MatInput, SimpleTableComponent, FormsModule, MatCheckbox, DatePipe]
 })
 export class AreaManagerComponent implements OnChanges, OnDestroy {
@@ -46,39 +45,39 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     private svgRenderer = L.svg({ padding: 5 });
     private mapInitialized = false;
 
-    allAreas: Area[] = [];
-    areasListDialogVisible = false;
-    private areaFilter = '';
-    loadingAreas = false;
+    readonly allAreas = signal<Area[]>([]);
+    readonly areasListDialogVisible = signal(false);
+    private readonly areaFilter = signal('');
+    readonly loadingAreas = signal(false);
     private areasListRefreshTimer: any;
     private areaClickMenuRefreshTimer: any;
 
-    selectedArea: Area | null = null;
-    areaClickMenuVisible = false;
-    editAreaDialogVisible = false;
-    editAreaName = '';
-    editAreaDescription = '';
-    editAreaColor = '#3388ff';
-    editAreaNotifyEnabled = true;
-    savingEditArea = false;
+    readonly selectedArea = signal<Area | null>(null);
+    readonly areaClickMenuVisible = signal(false);
+    readonly editAreaDialogVisible = signal(false);
+    readonly editAreaName = signal('');
+    readonly editAreaDescription = signal('');
+    readonly editAreaColor = signal('#3388ff');
+    readonly editAreaNotifyEnabled = signal(true);
+    readonly savingEditArea = signal(false);
 
-    areaEditMode = false;
-    areaEditIsNew = true;
-    areaEditPoints: L.LatLng[] = [];
+    readonly areaEditMode = signal(false);
+    readonly areaEditIsNew = signal(true);
+    readonly areaEditPoints = signal<L.LatLng[]>([]);
     private areaEditAreaId: number | null = null;
     private areaEditHandles: L.Marker[] = [];
     private areaEditMidHandles: L.Marker[] = [];
     private areaEditPreviewPolygon: L.Polygon | null = null;
 
-    areaDialogVisible = false;
-    newAreaName = '';
-    newAreaDescription = '';
-    newAreaColor = '#3388ff';
-    savingArea = false;
+    readonly areaDialogVisible = signal(false);
+    readonly newAreaName = signal('');
+    readonly newAreaDescription = signal('');
+    readonly newAreaColor = signal('#3388ff');
+    readonly savingArea = signal(false);
 
     private authSub: Subscription;
     private mapClickHandler = (e: L.LeafletMouseEvent) => {
-        if (this.areaEditMode) this.addAreaEditPoint(e.latlng);
+        if (this.areaEditMode()) this.addAreaEditPoint(e.latlng);
     };
 
     constructor() {
@@ -102,20 +101,20 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
             this.loadedAreas.forEach(polygon => polygon.remove());
             this.loadedAreas.clear();
             this.loadedAreaData.clear();
-            this.allAreas = [];
-            this.areasListDialogVisible = false;
+            this.allAreas.set([]);
+            this.areasListDialogVisible.set(false);
             clearInterval(this.areasListRefreshTimer);
-            this.areaClickMenuVisible = false;
+            this.areaClickMenuVisible.set(false);
             clearInterval(this.areaClickMenuRefreshTimer);
-            if (this.areaEditMode) this.cancelAreaEdit();
+            if (this.areaEditMode()) this.cancelAreaEdit();
         }
     }
 
     private loadAreas() {
-        this.loadingAreas = true;
+        this.loadingAreas.set(true);
         this.areasService().getAreas().subscribe({
             next: (areas: Area[]) => {
-                this.loadingAreas = false;
+                this.loadingAreas.set(false);
                 this.loadedAreas.forEach(polygon => polygon.remove());
                 this.loadedAreas.clear();
                 this.loadedAreaData.clear();
@@ -126,10 +125,10 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
                     this.loadedAreas.set(area.id!, polygon);
                     this.loadedAreaData.set(area.id!, area);
                 });
-                this.allAreas = areas;
+                this.allAreas.set(areas);
             },
             error: (err) => {
-                this.loadingAreas = false;
+                this.loadingAreas.set(false);
                 console.error('[AREA-MANAGER] load error:', err);
             }
         });
@@ -156,21 +155,21 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     // ── Unified area edit mode (draw + reshape) ───────────────────────────────
 
     startDrawMode() {
-        this.areaEditIsNew = true;
+        this.areaEditIsNew.set(true);
         this.areaEditAreaId = null;
-        this.areaEditPoints = [];
-        this.areaEditMode = true;
+        this.areaEditPoints.set([]);
+        this.areaEditMode.set(true);
         this.map()?.getContainer().classList.add('draw-cursor');
     }
 
     onAreaReshape() {
-        this.areaClickMenuVisible = false;
+        this.areaClickMenuVisible.set(false);
         clearInterval(this.areaClickMenuRefreshTimer);
-        const area = this.selectedArea!;
-        this.areaEditIsNew = false;
+        const area = this.selectedArea()!;
+        this.areaEditIsNew.set(false);
         this.areaEditAreaId = area.id!;
-        this.areaEditPoints = area.points.map(p => L.latLng(p.lat, p.lng));
-        this.areaEditMode = true;
+        this.areaEditPoints.set(area.points.map(p => L.latLng(p.lat, p.lng)));
+        this.areaEditMode.set(true);
         this.map()?.getContainer().classList.add('draw-cursor');
 
         this.loadedAreas.get(area.id!)?.setStyle({ opacity: 0, fillOpacity: 0 });
@@ -180,8 +179,8 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     }
 
     addAreaEditPoint(latlng: L.LatLng) {
-        const i = this.areaEditPoints.length;
-        this.areaEditPoints.push(latlng);
+        const i = this.areaEditPoints().length;
+        this.areaEditPoints.update(points => [...points, latlng]);
         const icon = L.divIcon({ className: 'reshape-handle', iconSize: [12, 12], iconAnchor: [6, 6] });
         this.createAreaEditHandle(latlng, i, icon);
         this.updateAreaEditPreview();
@@ -192,14 +191,14 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         const handle = L.marker(latlng, { draggable: true, icon }).addTo(this.map()!);
         const ref = { index };
         handle.on('drag', () => {
-            this.areaEditPoints[ref.index] = handle.getLatLng();
+            this.areaEditPoints()[ref.index] = handle.getLatLng();
             this.updateAreaEditPreview();
         });
         handle.on('dragend', () => this.rebuildMidpointHandles());
         handle.on('contextmenu', (e) => {
             L.DomEvent.stopPropagation(e);
-            if (this.areaEditPoints.length <= 3) return;
-            this.areaEditPoints.splice(ref.index, 1);
+            if (this.areaEditPoints().length <= 3) return;
+            this.areaEditPoints.update(points => points.filter((_, i) => i !== ref.index));
             this.rebuildAllHandles();
             this.updateAreaEditPreview();
         });
@@ -213,7 +212,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.areaEditMidHandles = [];
 
         const icon = L.divIcon({ className: 'reshape-handle', iconSize: [12, 12], iconAnchor: [6, 6] });
-        this.areaEditPoints.forEach((p, i) => this.createAreaEditHandle(p, i, icon));
+        this.areaEditPoints().forEach((p, i) => this.createAreaEditHandle(p, i, icon));
         this.rebuildMidpointHandles();
     }
 
@@ -221,13 +220,13 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.areaEditMidHandles.forEach(h => h.remove());
         this.areaEditMidHandles = [];
 
-        const n = this.areaEditPoints.length;
+        const n = this.areaEditPoints().length;
         if (n < 2) return;
 
         const icon = L.divIcon({ className: 'midpoint-handle', iconSize: [8, 8], iconAnchor: [4, 4] });
         for (let i = 0; i < n; i++) {
-            const p1 = this.areaEditPoints[i];
-            const p2 = this.areaEditPoints[(i + 1) % n];
+            const p1 = this.areaEditPoints()[i];
+            const p2 = this.areaEditPoints()[(i + 1) % n];
             const mid = L.latLng((p1.lat + p2.lat) / 2, (p1.lng + p2.lng) / 2);
             this.createMidpointHandle(mid, i, icon);
         }
@@ -239,12 +238,12 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
 
         handle.on('dragstart', () => {
             insertedIndex = insertAfterIndex + 1;
-            this.areaEditPoints.splice(insertedIndex, 0, handle.getLatLng());
+            this.areaEditPoints.update(points => [...points.slice(0, insertedIndex), handle.getLatLng(), ...points.slice(insertedIndex)]);
             this.updateAreaEditPreview();
         });
         handle.on('drag', () => {
             if (insertedIndex !== -1) {
-                this.areaEditPoints[insertedIndex] = handle.getLatLng();
+                this.areaEditPoints()[insertedIndex] = handle.getLatLng();
                 this.updateAreaEditPreview();
             }
         });
@@ -254,47 +253,47 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     }
 
     private updateAreaEditPreview() {
-        const color = '#' + (this.areaEditIsNew
-            ? this.newAreaColor
+        const color = '#' + (this.areaEditIsNew()
+            ? this.newAreaColor()
             : (this.loadedAreaData.get(this.areaEditAreaId!)?.color ?? '#3388ff').replace('#', ''));
 
         if (this.areaEditPreviewPolygon) {
-            this.areaEditPreviewPolygon.setLatLngs(this.areaEditPoints);
-        } else if (this.areaEditPoints.length >= 2) {
-            this.areaEditPreviewPolygon = L.polygon(this.areaEditPoints, {
+            this.areaEditPreviewPolygon.setLatLngs(this.areaEditPoints());
+        } else if (this.areaEditPoints().length >= 2) {
+            this.areaEditPreviewPolygon = L.polygon(this.areaEditPoints(), {
                 color, fillColor: color, fillOpacity: 0.2, weight: 2, dashArray: '6, 6'
             }).addTo(this.map()!);
         }
     }
 
     undoLastAreaEditPoint() {
-        if (this.areaEditPoints.length === 0) return;
-        this.areaEditPoints.pop();
+        if (this.areaEditPoints().length === 0) return;
+        this.areaEditPoints.update(points => points.slice(0, -1));
         const handle = this.areaEditHandles.pop();
         handle?.remove();
         if (this.areaEditPreviewPolygon) {
-            if (this.areaEditPoints.length < 2) {
+            if (this.areaEditPoints().length < 2) {
                 this.areaEditPreviewPolygon.remove();
                 this.areaEditPreviewPolygon = null;
             } else {
-                this.areaEditPreviewPolygon.setLatLngs(this.areaEditPoints);
+                this.areaEditPreviewPolygon.setLatLngs(this.areaEditPoints());
             }
         }
         this.rebuildMidpointHandles();
     }
 
     finishAreaEdit() {
-        if (this.areaEditIsNew) {
-            this.newAreaName = '';
-            this.newAreaDescription = '';
-            this.areaDialogVisible = true;
+        if (this.areaEditIsNew()) {
+            this.newAreaName.set('');
+            this.newAreaDescription.set('');
+            this.areaDialogVisible.set(true);
         } else {
             this.saveReshape();
         }
     }
 
     cancelAreaEdit() {
-        if (!this.areaEditIsNew && this.areaEditAreaId !== null) {
+        if (!this.areaEditIsNew() && this.areaEditAreaId !== null) {
             const polygon = this.loadedAreas.get(this.areaEditAreaId);
             const area = this.loadedAreaData.get(this.areaEditAreaId);
             if (polygon && area) {
@@ -305,7 +304,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     }
 
     private saveReshape() {
-        const points: AreaPoint[] = this.areaEditPoints.map(p => ({ lat: p.lat, lng: p.lng }));
+        const points: AreaPoint[] = this.areaEditPoints().map(p => ({ lat: p.lat, lng: p.lng }));
         this.areasService().updateAreaPoints(this.areaEditAreaId!, points).subscribe({
             next: (response) => {
                 const updated: Area = response.updatedRecord;
@@ -318,29 +317,29 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     }
 
     cancelAreaDialog() {
-        this.areaDialogVisible = false;
+        this.areaDialogVisible.set(false);
     }
 
     saveArea() {
-        if (!this.newAreaName) return;
-        this.savingArea = true;
+        if (!this.newAreaName()) return;
+        this.savingArea.set(true);
         const area: Area = {
-            name: this.newAreaName,
-            description: this.newAreaDescription || null,
-            color: this.newAreaColor,
-            points: this.areaEditPoints.map(p => ({ lat: p.lat, lng: p.lng }))
+            name: this.newAreaName(),
+            description: this.newAreaDescription() || null,
+            color: this.newAreaColor(),
+            points: this.areaEditPoints().map(p => ({ lat: p.lat, lng: p.lng }))
         };
         this.areasService().createArea(area).subscribe({
             next: (response) => {
-                this.savingArea = false;
-                this.areaDialogVisible = false;
+                this.savingArea.set(false);
+                this.areaDialogVisible.set(false);
                 this.clearAreaEditMode();
                 const saved: Area = response.insertedRecord;
                 this.messageServiceWrapper.showMessage('success', 'Opgeslagen', 'Gebied ' + saved.name + ' opgeslagen');
                 this.loadAreas();
             },
             error: (err) => {
-                this.savingArea = false;
+                this.savingArea.set(false);
                 this.messageServiceWrapper.showMessage('error', 'Opslaan mislukt', err.message ?? err);
             }
         });
@@ -355,20 +354,20 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
             this.areaEditPreviewPolygon.remove();
             this.areaEditPreviewPolygon = null;
         }
-        this.areaEditMode = false;
-        this.areaEditIsNew = true;
+        this.areaEditMode.set(false);
+        this.areaEditIsNew.set(true);
         this.areaEditAreaId = null;
-        this.areaEditPoints = [];
+        this.areaEditPoints.set([]);
         this.map()?.getContainer().classList.remove('draw-cursor');
     }
 
     // ── Area click menu ───────────────────────────────────────────────────────
 
     onAreaClick(id: number) {
-        if (this.areaEditMode || !this.authService.isLoggedIn()) return;
-        this.selectedArea = this.loadedAreaData.get(id) ?? null;
-        if (this.selectedArea) {
-            this.areaClickMenuVisible = true;
+        if (this.areaEditMode() || !this.authService.isLoggedIn()) return;
+        this.selectedArea.set(this.loadedAreaData.get(id) ?? null);
+        if (this.selectedArea()) {
+            this.areaClickMenuVisible.set(true);
             if (this.showIncidentCount()) {
                 this.refreshSelectedAreaCount(id);
                 this.areaClickMenuRefreshTimer = setInterval(() => this.refreshSelectedAreaCount(id), AREAS_LIST_REFRESH_MS);
@@ -383,9 +382,8 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.areasService().getAreas().subscribe({
             next: (areas: Area[]) => {
                 const match = areas.find(a => a.id === id);
-                if (match && this.selectedArea?.id === id) {
-                    this.selectedArea.incidentCount = match.incidentCount;
-                    this.selectedArea.lastCalculatedAt = match.lastCalculatedAt;
+                if (match && this.selectedArea()?.id === id) {
+                    this.selectedArea.update(a => a && { ...a, incidentCount: match.incidentCount, lastCalculatedAt: match.lastCalculatedAt });
                 }
             },
             error: (err) => console.error('[AREA-MANAGER] selected area refresh error:', err)
@@ -393,48 +391,48 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     }
 
     onAreaMenuCancel() {
-        this.areaClickMenuVisible = false;
+        this.areaClickMenuVisible.set(false);
         clearInterval(this.areaClickMenuRefreshTimer);
     }
 
     onAreaEdit() {
-        this.areaClickMenuVisible = false;
+        this.areaClickMenuVisible.set(false);
         clearInterval(this.areaClickMenuRefreshTimer);
-        this.editAreaName = this.selectedArea!.name;
-        this.editAreaDescription = this.selectedArea!.description ?? '';
-        this.editAreaColor = this.selectedArea!.color ?? '#3388ff';
-        this.editAreaNotifyEnabled = this.selectedArea!.notifyEnabled !== false && this.selectedArea!.notifyEnabled !== 0;
-        this.editAreaDialogVisible = true;
+        this.editAreaName.set(this.selectedArea()!.name);
+        this.editAreaDescription.set(this.selectedArea()!.description ?? '');
+        this.editAreaColor.set(this.selectedArea()!.color ?? '#3388ff');
+        this.editAreaNotifyEnabled.set(this.selectedArea()!.notifyEnabled !== false && this.selectedArea()!.notifyEnabled !== 0);
+        this.editAreaDialogVisible.set(true);
     }
 
     saveAreaEdit() {
-        if (!this.editAreaName) return;
-        this.savingEditArea = true;
-        this.areasService().updateArea(this.selectedArea!.id!, {
-            name: this.editAreaName,
-            description: this.editAreaDescription || null,
-            color: this.editAreaColor,
-            notifyEnabled: this.editAreaNotifyEnabled
+        if (!this.editAreaName()) return;
+        this.savingEditArea.set(true);
+        this.areasService().updateArea(this.selectedArea()!.id!, {
+            name: this.editAreaName(),
+            description: this.editAreaDescription() || null,
+            color: this.editAreaColor(),
+            notifyEnabled: this.editAreaNotifyEnabled()
         }).subscribe({
             next: () => {
-                this.savingEditArea = false;
-                this.editAreaDialogVisible = false;
+                this.savingEditArea.set(false);
+                this.editAreaDialogVisible.set(false);
                 this.messageServiceWrapper.showMessage('success', 'Opgeslagen', 'Gebied bijgewerkt');
                 this.loadAreas();
             },
             error: (err) => {
-                this.savingEditArea = false;
+                this.savingEditArea.set(false);
                 this.messageServiceWrapper.showMessage('error', 'Opslaan mislukt', err.message ?? err);
             }
         });
     }
 
     onAreaDelete() {
-        this.areaClickMenuVisible = false;
+        this.areaClickMenuVisible.set(false);
         clearInterval(this.areaClickMenuRefreshTimer);
-        this.areasService().deleteArea(this.selectedArea!.id!).subscribe({
+        this.areasService().deleteArea(this.selectedArea()!.id!).subscribe({
             next: () => {
-                this.selectedArea = null;
+                this.selectedArea.set(null);
                 this.messageServiceWrapper.showMessage('success', 'Verwijderd', 'Gebied verwijderd');
                 this.loadAreas();
             },
@@ -445,8 +443,8 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     // ── List dialog ────────────────────────────────────────────────────────────
 
     showAreasListDialog() {
-        this.areasListDialogVisible = !this.areasListDialogVisible;
-        if (this.areasListDialogVisible) {
+        this.areasListDialogVisible.set(!this.areasListDialogVisible());
+        if (this.areasListDialogVisible()) {
             this.refreshAreasList();
             if (this.showIncidentCount()) {
                 this.areasListRefreshTimer = setInterval(() => this.refreshAreasList(), AREAS_LIST_REFRESH_MS);
@@ -460,7 +458,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     // touch the map's polygon layers, so no flash on the map while polling.
     private refreshAreasList() {
         this.areasService().getAreas().subscribe({
-            next: (areas: Area[]) => { this.allAreas = areas; },
+            next: (areas: Area[]) => { this.allAreas.set(areas); },
             error: (err) => console.error('[AREA-MANAGER] list refresh error:', err)
         });
     }
@@ -473,13 +471,13 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     }
 
     onGlobalFilter(event: Event) {
-        this.areaFilter = (event.target as HTMLInputElement).value.trim().toLowerCase();
+        this.areaFilter.set((event.target as HTMLInputElement).value.trim().toLowerCase());
     }
 
     // The areas of which the name or the description contains the search text
     get filteredAreas() {
-        const text = this.areaFilter;
-        return text ? this.allAreas.filter(a => `${a.name} ${a.description ?? ''}`.toLowerCase().includes(text)) : this.allAreas;
+        const text = this.areaFilter();
+        return text ? this.allAreas().filter(a => `${a.name} ${a.description ?? ''}`.toLowerCase().includes(text)) : this.allAreas();
     }
 
     ngOnDestroy(): void {

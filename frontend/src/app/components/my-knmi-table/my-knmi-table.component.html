@@ -1,12 +1,12 @@
 <div class="mt-3">
-  <app-table [rows]="tableData()" [columns]="cols" [pageSizes]="[12, 31, 366]" [editable]="auth.isLoggedIn()" (edit)="openEditMapping($event)"></app-table>
+  <app-table [rows]="tableData()" [columns]="cols()" [pageSizes]="[12, 31, 366]" [editable]="auth.isLoggedIn()" (edit)="openEditMapping($event)"></app-table>
 </div>
 
-<app-dialog [(visible)]="editDialogVisible" [header]="editIsNew ? 'Add Column Mapping' : 'Edit Column Mapping'" [modal]="true" width="380px">
+<app-dialog [(visible)]="editDialogVisible" [header]="editIsNew() ? 'Add Column Mapping' : 'Edit Column Mapping'" [modal]="true" width="380px">
     <div style="display:flex;flex-direction:column;gap:1rem;padding-top:0.5rem">
         <div class="flex flex-column gap-1">
             <label class="text-xs text-color-secondary">Field</label>
-            <mat-form-field><input matInput [value]="editField" [disabled]="true" /></mat-form-field>
+            <mat-form-field><input matInput [value]="editField()" [disabled]="true" /></mat-form-field>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-xs text-color-secondary">Header label</label>
@@ -29,12 +29,12 @@
             <label class="text-xs text-color-secondary">Flex width</label>
             <mat-form-field><input matInput [(ngModel)]="editFlexWidth" placeholder="Leave blank for auto" /></mat-form-field>
         </div>
-        @if (editError) {
-            <span class="text-sm text-red-500">{{ editError }}</span>
+        @if (editError()) {
+            <span class="text-sm text-red-500">{{ editError() }}</span>
         }
     </div>
     <ng-container ngProjectAs="[app-footer]">
-        <button matButton="filled" type="button" class="btn-secondary" (click)="editDialogVisible=false"><mat-icon>close</mat-icon> Annuleren</button>
-        <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditMapping()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>save</mat-icon>} Opslaan</button>
+        <button matButton="filled" type="button" class="btn-secondary" (click)="editDialogVisible.set(false)"><mat-icon>close</mat-icon> Annuleren</button>
+        <button matButton="filled" type="button" [disabled]="editSaving()" (click)="saveEditMapping()">@if (editSaving()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>save</mat-icon>} Opslaan</button>
     </ng-container>
 </app-dialog>

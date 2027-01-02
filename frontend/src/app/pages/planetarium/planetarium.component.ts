@@ -1,11 +1,10 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MyPlanetariumComponent } from '../../components/my-planetarium/my-planetarium.component';
 
 @Component({
     selector: 'app-planetarium',
     templateUrl: './planetarium.component.html',
     styleUrls: ['./planetarium.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MyPlanetariumComponent]
 })
 export class PlanetariumComponent implements OnInit, OnDestroy {

@@ -2,7 +2,7 @@
   <div #mapEl class="wc-map"></div>
 
   <!-- the values at the point the pointer rests on -->
-  @if (tip) {
+  @if (tip(); as tip) {
     <div class="wc-tip" [style.left.px]="tip.x" [style.top.px]="tip.y">
       <div class="wc-tip-title">{{ tip.title }}</div>
       @for (r of tip.rows; track r.label) {
@@ -12,25 +12,25 @@
   }
 
   <!-- the valid time of the map on screen, straight at the top -->
-  @if (validLabel) {
+  @if (validLabel()) {
     <div #dateEl class="wc-date">
-      <button type="button" class="wc-nav" (click)="stepBy(-1)" [disabled]="frameIndex <= 0" aria-label="Eén stap terug">
+      <button type="button" class="wc-nav" (click)="stepBy(-1)" [disabled]="frameIndex() <= 0" aria-label="Eén stap terug">
         <mat-icon>chevron_left</mat-icon>
       </button>
       <!-- a click on the time opens the player (play and slider) -->
       <div class="wc-date-click" (click)="openPlayer()" title="Klik voor afspelen en schuifbalk">
-        <div class="wc-date-main">{{ validLabel }}</div>
-        <div class="wc-date-sub">{{ runLabel }}</div>
+        <div class="wc-date-main">{{ validLabel() }}</div>
+        <div class="wc-date-sub">{{ runLabel() }}</div>
       </div>
-      <button type="button" class="wc-nav" (click)="stepBy(1)" [disabled]="frameIndex >= maxIndex" aria-label="Eén stap vooruit">
+      <button type="button" class="wc-nav" (click)="stepBy(1)" [disabled]="frameIndex() >= maxIndex()" aria-label="Eén stap vooruit">
         <mat-icon>chevron_right</mat-icon>
       </button>
-      @if (playing) {
+      @if (playing()) {
         <button type="button" class="wc-nav wc-nav-stop" (click)="togglePlay()" aria-label="Stop met afspelen" title="Stop met afspelen">
           <mat-icon>pause</mat-icon>
         </button>
       } @else {
-        <button type="button" class="wc-nav" (click)="togglePlay()" [disabled]="maxIndex <= 0" aria-label="Afspelen" title="Afspelen">
+        <button type="button" class="wc-nav" (click)="togglePlay()" [disabled]="maxIndex() <= 0" aria-label="Afspelen" title="Afspelen">
           <mat-icon>play_arrow</mat-icon>
         </button>
       }
@@ -40,8 +40,8 @@
   <!-- model, run, layer and the settings: one flat row -->
   <div class="wc-panel wc-toolbar">
     <div class="wc-tb-row">
-      <app-select [options]="modelOptions" [(ngModel)]="selectedId" (changed)="onModelChange()" optionLabel="label" optionValue="value" placeholder="Model" style="min-width:9.5rem"/>
-      <app-select [options]="runOptions" [(ngModel)]="selectedRun" (changed)="onRunChange()" optionLabel="label" optionValue="value" placeholder="Run" style="min-width:9.5rem">
+      <app-select [options]="modelOptions()" [(ngModel)]="selectedId" (changed)="onModelChange()" optionLabel="label" optionValue="value" placeholder="Model" style="min-width:9.5rem"/>
+      <app-select [options]="runOptions()" [(ngModel)]="selectedRun" (changed)="onRunChange()" optionLabel="label" optionValue="value" placeholder="Run" style="min-width:9.5rem">
         <ng-template #item let-o>
           <div class="wc-run-opt">
             <span>{{ o.label }}</span>
@@ -50,16 +50,16 @@
         </ng-template>
       </app-select>
       <app-select [options]="layerOptions" [(ngModel)]="layer" (changed)="onLayerChange()" optionLabel="label" optionValue="value" placeholder="Layer" style="min-width:8.5rem"/>
-      @if (layer === 'wind') {
+      @if (layer() === 'wind') {
         <app-select [options]="windModeOptions" [(ngModel)]="windMode" (changed)="onLayerChange()" optionLabel="label" optionValue="value" style="min-width:8rem"/>
       }
-      <app-my-map-settings [map]="settingsMap" storageKey="weathercharts_settings" [showOpacity]="true" [defaultOpacity]="0.6"
+      <app-my-map-settings [map]="settingsMap()" storageKey="weathercharts_settings" [showOpacity]="true" [defaultOpacity]="0.6"
         (opacityChange)="onOpacityChange($event)">
         <div class="ms-setting">
-          <label>Labels <span class="ms-value">{{ showLabels ? 'on' : 'off' }}</span></label>
+          <label>Labels <span class="ms-value">{{ showLabels() ? 'on' : 'off' }}</span></label>
           <div class="ms-choices">
-            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showLabels ? 'primary' : 'secondary')" (click)="setLabels(true)">On</button>
-            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showLabels ? 'secondary' : 'primary')" (click)="setLabels(false)">Off</button>
+            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showLabels() ? 'primary' : 'secondary')" (click)="setLabels(true)">On</button>
+            <button matButton="filled" type="button" class="btn-sm" [class]="'btn-' + (showLabels() ? 'secondary' : 'primary')" (click)="setLabels(false)">Off</button>
           </div>
           <small class="ms-hint">The pressure values on the isobars and the highs and lows on the map.</small>
         </div>
@@ -68,27 +68,27 @@
   </div>
 
   <!-- run info, notes and errors -->
-  @if (errorMessage || layerNote || seamLine || infoLine || timingLine) {
+  @if (errorMessage() || layerNote() || seamLine() || infoLine() || timingLine()) {
     <div class="wc-panel wc-info">
-      @if (errorMessage) {
-        <div class="app-message app-message-error mb-2">{{ errorMessage }}</div>
+      @if (errorMessage()) {
+        <div class="app-message app-message-error mb-2">{{ errorMessage() }}</div>
       }
       <div class="wc-info-line">
-        {{ infoLine }}
-        @if (infoLine) { · isobaar elke {{ isoInterval }} hPa, blauw onder 1013 hPa, rood erboven, dik elke 20 hPa }
+        {{ infoLine() }}
+        @if (infoLine()) { · isobaar elke {{ isoInterval() }} hPa, blauw onder 1013 hPa, rood erboven, dik elke 20 hPa }
       </div>
-      @if (seamLine) { <div class="wc-info-line">{{ seamLine }}</div> }
-      @if (layerNote) { <div class="wc-info-line">{{ layerNote }}</div> }
-      @if (timingLine) { <div class="wc-info-line wc-timing">{{ timingLine }}</div> }
+      @if (seamLine()) { <div class="wc-info-line">{{ seamLine() }}</div> }
+      @if (layerNote()) { <div class="wc-info-line">{{ layerNote() }}</div> }
+      @if (timingLine()) { <div class="wc-info-line wc-timing">{{ timingLine() }}</div> }
     </div>
   }
 
   <!-- play and slider: not modal, so the map stays visible; closing it does not stop a running play -->
-  <app-dialog header="Afspelen" [(visible)]="playerVisible" [modal]="false" [focusOnShow]="false" [draggable]="true" width="30rem" [top]="playerTop + 'px'" styleClass="map-dialog">
+  <app-dialog header="Afspelen" [(visible)]="playerVisible" [modal]="false" [focusOnShow]="false" [draggable]="true" width="30rem" [top]="playerTop() + 'px'" styleClass="map-dialog">
     <div class="wc-player">
-      <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="togglePlay()"><mat-icon>{{ playing ? 'pause' : 'play_arrow' }}</mat-icon> {{ playing ? 'Stop' : 'Afspelen' }}</button>
+      <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="togglePlay()"><mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon> {{ playing() ? 'Stop' : 'Afspelen' }}</button>
       <div class="flex-1" style="min-width:150px">
-        <mat-slider class="w-full" [min]="0" [max]="maxIndex"><input matSliderThumb [(ngModel)]="frameIndex" (ngModelChange)="onStepChange()" /></mat-slider>
+        <mat-slider class="w-full" [min]="0" [max]="maxIndex()"><input matSliderThumb [(ngModel)]="frameIndex" (ngModelChange)="onStepChange()" /></mat-slider>
       </div>
     </div>
   </app-dialog>

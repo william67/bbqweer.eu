@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, AfterViewInit, NgZone, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, AfterViewInit, inject, viewChild, signal } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter, skip } from 'rxjs/operators';
@@ -255,13 +255,11 @@ interface StrikeEntry {
     selector: 'app-lightning',
     templateUrl: './lightning.component.html',
     styleUrls: ['./lightning.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AreaManagerComponent, MatButton, MatIcon, MatTooltip]
 })
 export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
     private svc = inject(LightningService);
     private router = inject(Router);
-    private ngZone = inject(NgZone);
     authService = inject(AuthService);
     private ntfyService = inject(NtfyService);
     private messageServiceWrapper = inject(MessageServiceWrapper);
@@ -270,20 +268,21 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
 
     readonly mapEl = viewChild.required<ElementRef>('mapEl');
 
-    activeCount        = 0;
-    viewportCount      = 0;
-    totalCount         = 0;
-    viewportTotalCount = 0;
-    showSatellite      = false;
-    mapZoom            = 5;
-    ringTooltip:       { x: number; y: number; text: string } | null = null;
-    delayStats:    { avg: number; min: number; max: number; samples: number } | null = null;
-    lastStrikeMs:  number | null = null;
+    readonly activeCount = signal(0);
+    readonly viewportCount = signal(0);
+    readonly totalCount = signal(0);
+    readonly viewportTotalCount = signal(0);
+    readonly showSatellite = signal(false);
+    readonly mapZoom = signal(5);
+    readonly ringTooltip = signal<{ x: number; y: number; text: string } | null>(null);
+    readonly delayStats = signal<{ avg: number; min: number; max: number; samples: number } | null>(null);
+    readonly lastStrikeMs = signal<number | null>(null);
 
-    get avgDelayMs(): number { return this.delayStats?.avg ?? 0; }
+    get avgDelayMs(): number { return this.delayStats()?.avg ?? 0; }
     get delayTooltip(): string {
-        if (!this.delayStats) return '';
-        const { avg, min, max, samples } = this.delayStats;
+        const stats = this.delayStats();
+        if (!stats) return '';
+        const { avg, min, max, samples } = stats;
         return `gem: ${avg}ms | min: ${min}ms | max: ${max}ms (${samples})`;
     }
     private _formatMs(ms: number): string {
@@ -295,9 +294,14 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
                         d.getFullYear() === today.getFullYear();
         return sameDay ? time : d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit' }) + ' ' + time;
     }
-    get lastStrikeTime(): string { return this.lastStrikeMs ? this._formatMs(this.lastStrikeMs) : ''; }
+    get lastStrikeTime(): string {
+        const ms = this.lastStrikeMs();
+        return ms ? this._formatMs(ms) : '';
+    }
 
     map:                     L.Map | null = null;
+
+    readonly mapInput = signal<L.Map | null>(null);   // the same map, for the area manager in the template
     private overlay!:        StrikeOverlay;
     private svgRenderer!:    L.SVG;
     private streetLayer!:    L.TileLayer;
@@ -328,11 +332,11 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
             );
 
             this.subs.push(
-                this.svc.lightningDelay$.subscribe(s => { this.delayStats = s; })
+                this.svc.lightningDelay$.subscribe(s => { this.delayStats.set(s); })
             );
 
             this.subs.push(
-                this.svc.lightningIndex$.subscribe(d => { this.lastStrikeMs = d?.lastMs ?? null; })
+                this.svc.lightningIndex$.subscribe(d => { this.lastStrikeMs.set(d?.lastMs ?? null); })
             );
 
             this.subs.push(
@@ -366,6 +370,7 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
     private initMap(): void {
         this.svgRenderer = L.svg({ padding: 5 });
         this.map = L.map(this.mapEl().nativeElement, { center: [49.5, 9.0], zoom: 5, preferCanvas: false, zoomAnimation: false });
+        this.mapInput.set(this.map);
 
         this.streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors'
@@ -382,7 +387,7 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.overlay = new StrikeOverlay(this.map);
 
-        this.map.on('zoomend', () => { this.mapZoom = this.map!.getZoom(); });
+        this.map.on('zoomend', () => { this.mapZoom.set(this.map!.getZoom()); });
 
         this.map.on('mousemove', (e: L.LeafletMouseEvent) => {
             if ((this.map?.getZoom() ?? 0) < 11) return;
@@ -405,22 +410,20 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
             }
 
             const entering = found !== null;
-            const leaving  = this.ringTooltip !== null;
-            if (entering || leaving) this.ngZone.run(() => { this.ringTooltip = found; });
+            const leaving  = this.ringTooltip() !== null;
+            if (entering || leaving) this.ringTooltip.set(found);
         });
 
         this.map.on('mouseout', () => {
-            if (this.ringTooltip) this.ngZone.run(() => { this.ringTooltip = null; });
+            if (this.ringTooltip()) this.ringTooltip.set(null);
         });
 
-        this.ngZone.runOutsideAngular(() => {
-            this.fadeTimer = setInterval(() => this.fade(), 10_000);
-            const loop = (): void => {
-                this.tick();
-                this._rafId = requestAnimationFrame(loop);
-            };
+        this.fadeTimer = setInterval(() => this.fade(), 10_000);
+        const loop = (): void => {
+            this.tick();
             this._rafId = requestAnimationFrame(loop);
-        });
+        };
+        this._rafId = requestAnimationFrame(loop);
     }
 
     sendTestMessage(): void {
@@ -432,14 +435,14 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
 
     toggleSatellite(): void {
         if (!this.map) return;
-        if (this.showSatellite) {
+        if (this.showSatellite()) {
             this.satelliteLayer.remove();
             this.streetLayer.addTo(this.map);
         } else {
             this.streetLayer.remove();
             this.satelliteLayer.addTo(this.map);
         }
-        this.showSatellite = !this.showSatellite;
+        this.showSatellite.set(!this.showSatellite());
     }
 
     // ── Ring lifecycle ────────────────────────────────────────────────────────
@@ -467,14 +470,12 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
                 if (isActive) vc++;
             }
         }
-        if (active !== this.activeCount || total !== this.totalCount ||
-            vc !== this.viewportCount   || vtc !== this.viewportTotalCount) {
-            this.ngZone.run(() => {
-                this.activeCount        = active;
-                this.totalCount         = total;
-                this.viewportCount      = vc;
-                this.viewportTotalCount = vtc;
-            });
+        if (active !== this.activeCount() || total !== this.totalCount() ||
+            vc !== this.viewportCount()   || vtc !== this.viewportTotalCount()) {
+            this.activeCount.set(active);
+            this.totalCount.set(total);
+            this.viewportCount.set(vc);
+            this.viewportTotalCount.set(vtc);
         }
     }
 

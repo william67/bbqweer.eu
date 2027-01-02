@@ -143,7 +143,7 @@ Progress is tracked in the `server-tasks` table (`knmidata-sync`, `satellites-sy
 - Hash routing (`/#/knmidata`, `/#/planetarium`)
 - Every page is lazy loaded with `loadComponent` (`src/app/app.routes.ts`)
 - Charts: Chart.js (own `app-chart`)
-- `zone.js` polyfill configured in `angular.json` + `provideZoneChangeDetection()` in `app.config.ts`
+- Zoneless (no Zone.js), `OnPush` everywhere; templates are driven by signals
 - Production build output: `frontend/dist/frontend/browser/` — served by nginx
 
 ---

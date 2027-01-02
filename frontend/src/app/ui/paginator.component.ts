@@ -1,5 +1,5 @@
 import { MatIcon } from '@angular/material/icon';
-import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectComponent } from './select.component';
 
@@ -20,7 +20,6 @@ const LINKS = 5;
         <button type="button" aria-label="Volgende pagina" [disabled]="page() >= pages() - 1" (click)="go(page() + 1)"><mat-icon>chevron_right</mat-icon></button>
         <button type="button" aria-label="Laatste pagina" [disabled]="page() >= pages() - 1" (click)="go(pages() - 1)"><mat-icon>keyboard_double_arrow_right</mat-icon></button>
         <app-select [options]="sizeOptions()" [ngModel]="pageSize()" (changed)="sizeChange.emit($event)"></app-select>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem; padding: 0.5rem 1rem;
                 color: var(--p-surface-500); }

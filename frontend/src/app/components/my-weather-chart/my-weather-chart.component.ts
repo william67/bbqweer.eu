@@ -1,4 +1,4 @@
-import { Component, OnChanges, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { ChartComponent } from 'src/app/ui/chart.component';
 import { localDateTime } from 'src/app/utils/local-time.util';
@@ -19,73 +19,55 @@ export interface WeatherChartSeries {
     standalone: true,
     imports: [ChartComponent],
     template: `
-        @if (chartData) {
+        @if (chart(); as c) {
           <div class="weather-chart-wrapper">
-            <app-chart [type]="chartType" [data]="chartData" [options]="chartOptions" [plugins]="plugins" style="height:100%"></app-chart>
+            <app-chart [type]="c.type" [data]="c.data" [options]="c.options" [plugins]="c.plugins" style="height:100%"></app-chart>
           </div>
         }`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`.weather-chart-wrapper { position: relative; height: 420px; width: 100%; }`]
 })
-export class MyWeatherChartComponent implements OnChanges {
+export class MyWeatherChartComponent {
     readonly times = input<string[]>([]);                         // UTC 'YYYY-MM-DDTHH:mm', one per point
     readonly series = input<WeatherChartSeries[]>([]);
     readonly unit = input('');
-    readonly refLine = input<{
-    value: number;
-    label: string;
-} | null>(null);
+    readonly refLine = input<{ value: number; label: string } | null>(null);
     readonly highlightDate = input<string | null>(null);           // local date 'YYYY-MM-DD' to shade (the day chosen in the table)
 
-    chartType: 'bar' | 'line' = 'line';
-    chartData:    any = null;
-    chartOptions: any = null;
-    plugins:      any[] = [];
-
-    private localDates: string[] = [];
-    private localTimes: string[] = [];
-
-    ngOnChanges(): void {
-        this.build();
-    }
+    readonly chart = computed(() => this.build());
 
     private dayLabel(date: string): string {
         return new Date(date + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
     }
 
-    private build(): void {
+    private build() {
         const times = this.times();
         const series = this.series();
-        if (!times.length || !series.length) { this.chartData = null; return; }
+        if (!times.length || !series.length) return null;
 
         const lt = times.map(t => localDateTime(t));
-        this.localDates = lt.map(x => x.date);
-        this.localTimes = lt.map(x => x.time);
-        const labels = times.map((_, i) => `${this.dayLabel(this.localDates[i])} ${this.localTimes[i]}`);
+        const localDates = lt.map(x => x.date);
+        const localTimes = lt.map(x => x.time);
+        const labels = times.map((_, i) => `${this.dayLabel(localDates[i])} ${localTimes[i]}`);
 
         const hasBar = series.some(s => s.type === 'bar');
-        this.chartType = hasBar ? 'bar' : 'line';
+        const type: 'bar' | 'line' = hasBar ? 'bar' : 'line';
 
         const datasets: any[] = series.map(s => s.type === 'bar'
             ? { type: 'bar', label: s.label, data: s.data, backgroundColor: s.color, borderColor: s.color, barPercentage: 1, categoryPercentage: 0.9 }
             : { type: 'line', label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25, spanGaps: false, borderDash: s.dashed ? [6, 4] : [] });
         const refLine = this.refLine();
         if (refLine) {
-            datasets.push({ type: 'line', label: refLine.label, data: times.map(() => this.refLine()!.value), borderColor: '#ef4444', borderWidth: 1, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 0, fill: false });
+            datasets.push({ type: 'line', label: refLine.label, data: times.map(() => refLine.value), borderColor: '#ef4444', borderWidth: 1, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 0, fill: false });
         }
-        this.chartData = { labels, datasets };
+        const data = { labels, datasets };
 
-        const localTimes = this.localTimes;
-        const localDates = this.localDates;
-        this.chartOptions = {
+        const unit = this.unit();
+        const options = {
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: { display: datasets.length > 1 },
-                tooltip: { callbacks: { label: (c: any) => {
-          const unit = this.unit();
-          return c.parsed.y == null ? '' : `${c.dataset.label}: ${c.parsed.y}${unit ? ' ' + unit : ''}`;
-        } } }
+                tooltip: { callbacks: { label: (c: any) => c.parsed.y == null ? '' : `${c.dataset.label}: ${c.parsed.y}${unit ? ' ' + unit : ''}` } }
             },
             scales: {
                 x: {
@@ -96,14 +78,14 @@ export class MyWeatherChartComponent implements OnChanges {
                         callback: (_v: any, i: number) => (localTimes[i] === '00:00' ? this.dayLabel(localDates[i]) : '')
                     }
                 },
-                y: { title: { display: !!this.unit(), text: this.unit() }, beginAtZero: hasBar }
+                y: { title: { display: !!unit, text: unit }, beginAtZero: hasBar }
             },
             layout: { padding: { right: 4 } }
         };
 
         // shade the day that is selected in the table
         const highlight = this.highlightDate();
-        this.plugins = [{
+        const plugins = [{
             id: 'dayHighlight',
             beforeDatasetsDraw: (chart: any) => {
                 if (!highlight) return;
@@ -119,5 +101,6 @@ export class MyWeatherChartComponent implements OnChanges {
                 ctx.restore();
             }
         }];
+        return { type, data, options, plugins };
     }
 }

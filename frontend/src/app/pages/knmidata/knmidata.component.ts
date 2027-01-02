@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, inject, viewChild, signal } from '@angular/core';
 import { MenuItem } from 'src/app/ui/menu-item';
 import { forkJoin, Observable } from 'rxjs';
 import { AuthService } from 'src/app/services/auth.service';
@@ -37,7 +37,6 @@ const FILTER_TYPES = [
     selector: 'app-knmidata',
     templateUrl: './knmidata.component.html',
     styleUrls: ['./knmidata.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, MatIcon, SelectComponent, FormsModule, MatMenuTrigger, MatMenu, MatDivider, MatMenuItem, MyKnmiTableComponent, MyKnmiChartjsComponent, DialogComponent, MatFormField, MatInput, MatCheckbox, MatTooltip]
 })
 export class KnmiDataComponent implements OnInit, OnDestroy {
@@ -47,35 +46,35 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     private localStorage = inject(LocalStorageService);
     private messageService = inject(MessageServiceWrapper);
 
-    filtersOpen = true;
+    readonly filtersOpen = signal(true);
 
     readonly configFileInput = viewChild.required<ElementRef<HTMLInputElement>>('configFileInput');
 
     private style!: HTMLStyleElement;
 
     // data from API
-    datasets:          any[] = [];
-    stations:          any[] = [];
-    neerslagstations:  any[] = [];
-    categories:        any[] = [];
+    readonly datasets = signal<any[]>([]);
+    readonly stations = signal<any[]>([]);
+    readonly neerslagstations = signal<any[]>([]);
+    readonly categories = signal<any[]>([]);
 
     // selections
-    selectedCategoryId: number | null = null;
-    selectedDatasetId:  number | null = null;
-    selectedTimebase:   string | null = null;
+    readonly selectedCategoryId = signal<number | null>(null);
+    readonly selectedDatasetId = signal<number | null>(null);
+    readonly selectedTimebase = signal<string | null>(null);
 
     // raw result + fieldName_*-driven filters
-    rawRows:       any[] = [];
-    filterValues:  Record<string, any> = {};
-    filterOptions: Record<string, { value: any; label: string }[]> = {};
+    readonly rawRows = signal<any[]>([]);
+    readonly filterValues = signal<Record<string, any>>({});
+    readonly filterOptions = signal<Record<string, { value: any; label: string }[]>>({});
 
     // output
-    outputMode: 'table' | 'chartjs' = 'table';
-    loading        = false;
-    errorMessage:  string | null = null;
-    importStatus:  string | null = null;
-    timebase:      string | null = null;
-    chartjsConfig:  string | null = null;
+    readonly outputMode = signal<'table' | 'chartjs'>('table');
+    readonly loading = signal(false);
+    readonly errorMessage = signal<string | null>(null);
+    readonly importStatus = signal<string | null>(null);
+    readonly timebase = signal<string | null>(null);
+    readonly chartjsConfig = signal<string | null>(null);
 
     // static options for mandatory filter dropdowns (shown before data loads)
     readonly maanden = [
@@ -97,12 +96,12 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
 
     // exposed to template for Edit Report dialog
     readonly filterTypes = FILTER_TYPES;
-    reportColumnOptions: { value: string; label: string }[] = [];
+    readonly reportColumnOptions = signal<{ value: string; label: string }[]>([]);
     private _reportColumns: string[] = [];
     get reportColumns(): string[] { return this._reportColumns; }
     set reportColumns(cols: string[]) {
         this._reportColumns = cols;
-        this.reportColumnOptions = cols.map(c => ({ value: c, label: c }));
+        this.reportColumnOptions.set(cols.map(c => ({ value: c, label: c })));
     }
 
     // timebase display labels
@@ -113,13 +112,13 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     readonly timebaseOptions = Object.entries(this.timebaseLabels)
         .map(([value, label]) => ({ value, label }));
 
-    adminMenuItems: MenuItem[] = [];
+    readonly adminMenuItems = signal<MenuItem[]>([]);
 
     private updateAdminMenu() {
-        const hasCat = !!this.selectedCategoryId;
+        const hasCat = !!this.selectedCategoryId();
         const hasDs  = !!this.selectedDataset;
         const hasRp  = !!this.selectedReport;
-        this.adminMenuItems = [
+        this.adminMenuItems.set([
             { label: 'Nieuwe categorie',  icon: 'add',        command: () => this.openNewCategory() },
             { label: 'Bewerk categorie',  icon: 'edit',      command: () => this.openEditCategory(),        disabled: !hasCat },
             { separator: true },
@@ -134,47 +133,47 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
             { separator: true },
             { label: 'Save Config',       icon: 'download',    command: () => this.saveConfig(),              disabled: !hasDs },
             { label: 'Load Config',       icon: 'folder_open', command: () => this.configFileInput().nativeElement.click() },
-        ];
+        ]);
     }
 
     // new/edit category dialogs
-    newCategoryVisible  = false;
-    newCategorySaving   = false;
-    newCategory: any    = {};
-    editCategoryVisible = false;
-    editCategory: any   = {};
+    readonly newCategoryVisible = signal(false);
+    readonly newCategorySaving = signal(false);
+    readonly newCategory = signal<any>({});
+    readonly editCategoryVisible = signal(false);
+    readonly editCategory = signal<any>({});
 
     // new/edit dataset dialogs
-    newDatasetVisible = false;
-    newDatasetSaving  = false;
-    newDataset: any   = {};
-    editDatasetVisible = false;
-    editDataset: any   = {};
+    readonly newDatasetVisible = signal(false);
+    readonly newDatasetSaving = signal(false);
+    readonly newDataset = signal<any>({});
+    readonly editDatasetVisible = signal(false);
+    readonly editDataset = signal<any>({});
 
     // edit report/query/chart dialogs
-    editReportIsNew     = false;
-    editReportVisible   = false;
-    editQueryVisible    = false;
-    editChartjsVisible  = false;
-    editDatasetChartjsVisible  = false;
-    editSaving          = false;
-    editReport: any     = {};
-    editQueryText       = '';
-    editChartjsText     = '';
-    editDatasetChartjsText  = '';
+    readonly editReportIsNew = signal(false);
+    readonly editReportVisible = signal(false);
+    readonly editQueryVisible = signal(false);
+    readonly editChartjsVisible = signal(false);
+    readonly editDatasetChartjsVisible = signal(false);
+    readonly editSaving = signal(false);
+    readonly editReport = signal<any>({});
+    readonly editQueryText = signal('');
+    readonly editChartjsText = signal('');
+    readonly editDatasetChartjsText = signal('');
 
     // Settings dialog
-    settingsDialogVisible = false;
-    settingsModel: any = {};
+    readonly settingsDialogVisible = signal(false);
+    readonly settingsModel = signal<any>({});
 
     ngOnInit() {
         this.removeLayoutResponsive();
         this.updateAdminMenu();
-        this.svc.getCategories().subscribe(data => { this.categories = data; });
-        this.svc.getStations().subscribe(data => { this.stations = data; });
-        this.svc.getNeerslagStations().subscribe(data => { this.neerslagstations = data; });
+        this.svc.getCategories().subscribe(data => { this.categories.set(data); });
+        this.svc.getStations().subscribe(data => { this.stations.set(data); });
+        this.svc.getNeerslagStations().subscribe(data => { this.neerslagstations.set(data); });
         this.svc.getDatasets().subscribe(data => {
-            this.datasets = data;
+            this.datasets.set(data);
             this.applyStoredDefaults();
         });
     }
@@ -183,36 +182,37 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
 
     openSettingsDialog() {
         const stored = this.localStorage.getData(SETTINGS_KEY);
-        this.settingsModel = stored ? JSON.parse(stored) : {};
-        if (this.settingsModel.outputMode === 'anychart') this.settingsModel.outputMode = 'chartjs';
-        this.settingsDialogVisible = true;
+        const settings = stored ? JSON.parse(stored) : {};
+        if (settings.outputMode === 'anychart') settings.outputMode = 'chartjs';
+        this.settingsModel.set(settings);
+        this.settingsDialogVisible.set(true);
     }
 
     saveSettings() {
-        this.localStorage.saveData(SETTINGS_KEY, JSON.stringify(this.settingsModel));
-        this.settingsDialogVisible = false;
+        this.localStorage.saveData(SETTINGS_KEY, JSON.stringify(this.settingsModel()));
+        this.settingsDialogVisible.set(false);
         this.messageService.showMessage('success', 'Instellingen opgeslagen', '');
     }
 
     // ── Derived state ──────────────────────────────────────────────────────────
 
     get filteredDatasets(): any[] {
-        return this.selectedCategoryId
-            ? this.datasets.filter(d => d.category_id === this.selectedCategoryId)
-            : this.datasets;
+        return this.selectedCategoryId()
+            ? this.datasets().filter(d => d.category_id === this.selectedCategoryId())
+            : this.datasets();
     }
 
     onCategoryChange() {
-        if (this.selectedDatasetId && !this.filteredDatasets.find(d => d.id === this.selectedDatasetId)) {
-            this.selectedDatasetId = null;
-            this.selectedTimebase  = null;
+        if (this.selectedDatasetId() && !this.filteredDatasets.find(d => d.id === this.selectedDatasetId())) {
+            this.selectedDatasetId.set(null);
+            this.selectedTimebase.set(null);
             this.resetData();
         }
         this.updateAdminMenu();
     }
 
     get selectedDataset(): any {
-        return this.datasets.find(d => d.id === this.selectedDatasetId) ?? null;
+        return this.datasets().find(d => d.id === this.selectedDatasetId()) ?? null;
     }
 
     get availableTimebases(): any[] {
@@ -220,7 +220,7 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     }
 
     get selectedReport(): any {
-        return this.availableTimebases.find(r => r.timebase === this.selectedTimebase) ?? null;
+        return this.availableTimebases.find(r => r.timebase === this.selectedTimebase()) ?? null;
     }
 
     // Active filters derived from fieldName_* columns on the report
@@ -236,48 +236,52 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
         if (!this.selectedReport) return false;
         return this.activeFilters
             .filter(f => f.isMandatory)
-            .every(f => this.filterValues[f.type] != null);
+            .every(f => this.filterValues()[f.type] != null);
     }
 
     // client-side filtered rows — mandatory filters already applied server-side
-    filteredRows: any[] = [];
+    readonly filteredRows = signal<any[]>([]);
 
     private recomputeFilteredRows() {
         const optionals = this.activeFilters.filter(f => !f.isMandatory);
         if (!optionals.length) {
-            this.filteredRows = this.rawRows;
+            this.filteredRows.set(this.rawRows());
             return;
         }
-        this.filteredRows = this.rawRows.filter(row =>
+        this.filteredRows.set(this.rawRows().filter(row =>
             optionals.every(f => {
-                const val = this.filterValues[f.type];
+                const val = this.filterValues()[f.type];
                 if (val == null) return true;
                 // if the value isn't in the available options, ignore the filter
-                const opts = this.filterOptions[f.type] || [];
+                const opts = this.filterOptions()[f.type] || [];
                 if (opts.length && !opts.find((o: any) => String(o.value) === String(val))) return true;
                 return String(row[f.fieldName]) === String(val);
             })
-        );
+        ));
     }
 
     private resetData() {
-        this.rawRows       = [];
-        this.filteredRows  = [];
-        this.filterOptions = {};
-        this.errorMessage  = null;
+        this.rawRows.set([]);
+        this.filteredRows.set([]);
+        this.filterOptions.set({});
+        this.errorMessage.set(null);
     }
 
     // Build options for mandatory filters from static lists (shown before data loads)
     private buildMandatoryFilterOptions() {
         for (const f of this.activeFilters.filter(af => af.isMandatory)) {
-            this.filterOptions[f.type] = this.getStaticOptions(f.type);
+            this.setFilterOptions(f.type, this.getStaticOptions(f.type));
         }
+    }
+
+    private setFilterOptions(type: string, options: { value: any; label: string }[]) {
+        this.filterOptions.update(all => ({ ...all, [type]: options }));
     }
 
     private getStaticOptions(type: string): { value: any; label: string }[] {
         switch (type) {
-            case 'station':         return this.stations.map(s => ({ value: s.code, label: s.omschrijving }));
-            case 'neerslagstation': return this.neerslagstations.map(s => ({ value: s.code, label: s.omschrijving }));
+            case 'station':         return this.stations().map(s => ({ value: s.code, label: s.omschrijving }));
+            case 'neerslagstation': return this.neerslagstations().map(s => ({ value: s.code, label: s.omschrijving }));
             case 'jaar':            return this.staticYears;
             case 'maand':           return this.maanden;
             case 'week':            return this.staticWeken;
@@ -291,27 +295,27 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     // Build options for optional filters from distinct values in rawRows
     private buildOptionalFilterOptions() {
         for (const f of this.activeFilters.filter(af => !af.isMandatory)) {
-            const raw      = this.rawRows.map(r => r[f.fieldName]).filter(v => v != null);
+            const raw      = this.rawRows().map(r => r[f.fieldName]).filter(v => v != null);
             const distinct = [...new Set(raw)].sort((a: any, b: any) => (a > b ? 1 : -1));
 
             if (f.type === 'station') {
                 const set = new Set(distinct.map(String));
-                this.filterOptions[f.type] = this.stations
+                this.setFilterOptions(f.type, this.stations()
                     .filter(s => set.has(String(s.code)))
-                    .map(s => ({ value: s.code, label: s.omschrijving }));
+                    .map(s => ({ value: s.code, label: s.omschrijving })));
             } else if (f.type === 'neerslagstation') {
                 const set = new Set(distinct.map(String));
-                this.filterOptions[f.type] = this.neerslagstations
+                this.setFilterOptions(f.type, this.neerslagstations()
                     .filter(s => set.has(String(s.code)))
-                    .map(s => ({ value: s.code, label: s.omschrijving }));
+                    .map(s => ({ value: s.code, label: s.omschrijving })));
             } else if (f.type === 'maand') {
                 const set = new Set(distinct.map(Number));
-                this.filterOptions[f.type] = this.maanden.filter(m => set.has(m.value));
+                this.setFilterOptions(f.type, this.maanden.filter(m => set.has(m.value)));
             } else if (f.type === 'seizoen') {
                 const set = new Set(distinct.map(String));
-                this.filterOptions[f.type] = this.seizoenen.filter(s => set.has(s.value));
+                this.setFilterOptions(f.type, this.seizoenen.filter(s => set.has(s.value)));
             } else {
-                this.filterOptions[f.type] = distinct.map((v: any) => ({ value: v, label: String(v) }));
+                this.setFilterOptions(f.type, distinct.map((v: any) => ({ value: v, label: String(v) })));
             }
         }
     }
@@ -319,23 +323,23 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     // ── Selection handlers ─────────────────────────────────────────────────────
 
     onDatasetChange() {
-        const prevTimebase = this.selectedTimebase;
-        this.errorMessage  = null;
+        const prevTimebase = this.selectedTimebase();
+        this.errorMessage.set(null);
         if (this.availableTimebases.length > 0) {
             const keepTimebase    = prevTimebase && this.availableTimebases.find((t: any) => t.timebase === prevTimebase);
-            this.selectedTimebase = keepTimebase ? prevTimebase : this.availableTimebases[0].timebase;
+            this.selectedTimebase.set(keepTimebase ? prevTimebase : this.availableTimebases[0].timebase);
             this.buildMandatoryFilterOptions();
             this.refreshChartConfig();
             if (this.canExecute) this.execute();
         } else {
-            this.selectedTimebase = null;
+            this.selectedTimebase.set(null);
         }
         this.updateAdminMenu();
     }
 
     onTimebaseChange(timebase: string) {
-        this.selectedTimebase = timebase;
-        this.errorMessage     = null;
+        this.selectedTimebase.set(timebase);
+        this.errorMessage.set(null);
         this.resetFilterValues();
         this.buildMandatoryFilterOptions();
         this.refreshChartConfig();
@@ -345,16 +349,16 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
 
     private resetFilterValues() {
         const now = new Date();
-        this.filterValues = {
+        this.filterValues.set({
             jaar:  now.getFullYear(),
             maand: now.getMonth() + 1,
-        };
+        });
         const stored = this.localStorage.getData(SETTINGS_KEY);
         if (stored) {
             try {
                 const { station, neerslagstation } = JSON.parse(stored);
-                if (station)         this.filterValues['station']         = station;
-                if (neerslagstation) this.filterValues['neerslagstation'] = neerslagstation;
+                if (station)         this.filterValues.update(v => ({ ...v, station }));
+                if (neerslagstation) this.filterValues.update(v => ({ ...v, neerslagstation }));
             } catch { /* ignore */ }
         }
     }
@@ -362,7 +366,7 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     private refreshChartConfig() {
         const ds = this.selectedDataset;
         const rp = this.selectedReport;
-        this.chartjsConfig  = rp?.chartjs_config  || ds?.chartjs_config  || null;
+        this.chartjsConfig.set(rp?.chartjs_config  || ds?.chartjs_config  || null);
     }
 
     onFilterChange(type: string) {
@@ -379,27 +383,27 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
 
     execute() {
         if (!this.selectedReport) return;
-        this.loading      = true;
-        this.errorMessage = null;
+        this.loading.set(true);
+        this.errorMessage.set(null);
 
         const body: any = { reportId: this.selectedReport.id };
         for (const f of this.activeFilters) {
-            if (f.isMandatory && this.filterValues[f.type] != null) {
-                body[f.type] = this.filterValues[f.type];
+            if (f.isMandatory && this.filterValues()[f.type] != null) {
+                body[f.type] = this.filterValues()[f.type];
             }
         }
 
         this.svc.execute(body).subscribe({
             next: (result: any) => {
-                this.loading  = false;
-                this.rawRows  = result.rows || [];
-                this.timebase = result.timebase || null;
+                this.loading.set(false);
+                this.rawRows.set(result.rows || []);
+                this.timebase.set(result.timebase || null);
                 this.buildOptionalFilterOptions();
                 this.recomputeFilteredRows();
             },
             error: (err: any) => {
-                this.loading      = false;
-                this.errorMessage = err.error?.error || err.message || 'Er is een fout opgetreden';
+                this.loading.set(false);
+                this.errorMessage.set(err.error?.error || err.message || 'Er is een fout opgetreden');
             }
         });
     }
@@ -407,94 +411,94 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     // ── New/edit categories ────────────────────────────────────────────────────
 
     openNewCategory() {
-        this.newCategory = { name: '', sort_order: 0 };
-        this.newCategoryVisible = true;
+        this.newCategory.set({ name: '', sort_order: 0 });
+        this.newCategoryVisible.set(true);
     }
 
     saveNewCategory() {
-        if (!this.newCategory.name) return;
-        this.newCategorySaving = true;
-        this.svc.createCategory(this.newCategory).subscribe({
+        if (!this.newCategory().name) return;
+        this.newCategorySaving.set(true);
+        this.svc.createCategory(this.newCategory()).subscribe({
             next: (res: any) => {
-                this.newCategorySaving  = false;
-                this.newCategoryVisible = false;
+                this.newCategorySaving.set(false);
+                this.newCategoryVisible.set(false);
                 this.svc.getCategories().subscribe(data => {
-                    this.categories         = data;
-                    this.selectedCategoryId = res.id;
+                    this.categories.set(data);
+                    this.selectedCategoryId.set(res.id);
                     this.updateAdminMenu();
                 });
             },
-            error: (err: any) => { this.newCategorySaving = false; this.errorMessage = err.error?.error || err.message; }
+            error: (err: any) => { this.newCategorySaving.set(false); this.errorMessage.set(err.error?.error || err.message); }
         });
     }
 
     openEditCategory() {
-        const cat = this.categories.find(c => c.id === this.selectedCategoryId);
+        const cat = this.categories().find(c => c.id === this.selectedCategoryId());
         if (!cat) return;
-        this.editCategory = { id: cat.id, code: cat.code || '', name: cat.name, sort_order: cat.sort_order ?? 0 };
-        this.editCategoryVisible = true;
+        this.editCategory.set({ id: cat.id, code: cat.code || '', name: cat.name, sort_order: cat.sort_order ?? 0 });
+        this.editCategoryVisible.set(true);
     }
 
     saveEditCategory() {
-        const { id, ...body } = this.editCategory;
-        this.editSaving = true;
+        const { id, ...body } = this.editCategory();
+        this.editSaving.set(true);
         this.svc.updateCategory(id, body).subscribe({
             next: () => {
-                this.editSaving = false;
-                this.editCategoryVisible = false;
-                const cat = this.categories.find(c => c.id === id);
+                this.editSaving.set(false);
+                this.editCategoryVisible.set(false);
+                const cat = this.categories().find(c => c.id === id);
                 if (cat) Object.assign(cat, body);
             },
-            error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message; }
+            error: (err: any) => { this.editSaving.set(false); this.errorMessage.set(err.error?.error || err.message); }
         });
     }
 
     // ── New/edit datasets ──────────────────────────────────────────────────────
 
     openNewDataset() {
-        this.newDataset = { code: '', name: '', category_id: this.selectedCategoryId ?? null, chartYn: false, sort_order: 0 };
-        this.newDatasetVisible = true;
+        this.newDataset.set({ code: '', name: '', category_id: this.selectedCategoryId() ?? null, chartYn: false, sort_order: 0 });
+        this.newDatasetVisible.set(true);
     }
 
     saveNewDataset() {
-        if (!this.newDataset.name) return;
-        this.newDatasetSaving = true;
-        this.svc.createDataset(this.newDataset).subscribe({
+        if (!this.newDataset().name) return;
+        this.newDatasetSaving.set(true);
+        this.svc.createDataset(this.newDataset()).subscribe({
             next: (res: any) => {
-                this.newDatasetSaving  = false;
-                this.newDatasetVisible = false;
+                this.newDatasetSaving.set(false);
+                this.newDatasetVisible.set(false);
                 this.svc.getDatasets().subscribe(data => {
-                    this.datasets          = data;
-                    this.selectedDatasetId = res.id;
+                    this.datasets.set(data);
+                    this.selectedDatasetId.set(res.id);
                     this.onDatasetChange();
                 });
             },
-            error: (err: any) => { this.newDatasetSaving = false; this.errorMessage = err.error?.error || err.message; }
+            error: (err: any) => { this.newDatasetSaving.set(false); this.errorMessage.set(err.error?.error || err.message); }
         });
     }
 
     openEditDataset() {
         const ds = this.selectedDataset;
         if (!ds) return;
-        this.editDataset = {
+        this.editDataset.set({
             id: ds.id, code: ds.code, name: ds.name,
             category_id: ds.category_id ?? null, chartYn: !!ds.chartYn, sort_order: ds.sort_order ?? 0,
-        };
-        this.editDatasetVisible = true;
+        });
+        this.editDatasetVisible.set(true);
     }
 
     saveEditDataset() {
-        const { id, ...body } = this.editDataset;
-        this.editSaving = true;
+        const { id, ...body } = this.editDataset();
+        this.editSaving.set(true);
         this.svc.updateDataset(id, body).subscribe({
             next: () => {
-                this.editSaving = false;
-                this.editDatasetVisible = false;
-                const ds = this.datasets.find(d => d.id === id);
+                this.editSaving.set(false);
+                this.editDatasetVisible.set(false);
+                const ds = this.datasets().find(d => d.id === id);
                 if (ds) Object.assign(ds, body);
                 this.updateAdminMenu();
             },
-            error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message; }
+            error: (err: any) => { this.editSaving.set(false); this.errorMessage.set(err.error?.error || err.message); }
         });
     }
 
@@ -502,9 +506,9 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
 
     openNewReport() {
         if (!this.selectedDataset) return;
-        this.editReportIsNew = true;
+        this.editReportIsNew.set(true);
         this.reportColumns   = [];
-        this.editReport = {
+        this.editReport.set({
             id: null, name: '', timebase: 'dag',
             input_station: false, input_neerslagstation: false,
             input_jaar: false, input_maand: false, input_week: false,
@@ -513,15 +517,15 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
             fieldName_maand: null, fieldName_week: null, fieldName_dag: null,
             fieldName_seizoen: null, fieldName_decade: null,
             sort_order: 0,
-        };
-        this.editReportVisible = true;
+        });
+        this.editReportVisible.set(true);
     }
 
     openEditReport() {
         const r = this.selectedReport;
         if (!r) return;
-        this.editReportIsNew = false;
-        this.editReport = {
+        this.editReportIsNew.set(false);
+        this.editReport.set({
             id: r.id, name: r.name, timebase: r.timebase,
             input_station:         !!r.input_station,
             input_neerslagstation: !!r.input_neerslagstation,
@@ -540,60 +544,62 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
             fieldName_seizoen:         r.fieldName_seizoen         || null,
             fieldName_decade:          r.fieldName_decade          || null,
             sort_order:            r.sort_order ?? 0,
-        };
+        });
         this.reportColumns = [];
         this.loadReportColumns();
-        this.editReportVisible = true;
+        this.editReportVisible.set(true);
     }
 
     loadReportColumns() {
-        if (!this.editReport.id) return;
-        this.svc.getReportColumns(this.editReport.id).subscribe({
+        if (!this.editReport().id) return;
+        this.svc.getReportColumns(this.editReport().id).subscribe({
             next: (res: any) => { this.reportColumns = res.columns || []; },
             error: () => { this.reportColumns = []; }
         });
     }
 
     onEditReportFieldNameChange(type: string) {
-        if (!this.editReport['fieldName_' + type]) {
-            this.editReport['input_' + type] = false;
+        if (!this.editReport()['fieldName_' + type]) {
+            this.editReport()['input_' + type] = false;
         }
     }
 
     saveEditReport() {
-        this.editSaving = true;
-        if (this.editReportIsNew) {
-            const body = { ...this.editReport, dataset_id: this.selectedDataset?.id };
+        this.editSaving.set(true);
+        if (this.editReportIsNew()) {
+            const body = { ...this.editReport(), dataset_id: this.selectedDataset?.id };
             delete body.id;
             this.svc.createReport(body).subscribe({
                 next: () => {
-                    this.editSaving = this.editReportVisible = this.editReportIsNew = false;
+                    this.editReportIsNew.set(false);
+                    this.editReportVisible.set(false);
+                    this.editSaving.set(false);
                     const prevTb = body.timebase;
                     this.svc.getDatasets().subscribe(data => {
-                        this.datasets         = data;
-                        this.selectedTimebase = prevTb;
+                        this.datasets.set(data);
+                        this.selectedTimebase.set(prevTb);
                         this.execute();
                     });
                 },
-                error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message; }
+                error: (err: any) => { this.editSaving.set(false); this.errorMessage.set(err.error?.error || err.message); }
             });
         } else {
-            const { id, ...body } = this.editReport;
+            const { id, ...body } = this.editReport();
             this.svc.updateReport(id, body).subscribe({
                 next: () => {
-                    this.editSaving = false;
-                    this.editReportVisible = false;
-                    const ds = this.datasets.find(d => d.id === this.selectedDatasetId);
+                    this.editSaving.set(false);
+                    this.editReportVisible.set(false);
+                    const ds = this.datasets().find(d => d.id === this.selectedDatasetId());
                     if (ds) {
                         const tb = ds.timebases.find((r: any) => r.id === id);
-                        if (tb) { Object.assign(tb, body); this.selectedTimebase = body.timebase; }
+                        if (tb) { Object.assign(tb, body); this.selectedTimebase.set(body.timebase); }
                     }
                     // re-apply filters since fieldName_* may have changed
                     this.resetData();
                     this.buildMandatoryFilterOptions();
                     if (this.canExecute) this.execute();
                 },
-                error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message; }
+                error: (err: any) => { this.editSaving.set(false); this.errorMessage.set(err.error?.error || err.message); }
             });
         }
     }
@@ -603,65 +609,65 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     openEditQuery() {
         const r = this.selectedReport;
         if (!r) return;
-        this.editQueryVisible = true;
-        this.editQueryText = '';
+        this.editQueryVisible.set(true);
+        this.editQueryText.set('');
         this.svc.getReport(r.id).subscribe({
-            next:  (full: any) => { this.editQueryText = full.query ?? ''; },
-            error: (err: any)  => { this.errorMessage = err.error?.error || err.message; this.editQueryVisible = false; }
+            next:  (full: any) => { this.editQueryText.set(full.query ?? ''); },
+            error: (err: any)  => { this.errorMessage.set(err.error?.error || err.message); this.editQueryVisible.set(false); }
         });
     }
 
     saveEditQuery() {
         const r = this.selectedReport;
         if (!r) return;
-        this.editSaving = true;
-        this.svc.updateReport(r.id, { query: this.editQueryText }).subscribe({
-            next: () => { this.editSaving = false; this.editQueryVisible = false; r.query = this.editQueryText; },
-            error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message; }
+        this.editSaving.set(true);
+        this.svc.updateReport(r.id, { query: this.editQueryText() }).subscribe({
+            next: () => { this.editSaving.set(false); this.editQueryVisible.set(false); r.query = this.editQueryText(); },
+            error: (err: any) => { this.editSaving.set(false); this.errorMessage.set(err.error?.error || err.message); }
         });
     }
 
     openEditChartjs() {
         const r = this.selectedReport;
         if (!r) return;
-        this.editChartjsText    = r.chartjs_config || this.selectedDataset?.chartjs_config || '';
-        this.editChartjsVisible = true;
+        this.editChartjsText.set(r.chartjs_config || this.selectedDataset?.chartjs_config || '');
+        this.editChartjsVisible.set(true);
     }
 
     saveEditChartjs() {
         const r = this.selectedReport;
         if (!r) return;
-        this.editSaving = true;
-        this.svc.updateReport(r.id, { chartjs_config: this.editChartjsText || null }).subscribe({
+        this.editSaving.set(true);
+        this.svc.updateReport(r.id, { chartjs_config: this.editChartjsText() || null }).subscribe({
             next: () => {
-                this.editSaving = false;
-                this.editChartjsVisible = false;
-                r.chartjs_config = this.editChartjsText || null;
-                this.chartjsConfig = this.editChartjsText || null;
+                this.editSaving.set(false);
+                this.editChartjsVisible.set(false);
+                r.chartjs_config = this.editChartjsText() || null;
+                this.chartjsConfig.set(this.editChartjsText() || null);
             },
-            error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message; }
+            error: (err: any) => { this.editSaving.set(false); this.errorMessage.set(err.error?.error || err.message); }
         });
     }
 
     openEditDatasetChartjs() {
         const ds = this.selectedDataset;
         if (!ds) return;
-        this.editDatasetChartjsText    = ds.chartjs_config || '';
-        this.editDatasetChartjsVisible = true;
+        this.editDatasetChartjsText.set(ds.chartjs_config || '');
+        this.editDatasetChartjsVisible.set(true);
     }
 
     saveEditDatasetChartjs() {
         const ds = this.selectedDataset;
         if (!ds) return;
-        this.editSaving = true;
-        this.svc.updateDataset(ds.id, { chartjs_config: this.editDatasetChartjsText || null }).subscribe({
+        this.editSaving.set(true);
+        this.svc.updateDataset(ds.id, { chartjs_config: this.editDatasetChartjsText() || null }).subscribe({
             next: () => {
-                this.editSaving = false;
-                this.editDatasetChartjsVisible = false;
-                ds.chartjs_config = this.editDatasetChartjsText || null;
+                this.editSaving.set(false);
+                this.editDatasetChartjsVisible.set(false);
+                ds.chartjs_config = this.editDatasetChartjsText() || null;
                 this.refreshChartConfig();
             },
-            error: (err: any) => { this.editSaving = false; this.errorMessage = err.error?.error || err.message || 'Er is een fout opgetreden'; }
+            error: (err: any) => { this.editSaving.set(false); this.errorMessage.set(err.error?.error || err.message || 'Er is een fout opgetreden'); }
         });
     }
 
@@ -679,7 +685,7 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
                 a.click();
                 URL.revokeObjectURL(url);
             },
-            error: (err: any) => { this.errorMessage = err.error?.error || err.message; }
+            error: (err: any) => { this.errorMessage.set(err.error?.error || err.message); }
         });
     }
 
@@ -689,14 +695,14 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
         const reader = new FileReader();
         reader.onload = (e) => {
             try   { this.applyConfig(JSON.parse(e.target?.result as string)); }
-            catch { this.errorMessage = 'Ongeldig JSON bestand'; }
+            catch { this.errorMessage.set('Ongeldig JSON bestand'); }
         };
         reader.readAsText(file);
         (event.target as HTMLInputElement).value = '';
     }
 
     private applyConfig(config: any) {
-        if (!config?.dataset || !config?.reports) { this.errorMessage = 'Ongeldig config formaat'; return; }
+        if (!config?.dataset || !config?.reports) { this.errorMessage.set('Ongeldig config formaat'); return; }
         const configDataset = config.dataset;
         const configReports = config.reports as any[];
 
@@ -718,59 +724,59 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
             }
             const errMsg = (err: any) => err.error?.error || err.message || 'Er is een fout opgetreden';
             const reload = () => {
-                const prevId = this.selectedDatasetId;
-                const prevTb = this.selectedTimebase;
+                const prevId = this.selectedDatasetId();
+                const prevTb = this.selectedTimebase();
                 this.svc.getDatasets().subscribe({
                     next: data => {
-                        this.datasets          = data;
-                        this.selectedDatasetId = prevId;
-                        this.selectedTimebase  = prevTb;
-                        const freshDs = this.datasets.find((d: any) => d.id === prevId);
+                        this.datasets.set(data);
+                        this.selectedDatasetId.set(prevId);
+                        this.selectedTimebase.set(prevTb);
+                        const freshDs = this.datasets().find((d: any) => d.id === prevId);
                         const freshRp = freshDs?.timebases?.find((r: any) => r.timebase === prevTb);
-                        this.chartjsConfig  = freshRp?.chartjs_config  || freshDs?.chartjs_config  || null;
-                        this.errorMessage   = null;
-                        this.importStatus  = 'Config geladen ✓';
-                        setTimeout(() => { this.importStatus = null; }, 3000);
+                        this.chartjsConfig.set(freshRp?.chartjs_config  || freshDs?.chartjs_config  || null);
+                        this.errorMessage.set(null);
+                        this.importStatus.set('Config geladen ✓');
+                        setTimeout(() => { this.importStatus.set(null); }, 3000);
                         if (this.canExecute) this.execute();
                     },
-                    error: (err: any) => { this.importStatus = null; this.errorMessage = errMsg(err); }
+                    error: (err: any) => { this.importStatus.set(null); this.errorMessage.set(errMsg(err)); }
                 });
             };
-            if (ops.length) forkJoin(ops).subscribe({ next: reload, error: (err: any) => { this.importStatus = null; this.errorMessage = errMsg(err); } });
+            if (ops.length) forkJoin(ops).subscribe({ next: reload, error: (err: any) => { this.importStatus.set(null); this.errorMessage.set(errMsg(err)); } });
             else reload();
         };
 
         const topErrMsg = (err: any) => err.error?.error || err.message || 'Er is een fout opgetreden';
-        this.importStatus = 'Bezig met importeren...';
+        this.importStatus.set('Bezig met importeren...');
 
         const proceed = (categoryId: number | null) => {
             const dsBody  = buildDsBody(categoryId);
-            const existing = this.datasets.find(d => d.code && d.code === configDataset.code);
+            const existing = this.datasets().find(d => d.code && d.code === configDataset.code);
             if (existing) {
                 this.svc.updateDataset(existing.id, dsBody).subscribe({
                     next:  () => applyReports(existing.id, existing.timebases ?? []),
-                    error: (err: any) => { this.importStatus = null; this.errorMessage = topErrMsg(err); }
+                    error: (err: any) => { this.importStatus.set(null); this.errorMessage.set(topErrMsg(err)); }
                 });
             } else {
                 this.svc.createDataset(dsBody).subscribe({
                     next:  (res: any) => applyReports(res.id, []),
-                    error: (err: any) => { this.importStatus = null; this.errorMessage = topErrMsg(err); }
+                    error: (err: any) => { this.importStatus.set(null); this.errorMessage.set(topErrMsg(err)); }
                 });
             }
         };
 
         const catCode = configDataset.category_code;
         if (catCode) {
-            const existingCat = this.categories.find((c: any) => c.code === catCode);
+            const existingCat = this.categories().find((c: any) => c.code === catCode);
             if (existingCat) {
                 proceed(existingCat.id);
             } else {
                 this.svc.createCategory({ code: catCode, name: configDataset.category_name || catCode, sort_order: 0 }).subscribe({
                     next: (res: any) => {
-                        this.svc.getCategories().subscribe(data => { this.categories = data; });
+                        this.svc.getCategories().subscribe(data => { this.categories.set(data); });
                         proceed(res.id);
                     },
-                    error: (err: any) => { this.importStatus = null; this.errorMessage = topErrMsg(err); }
+                    error: (err: any) => { this.importStatus.set(null); this.errorMessage.set(topErrMsg(err)); }
                 });
             }
         } else {
@@ -781,39 +787,39 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     // ── Export ─────────────────────────────────────────────────────────────────
 
     exportExcel() {
-        const rows = this.filteredRows;
+        const rows = this.filteredRows();
         if (!rows.length) return;
         this.excelExportService.generateExcel(rows, this.selectedDataset?.name || 'knmidata');
     }
 
     // ── Setup dialog ──────────────────────────────────────────────────────────
 
-    setupVisible = false;
-    setupModel: any = {};
+    readonly setupVisible = signal(false);
+    readonly setupModel = signal<any>({});
 
     openSetup() {
         const stored = this.localStorage.getData(SETTINGS_KEY);
         const saved  = stored ? JSON.parse(stored) : {};
-        this.setupModel = {
+        this.setupModel.set({
             datasetCode:     saved.datasetCode     ?? null,
             timebase:        saved.timebase        ?? null,
             outputMode:      saved.outputMode === 'anychart' ? 'chartjs' : saved.outputMode ?? null,
             station:         saved.station         ?? null,
             neerslagstation: saved.neerslagstation ?? null,
-        };
-        this.setupVisible = true;
+        });
+        this.setupVisible.set(true);
     }
 
     get setupDatasetTimebases(): { value: string; label: string }[] {
-        const ds = this.datasets.find((d: any) => d.code === this.setupModel?.datasetCode);
+        const ds = this.datasets().find((d: any) => d.code === this.setupModel()?.datasetCode);
         if (!ds?.timebases?.length) return this.timebaseOptions;
         return ds.timebases.map((t: any) => ({ value: t.timebase, label: this.timebaseLabels[t.timebase] || t.timebase }));
     }
 
     saveSetup() {
-        this.localStorage.saveData(SETTINGS_KEY, JSON.stringify(this.setupModel));
-        if (this.setupModel.outputMode) this.outputMode = this.setupModel.outputMode;
-        this.setupVisible = false;
+        this.localStorage.saveData(SETTINGS_KEY, JSON.stringify(this.setupModel()));
+        if (this.setupModel().outputMode) this.outputMode.set(this.setupModel().outputMode);
+        this.setupVisible.set(false);
     }
 
     private applyStoredDefaults() {
@@ -827,15 +833,15 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
                 ({ datasetCode, timebase, outputMode } = JSON.parse(stored));
             } catch { /* ignore */ }
         }
-        if (outputMode) this.outputMode = outputMode === 'table' ? 'table' : 'chartjs';
-        const resolvedDs = datasetCode ? this.datasets.find((d: any) => d.code === datasetCode) : null;
-        const targetId = resolvedDs?.id ?? this.datasets[0]?.id ?? null;
+        if (outputMode) this.outputMode.set(outputMode === 'table' ? 'table' : 'chartjs');
+        const resolvedDs = datasetCode ? this.datasets().find((d: any) => d.code === datasetCode) : null;
+        const targetId = resolvedDs?.id ?? this.datasets()[0]?.id ?? null;
         if (targetId) {
-            this.selectedDatasetId = targetId;
-            if (timebase) this.selectedTimebase = timebase;
+            this.selectedDatasetId.set(targetId);
+            if (timebase) this.selectedTimebase.set(timebase);
             this.onDatasetChange();
             setTimeout(() => {
-                if (this.selectedReport && !this.loading) this.execute();
+                if (this.selectedReport && !this.loading()) this.execute();
             }, 0);
         }
     }

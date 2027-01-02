@@ -1,4 +1,4 @@
-import { Component, OnChanges, SimpleChanges, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, input, signal } from '@angular/core';
 
 import { ChartComponent } from 'src/app/ui/chart.component';
 
@@ -26,7 +26,6 @@ const yBandsPlugin = {
     standalone: true,
     imports: [ChartComponent],
     templateUrl: './my-knmi-chartjs.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './my-knmi-chartjs.component.css',
 })
 export class MyKnmiChartjsComponent implements OnChanges {
@@ -37,10 +36,10 @@ export class MyKnmiChartjsComponent implements OnChanges {
     readonly selectedMonth = input<string>();
     readonly timebase = input<string | null>();
 
-    chartType: 'bar' | 'line' | 'scatter' | 'bubble' | 'pie' | 'doughnut' | 'polarArea' | 'radar' = 'line';
-    chartData:    any = null;
-    chartOptions: any = null;
-    noDataMessage: string | null = null;
+    readonly chartType = signal<'bar' | 'line' | 'scatter' | 'bubble' | 'pie' | 'doughnut' | 'polarArea' | 'radar'>('line');
+    readonly chartData = signal<any>(null);
+    readonly chartOptions = signal<any>(null);
+    readonly noDataMessage = signal<string | null>(null);
     readonly chartPlugins = [yBandsPlugin];
 
     private lastConfigJson: string | null = null;
@@ -127,28 +126,28 @@ export class MyKnmiChartjsComponent implements OnChanges {
 
         if (isMonthly) {
             if (!hasYear && !hasMonth) {
-                this.chartData     = null;
-                this.noDataMessage = 'Selecteer een jaar of een maand om de grafiek te tonen.';
+                this.chartData.set(null);
+                this.noDataMessage.set('Selecteer een jaar of een maand om de grafiek te tonen.');
                 return;
             }
             if (hasYear && hasMonth) {
-                this.chartData     = null;
-                this.noDataMessage = 'Selecteer óf een jaar óf een maand, niet beide.';
+                this.chartData.set(null);
+                this.noDataMessage.set('Selecteer óf een jaar óf een maand, niet beide.');
                 return;
             }
         }
 
-        this.noDataMessage = null;
+        this.noDataMessage.set(null);
 
         const rows = this.rows();
         if (!rows?.length) {
             const timebase = this.timebase();
             if (timebase === 'jaar' || timebase === 'decade' || timebase === 'seizoen') {
-                this.noDataMessage = 'Selecteer een station om de grafiek te tonen.';
+                this.noDataMessage.set('Selecteer een station om de grafiek te tonen.');
             } else if (timebase === 'uur') {
-                this.noDataMessage = 'Selecteer een station, jaar en maand om de grafiek te tonen.';
+                this.noDataMessage.set('Selecteer een station, jaar en maand om de grafiek te tonen.');
             }
-            this.chartData = null;
+            this.chartData.set(null);
             return;
         }
 
@@ -167,7 +166,7 @@ export class MyKnmiChartjsComponent implements OnChanges {
                 ? { rows: rows, labels: rows.map((r: any) => `${r['dag']}-${+r['uur'] - 1}`) }
                 : { rows: rows, labels: rows.map((_: any, i: number) => String(i + 1)) };
 
-        this.chartType = (cfg.type || 'line') as any;
+        this.chartType.set((cfg.type || 'line') as any);
 
         // Markers differ per line so the series can be told apart without colour
         const markers = ['rect', 'triangle', 'circle', 'rectRot', 'star'];
@@ -178,7 +177,7 @@ export class MyKnmiChartjsComponent implements OnChanges {
                 return ds.skipZero && v !== null && +v === 0 ? null : v;
             }),
             // lower order is drawn on top: keep norm lines above the bars
-            order:       ds.order       ?? ((ds.type || this.chartType) === 'line' ? 0 : 1),
+            order:       ds.order       ?? ((ds.type || this.chartType()) === 'line' ? 0 : 1),
             tension:     ds.tension     ?? 0,
             pointStyle:  ds.pointStyle  ?? markers[i % markers.length],
             pointRadius: ds.pointRadius ?? 2,
@@ -186,14 +185,14 @@ export class MyKnmiChartjsComponent implements OnChanges {
             fill:        ds.fill        ?? false,
         }));
 
-        this.chartData = { labels, datasets };
+        this.chartData.set({ labels, datasets });
 
         const configChanged = configJson !== this.lastConfigJson || this.timebase() !== this.lastTimebase;
         this.lastConfigJson = configJson;
         this.lastTimebase   = this.timebase();
 
-        if (configChanged || !this.chartOptions) {
-            this.chartOptions = this.buildOptions(cfg, datasets.length);
+        if (configChanged || !this.chartOptions()) {
+            this.chartOptions.set(this.buildOptions(cfg, datasets.length));
         }
     }
 

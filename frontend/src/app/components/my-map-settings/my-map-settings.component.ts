@@ -2,7 +2,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
-import { Component, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
+import { Component, OnChanges, OnInit, SimpleChanges, inject, input, output, signal } from '@angular/core';
 import * as L from 'leaflet';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import {
@@ -24,7 +24,6 @@ import { DialogComponent } from '../../ui/dialog.component';
     selector: 'app-my-map-settings',
     imports: [DialogComponent, MatButton, MatIcon, MatTooltip],
     templateUrl: './my-map-settings.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-map-settings.component.css']
 })
 export class MyMapSettingsComponent implements OnInit, OnChanges {
@@ -37,11 +36,11 @@ export class MyMapSettingsComponent implements OnInit, OnChanges {
     readonly defaultOpacity = input(0.7);
     readonly opacityChange = output<number>();
 
-    visible = false;
+    readonly visible = signal(false);
     zoomSteps = ZOOM_STEPS;
-    zoomStep = DEFAULT_ZOOM_STEP;
-    wheelPx = DEFAULT_WHEEL_PX;
-    opacity = 0.7;
+    readonly zoomStep = signal(DEFAULT_ZOOM_STEP);
+    readonly wheelPx = signal(DEFAULT_WHEEL_PX);
+    readonly opacity = signal(0.7);
     readonly wheelMin = WHEEL_MIN;
     readonly wheelMax = WHEEL_MAX;
     readonly wheelStep = WHEEL_STEP;
@@ -51,50 +50,50 @@ export class MyMapSettingsComponent implements OnInit, OnChanges {
     }
 
     get wheelLabel(): string {
-        return this.wheelPx === LEAFLET_WHEEL_PX ? 'standard' : this.wheelPx + ' px per level';
+        return this.wheelPx() === LEAFLET_WHEEL_PX ? 'standard' : this.wheelPx() + ' px per level';
     }
 
     ngOnInit(): void {
-        this.opacity = this.defaultOpacity();
+        this.opacity.set(this.defaultOpacity());
         this.load();
-        if (this.showOpacity() && this.opacity !== this.defaultOpacity()) this.opacityChange.emit(this.opacity);   // the page gets the saved value
+        if (this.showOpacity() && this.opacity() !== this.defaultOpacity()) this.opacityChange.emit(this.opacity());   // the page gets the saved value
     }
 
     ngOnChanges(changes: SimpleChanges): void {
         const map = this.map();
-        if (changes['map'] && map) applyZoomPrefs(map, { zoomStep: this.zoomStep, wheelPx: this.wheelPx });
+        if (changes['map'] && map) applyZoomPrefs(map, { zoomStep: this.zoomStep(), wheelPx: this.wheelPx() });
     }
 
     onOpacity(event: Event): void {
-        this.opacity = +(event.target as HTMLInputElement).value;
-        this.opacityChange.emit(this.opacity);
+        this.opacity.set(+(event.target as HTMLInputElement).value);
+        this.opacityChange.emit(this.opacity());
         this.save();
     }
 
     setZoomStep(step: number): void {
-        this.zoomStep = step;
+        this.zoomStep.set(step);
         this.apply();
         this.save();
     }
 
     onWheel(event: Event): void {
-        this.wheelPx = +(event.target as HTMLInputElement).value;
+        this.wheelPx.set(+(event.target as HTMLInputElement).value);
         this.apply();
         this.save();
     }
 
     reset(): void {
-        this.zoomStep = DEFAULT_ZOOM_STEP;
-        this.wheelPx = DEFAULT_WHEEL_PX;
-        this.opacity = this.defaultOpacity();
+        this.zoomStep.set(DEFAULT_ZOOM_STEP);
+        this.wheelPx.set(DEFAULT_WHEEL_PX);
+        this.opacity.set(this.defaultOpacity());
         this.apply();
-        if (this.showOpacity()) this.opacityChange.emit(this.opacity);
+        if (this.showOpacity()) this.opacityChange.emit(this.opacity());
         this.save();
     }
 
     private apply(): void {
         const map = this.map();
-        if (map) applyZoomPrefs(map, { zoomStep: this.zoomStep, wheelPx: this.wheelPx });
+        if (map) applyZoomPrefs(map, { zoomStep: this.zoomStep(), wheelPx: this.wheelPx() });
     }
 
     // The stored values are checked: a value that is not usable leaves the default
@@ -105,9 +104,9 @@ export class MyMapSettingsComponent implements OnInit, OnChanges {
             const raw = this.storage.getData(storageKey);
             if (!raw) return;
             const s = JSON.parse(raw);
-            if (typeof s.opacity === 'number' && s.opacity >= 0.2 && s.opacity <= 1) this.opacity = s.opacity;
-            if (ZOOM_STEPS.includes(s.zoomStep)) this.zoomStep = s.zoomStep;
-            if (typeof s.wheelPx === 'number' && s.wheelPx >= WHEEL_MIN && s.wheelPx <= WHEEL_MAX) this.wheelPx = s.wheelPx;
+            if (typeof s.opacity === 'number' && s.opacity >= 0.2 && s.opacity <= 1) this.opacity.set(s.opacity);
+            if (ZOOM_STEPS.includes(s.zoomStep)) this.zoomStep.set(s.zoomStep);
+            if (typeof s.wheelPx === 'number' && s.wheelPx >= WHEEL_MIN && s.wheelPx <= WHEEL_MAX) this.wheelPx.set(s.wheelPx);
         } catch {
             // unreadable: the defaults stay
         }
@@ -117,7 +116,7 @@ export class MyMapSettingsComponent implements OnInit, OnChanges {
         const storageKey = this.storageKey();
         if (!storageKey) return;
         try {
-            this.storage.saveData(storageKey, JSON.stringify({ opacity: this.opacity, zoomStep: this.zoomStep, wheelPx: this.wheelPx }));
+            this.storage.saveData(storageKey, JSON.stringify({ opacity: this.opacity(), zoomStep: this.zoomStep(), wheelPx: this.wheelPx() }));
         } catch {
             // storage not available (private window): the settings just are not kept
         }

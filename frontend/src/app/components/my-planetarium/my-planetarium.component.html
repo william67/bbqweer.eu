@@ -2,7 +2,7 @@
 
   <div class="canvas-wrapper" style="position:relative; flex:1; overflow:auto;">
     <canvas #canvas
-      [style.cursor]="isDragging ? 'grabbing' : 'grab'"
+      [style.cursor]="isDragging() ? 'grabbing' : 'grab'"
       (mousemove)="onMouseMove($event)"
       (mousedown)="onMouseDown($event)"
       (mouseup)="onMouseUp()"
@@ -12,15 +12,15 @@
       (touchmove)="onTouchMove($event)"
       (touchend)="onTouchEnd($event)"
       (touchcancel)="onTouchEnd($event)"
-      [class.dome]="viewMode === 'dome'" style="touch-action:none; display:block; width:100%; height:100%;">
+      [class.dome]="viewMode() === 'dome'" style="touch-action:none; display:block; width:100%; height:100%;">
     </canvas>
 
   <!-- Passes panel -->
-  @if (showPasses) {
+  @if (showPasses()) {
     <div style="position:absolute; inset:0; background:#0a0c1a; z-index:25; display:flex; flex-direction:column; font-family:monospace; font-size:12px;">
       <div class="passes-head" style="padding:8px 12px; border-bottom:1px solid #2a3050; color:#8a9bcc; display:flex; align-items:center; gap:10px; flex-shrink:0;">
-        <button matButton type="button" class="btn-secondary btn-sm" (click)="showPasses = false"><mat-icon>arrow_back</mat-icon> Planetarium</button>
-        <app-select [options]="passSatOptions" [(ngModel)]="passFilterSatnum" optionLabel="label" optionValue="value" filter placeholder="All satellites" class="pass-select">
+        <button matButton type="button" class="btn-secondary btn-sm" (click)="showPasses.set(false)"><mat-icon>arrow_back</mat-icon> Planetarium</button>
+        <app-select [options]="passSatOptions()" [(ngModel)]="passFilterSatnum" optionLabel="label" optionValue="value" filter placeholder="All satellites" class="pass-select">
         </app-select>
         <app-select [options]="passHoursOptions" [(ngModel)]="passHours" optionLabel="label" optionValue="value" (changed)="recomputePasses()" class="pass-select">
         </app-select>
@@ -28,7 +28,7 @@
         </app-select>
         <span style="color:#556; margin-left:auto;">{{ filteredPasses.length }} passes</span>
       </div>
-      @if (computingPasses) {
+      @if (computingPasses()) {
         <div style="padding:24px; color:#556;">Computing...</div>
       } @else {
         <div style="overflow-y:auto; flex:1;">
@@ -65,12 +65,12 @@
   }
 
   <!-- Satellite list panel -->
-  @if (showSatList) {
+  @if (showSatList()) {
     <div class="sat-panel" style="position:absolute; top:0; right:0; width:480px; height:100%; background:#0a0c1a;
                 border-left:1px solid #2a3050; overflow-y:auto; z-index:20; font-family:monospace; font-size:12px;">
       <div style="padding:8px 12px; border-bottom:1px solid #2a3050; color:#8a9bcc; display:flex; justify-content:space-between; align-items:center;">
-        <span>Satellites visible: {{ satPositions.length }}</span>
-        <span style="cursor:pointer; color:#556;" (click)="showSatList = false">✕</span>
+        <span>Satellites visible: {{ satPositions().length }}</span>
+        <span style="cursor:pointer; color:#556;" (click)="showSatList.set(false)">✕</span>
       </div>
       <table style="width:100%; border-collapse:collapse;">
         <thead>
@@ -84,11 +84,11 @@
           </tr>
         </thead>
         <tbody>
-          @for (sat of satPositions | slice:0:200; track sat.satnum; let odd = $odd) {
+          @for (sat of satPositions() | slice:0:200; track sat.satnum; let odd = $odd) {
             <tr [style.background]="odd ? '#0d0f1e' : 'transparent'"
                 style="cursor:default;"
-                (mouseenter)="hoveredSat = sat; tooltipX = -9999; tooltipY = -9999"
-                (mouseleave)="hoveredSat = null">
+                (mouseenter)="hoveredSat.set(sat); tooltipX.set(-9999); tooltipY.set(-9999)"
+                (mouseleave)="hoveredSat.set(null)">
               <td style="padding:3px 8px; color:#ccd; white-space:nowrap; overflow:hidden; max-width:140px; text-overflow:ellipsis;">{{ sat.name }}</td>
               <td style="padding:3px 6px; color:#667;">{{ sat.satnum }}</td>
               <td style="padding:3px 6px; color:#8fb; text-align:right;">{{ sat.alt | number:'1.1-1' }}</td>
@@ -103,7 +103,7 @@
   }
 
   <!-- Loading overlay -->
-  @if (loading) {
+  @if (loading()) {
     <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
                 background:#08081a;">
       <mat-icon class="spin text-4xl" style="color:#4a5580">progress_activity</mat-icon>
@@ -112,15 +112,15 @@
 
   <!-- Controls (top-left, no sidebar offset) -->
   <div class="pl-controls" style="position:fixed; top:calc(4rem + 10px); left:16px; display:flex; gap:8px; align-items:center; z-index:10;">
-    <button [matButton]="viewMode !== 'dome' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('dome')"><mat-icon>circle</mat-icon> Dome</button>
-    <button [matButton]="viewMode !== 'horizon' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('horizon')"><mat-icon>map</mat-icon> Horizon</button>
-    <button [matButton]="!isActualTime ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setActualTime()"><mat-icon>schedule</mat-icon> Actual</button>
-    <button [matButton]="!showSatList ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="showSatList = !showSatList"><mat-icon>table</mat-icon> Satellites</button>
-    <button [matButton]="!showPasses ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="openPasses()"><mat-icon>calendar_month</mat-icon> Passes</button>
+    <button [matButton]="viewMode() !== 'dome' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('dome')"><mat-icon>circle</mat-icon> Dome</button>
+    <button [matButton]="viewMode() !== 'horizon' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('horizon')"><mat-icon>map</mat-icon> Horizon</button>
+    <button [matButton]="!isActualTime() ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setActualTime()"><mat-icon>schedule</mat-icon> Actual</button>
+    <button [matButton]="!showSatList() ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="showSatList.set(!showSatList())"><mat-icon>table</mat-icon> Satellites</button>
+    <button [matButton]="!showPasses() ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="openPasses()"><mat-icon>calendar_month</mat-icon> Passes</button>
     <button matButton="outlined" type="button" class="btn-sm" (click)="openMapDialog()"><mat-icon>location_on</mat-icon> Locatie</button>
     <button matButton="outlined" type="button" class="btn-sm" (click)="saveView()"><mat-icon>bookmark</mat-icon> Sla weergave op</button>
-    @if (locationLabel) {
-      <span style="color:#8a9bcc; font-size:11px; font-family:monospace;">{{ locationLabel }}</span>
+    @if (locationLabel()) {
+      <span style="color:#8a9bcc; font-size:11px; font-family:monospace;">{{ locationLabel() }}</span>
     }
     <input type="datetime-local" step="1"
       [value]="editTimeValue" (change)="onTimeEdit($event)"
@@ -131,16 +131,16 @@
 
   </div><!-- end canvas wrapper -->
 
-  @if (!loading) {
+  @if (!loading()) {
     <div style="background:#08081a; border-top:1px solid #1a2040;
                 color:#8a9bbb; font-size:11px; font-family:monospace;
                 padding:5px 12px; white-space:nowrap; flex-shrink:0; text-align:center;" class="pl-status">
-      {{ currentTime | date:'dd-MM-yyyy HH:mm:ss' }} &nbsp;|&nbsp;
+      {{ currentTime() | date:'dd-MM-yyyy HH:mm:ss' }} &nbsp;|&nbsp;
       {{ lstFormatted }} &nbsp;|&nbsp;
-      {{ lat | number:'1.2-2' }}° {{ lat >= 0 ? 'N' : 'S' }},
-      {{ lng | number:'1.2-2' }}° {{ lng >= 0 ? 'E' : 'W' }} &nbsp;|&nbsp;
-      {{ renderMs }}ms &nbsp;|&nbsp;
-      sats: {{ satellitesSvc.recordCount }} TLEs / {{ satPositions.length }} visible
+      {{ lat() | number:'1.2-2' }}° {{ lat() >= 0 ? 'N' : 'S' }},
+      {{ lng() | number:'1.2-2' }}° {{ lng() >= 0 ? 'E' : 'W' }} &nbsp;|&nbsp;
+      {{ renderMs() }}ms &nbsp;|&nbsp;
+      sats: {{ satellitesSvc.recordCount() }} TLEs / {{ satPositions().length }} visible
     </div>
   }
 </div>
@@ -155,16 +155,16 @@
 
   <ng-container ngProjectAs="[app-footer]">
     <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><mat-icon>close</mat-icon> Annuleren</button>
-    <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
+    <button matButton="filled" type="button" [disabled]="savingLocation()" (click)="saveLocation()">@if (savingLocation()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>
 </app-dialog>
 
-@if (hoveredSat) {
+@if (hoveredSat(); as hoveredSat) {
   <div style="position:fixed; pointer-events:none; z-index:9999;
               background:#0d1128; border:1px solid #445; border-radius:6px;
               padding:6px 10px; font-size:12px; color:#ccd;"
-       [style.left.px]="tooltipX"
-       [style.top.px]="tooltipY">
+       [style.left.px]="tooltipX()"
+       [style.top.px]="tooltipY()">
     <div class="font-semibold" style="color:#ffdd44">{{ hoveredSat.name }}</div>
     <div style="color:#888; font-size:11px;">NORAD {{ hoveredSat.satnum }}</div>
     <div>Alt: {{ hoveredSat.alt | number:'1.1-1' }}°</div>
@@ -172,12 +172,12 @@
   </div>
 }
 
-@if (hoveredStar) {
+@if (hoveredStar(); as hoveredStar) {
   <div style="position:fixed; pointer-events:none; z-index:9999;
               background:#0d1128; border:1px solid #334; border-radius:6px;
               padding:6px 10px; font-size:12px; color:#ccd;"
-       [style.left.px]="tooltipX"
-       [style.top.px]="tooltipY">
+       [style.left.px]="tooltipX()"
+       [style.top.px]="tooltipY()">
     <div class="font-semibold">{{ hoveredStar.ProperName || hoveredStar.BayerFlamsteed || ('Star #' + hoveredStar.StarID) }}</div>
     <div>Mag: {{ hoveredStar.Mag }}</div>
     <div>RA: {{ hoveredStar.RA | number:'1.4-4' }}h &nbsp; Dec: {{ hoveredStar.Decl | number:'1.2-2' }}°</div>

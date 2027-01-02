@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
@@ -37,7 +37,6 @@ const DAYS = 7;
     selector: 'app-bbq',
     templateUrl: './bbq.component.html',
     styleUrls: ['./bbq.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon, RouterLink, DialogComponent, MatButton, DecimalPipe]
 })
 export class BbqComponent implements OnInit, OnDestroy {
@@ -46,17 +45,18 @@ export class BbqComponent implements OnInit, OnDestroy {
     private http = inject(HttpClient);
 
 
-    location = DEFAULT_LOCATION;
-    evenings: Evening[] = [];
-    selected: Evening | null = null;
-    loading = false;
-    locating = false;
-    message: string | null = null;
+    readonly location = signal(DEFAULT_LOCATION);
+    readonly evenings = signal<Evening[]>([]);
+    // the first evening, until another one is chosen; back to the first with a new forecast
+    readonly selected = linkedSignal<Evening | null>(() => this.evenings()[0] ?? null);
+    readonly loading = signal(false);
+    readonly locating = signal(false);
+    readonly message = signal<string | null>(null);
     readonly briquettes = Array.from({ length: 10 }, (_, i) => i);
     readonly beaufort = beaufort;
 
-    mapDialogVisible = false;
-    pending: Location = DEFAULT_LOCATION;
+    readonly mapDialogVisible = signal(false);
+    private readonly pending = signal<Location>(DEFAULT_LOCATION);
     private map: L.Map | null = null;
     readonly mapEl = viewChild.required<ElementRef>('mapEl');
     private sub?: Subscription;
@@ -64,7 +64,7 @@ export class BbqComponent implements OnInit, OnDestroy {
     ngOnInit() {
         let stored: Location | null = null;
         try { stored = JSON.parse(this.storage.getData(LOCATION_KEY) || 'null'); } catch {}
-        if (stored) this.location = stored;
+        if (stored) this.location.set(stored);
         this.load();
         if (!stored) this.useMyLocation();
     }
@@ -75,9 +75,9 @@ export class BbqComponent implements OnInit, OnDestroy {
     }
 
     useMyLocation() {
-        if (!navigator.geolocation) { this.message = 'Je browser kan je plaats niet bepalen. Kies hem op de kaart.'; return; }
-        this.locating = true;
-        this.message = null;
+        if (!navigator.geolocation) { this.message.set('Je browser kan je plaats niet bepalen. Kies hem op de kaart.'); return; }
+        this.locating.set(true);
+        this.message.set(null);
         navigator.geolocation.getCurrentPosition(
             pos => {
                 const lat = Math.round(pos.coords.latitude * 100) / 100;
@@ -85,16 +85,16 @@ export class BbqComponent implements OnInit, OnDestroy {
                 this.saveLocation(lat, lon);
             },
             () => {
-                this.locating = false;
-                this.message = `Je plaats is niet gedeeld, dit is ${this.location.label}. Kies je eigen plaats op de kaart.`;
+                this.locating.set(false);
+                this.message.set(`Je plaats is niet gedeeld, dit is ${this.location().label}. Kies je eigen plaats op de kaart.`);
             },
             { timeout: 10000, maximumAge: 600000 }
         );
     }
 
     openMap() {
-        this.pending = { ...this.location };
-        this.mapDialogVisible = true;
+        this.pending.set({ ...this.location() });
+        this.mapDialogVisible.set(true);
     }
 
     onMapShow() { setTimeout(() => this.initMap()); }
@@ -105,20 +105,20 @@ export class BbqComponent implements OnInit, OnDestroy {
     }
 
     confirmMap() {
-        this.mapDialogVisible = false;
-        this.message = null;
-        this.saveLocation(this.pending.lat, this.pending.lon);
+        this.mapDialogVisible.set(false);
+        this.message.set(null);
+        this.saveLocation(this.pending().lat, this.pending().lon);
     }
 
     private initMap() {
         if (this.map) return;
-        const at: L.LatLngTuple = [this.pending.lat, this.pending.lon];
+        const at: L.LatLngTuple = [this.pending().lat, this.pending().lon];
         this.map = L.map(this.mapEl().nativeElement, { center: at, zoom: 8 });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(this.map);
         const marker = L.marker(at, { draggable: true }).addTo(this.map);
         const pick = (p: L.LatLng) => {
             marker.setLatLng(p);
-            this.pending = { ...this.pending, lat: Math.round(p.lat * 1000) / 1000, lon: Math.round(p.lng * 1000) / 1000 };
+            this.pending.update(loc => ({ ...loc, lat: Math.round(p.lat * 1000) / 1000, lon: Math.round(p.lng * 1000) / 1000 }));
         };
         marker.on('dragend', () => pick(marker.getLatLng()));
         this.map.on('click', (e: L.LeafletMouseEvent) => pick(e.latlng));
@@ -127,9 +127,9 @@ export class BbqComponent implements OnInit, OnDestroy {
     // Looks up the place name, remembers the location and reloads
     private saveLocation(lat: number, lon: number) {
         const done = (label: string) => {
-            this.locating = false;
-            this.location = { label, lat, lon };
-            this.storage.saveData(LOCATION_KEY, JSON.stringify(this.location));
+            this.locating.set(false);
+            this.location.set({ label, lat, lon });
+            this.storage.saveData(LOCATION_KEY, JSON.stringify(this.location()));
             this.load();
         };
         const fallback = `${lat}, ${lon}`;
@@ -144,17 +144,15 @@ export class BbqComponent implements OnInit, OnDestroy {
 
     load() {
         this.sub?.unsubscribe();
-        this.loading = true;
-        this.sub = this.svc.getForecast(this.location.lat, this.location.lon).subscribe({
+        this.loading.set(true);
+        this.sub = this.svc.getForecast(this.location().lat, this.location().lon).subscribe({
             next: data => {
-                this.loading = false;
-                this.evenings = this.toEvenings(data.hourly);
-                this.selected = this.evenings[0] ?? null;
+                this.loading.set(false);
+                this.evenings.set(this.toEvenings(data.hourly));
             },
             error: () => {
-                this.loading = false;
-                this.evenings = [];
-                this.selected = null;
+                this.loading.set(false);
+                this.evenings.set([]);
             }
         });
     }

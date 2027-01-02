@@ -6,20 +6,20 @@
       <div class="flex align-items-center justify-content-between mb-3">
         <h5 class="m-0">KNMI Weather Data</h5>
         <div class="flex gap-2">
-          <button [matButton]="outputMode !== 'table' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode === 'table'    ? 'primary' : 'secondary')" (click)="outputMode = 'table'"><mat-icon>table</mat-icon> Tabel</button>
-          <button [matButton]="outputMode !== 'chartjs' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode === 'chartjs'  ? 'primary' : 'secondary')" (click)="outputMode = 'chartjs'"><mat-icon>show_chart</mat-icon> Chart.js</button>
+          <button [matButton]="outputMode() !== 'table' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode() === 'table'    ? 'primary' : 'secondary')" (click)="outputMode.set('table')"><mat-icon>table</mat-icon> Tabel</button>
+          <button [matButton]="outputMode() !== 'chartjs' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode() === 'chartjs'  ? 'primary' : 'secondary')" (click)="outputMode.set('chartjs')"><mat-icon>show_chart</mat-icon> Chart.js</button>
         </div>
       </div>
 
       <!-- phones only: the selectors fold away to leave room for the output -->
-      <button matButton="filled" type="button" class="filter-toggle btn-secondary btn-sm" (click)="filtersOpen = !filtersOpen"><mat-icon>filter_alt</mat-icon> {{ filtersOpen ? 'Filters verbergen' : 'Filters tonen' }}</button>
+      <button matButton="filled" type="button" class="filter-toggle btn-secondary btn-sm" (click)="filtersOpen.set(!filtersOpen())"><mat-icon>filter_alt</mat-icon> {{ filtersOpen() ? 'Filters verbergen' : 'Filters tonen' }}</button>
 
       <!-- Dataset + timebase selector -->
-      <div class="flex align-items-end gap-3 flex-wrap mb-3 knmi-filters" [class.collapsed]="!filtersOpen">
+      <div class="flex align-items-end gap-3 flex-wrap mb-3 knmi-filters" [class.collapsed]="!filtersOpen()">
 
         <div style="display:flex;flex-direction:column">
           <label class="text-xs text-color-secondary mb-1">Categorie</label>
-          <app-select [options]="categories" optionLabel="name" optionValue="id" [(ngModel)]="selectedCategoryId" (changed)="onCategoryChange()" clearable placeholder="Alle categorieën" style="width:160px">
+          <app-select [options]="categories()" optionLabel="name" optionValue="id" [(ngModel)]="selectedCategoryId" (changed)="onCategoryChange()" clearable placeholder="Alle categorieën" style="width:160px">
           </app-select>
         </div>
 
@@ -52,7 +52,7 @@
               @if (f.isMandatory) { <span style="color:var(--red-500)">*</span> }
               @else { <span style="font-size:0.7rem">(optioneel)</span> }
             </label>
-            <app-select [options]="filterOptions[f.type] || []" optionLabel="label" optionValue="value" [(ngModel)]="filterValues[f.type]" clearable [placeholder]="'Alle ' + f.plural" [filter]="f.hasSearch" (changed)="onFilterChange(f.type)" [style.width]="f.width">
+            <app-select [options]="filterOptions()[f.type] || []" optionLabel="label" optionValue="value" [(ngModel)]="filterValues()[f.type]" clearable [placeholder]="'Alle ' + f.plural" [filter]="f.hasSearch" (changed)="onFilterChange(f.type)" [style.width]="f.width">
             </app-select>
           </div>
         }
@@ -61,12 +61,12 @@
         <div style="display:flex;flex-direction:column;margin-left:auto">
           <label class="text-xs text-color-secondary mb-1">&nbsp;</label>
           <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
-            <button matButton="filled" type="button" class="btn-help btn-sm" [disabled]="!rawRows.length" (click)="exportExcel()"><mat-icon>upload</mat-icon> Export</button>
+            <button matButton="filled" type="button" class="btn-help btn-sm" [disabled]="!rawRows().length" (click)="exportExcel()"><mat-icon>upload</mat-icon> Export</button>
             <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openSettingsDialog()"><mat-icon>tune</mat-icon> Standaard instellingen</button>
             @if (authService.isLoggedIn()) {
               <button matButton="filled" type="button" class="btn-secondary btn-sm" [matMenuTriggerFor]="adminMenu"><mat-icon>settings</mat-icon> Beheer</button>
               <mat-menu #adminMenu="matMenu">
-                @for (item of adminMenuItems; track $index) {
+                @for (item of adminMenuItems(); track $index) {
                   @if (item.separator) {
                     <mat-divider></mat-divider>
                   } @else {
@@ -82,44 +82,44 @@
       </div>
 
       <!-- Error -->
-      @if (errorMessage) {
-        <div class="app-message app-message-error mb-3">{{ errorMessage }}</div>
+      @if (errorMessage()) {
+        <div class="app-message app-message-error mb-3">{{ errorMessage() }}</div>
       }
-      @if (importStatus) {
-        <div class="app-message app-message-success mb-3">{{ importStatus }}</div>
+      @if (importStatus()) {
+        <div class="app-message app-message-success mb-3">{{ importStatus() }}</div>
       }
 
       <!-- Loading -->
-      @if (loading && !rawRows.length) {
+      @if (loading() && !rawRows().length) {
         <div class="flex justify-content-center p-4">
           <mat-icon class="spin text-3xl text-color-secondary">progress_activity</mat-icon>
         </div>
       }
 
       <!-- Table output -->
-      @if (!loading && outputMode === 'table' && filteredRows.length) {
-        <app-my-knmi-table [tableData]="filteredRows"></app-my-knmi-table>
+      @if (!loading() && outputMode() === 'table' && filteredRows().length) {
+        <app-my-knmi-table [tableData]="filteredRows()"></app-my-knmi-table>
       }
 
       <!-- Chart.js output -->
-      @if (selectedReport && outputMode === 'chartjs') {
+      @if (selectedReport && outputMode() === 'chartjs') {
         <app-my-knmi-chartjs
-          [hidden]="loading && !rawRows.length"
-          [rows]="filteredRows"
-          [configJson]="chartjsConfig"
+          [hidden]="loading() && !rawRows().length"
+          [rows]="filteredRows()"
+          [configJson]="chartjsConfig()"
           [title]="selectedDataset?.name"
-          [timebase]="timebase"
-          [selectedYear]="filterValues['jaar']?.toString() ?? ''"
-          [selectedMonth]="filterValues['maand']?.toString()">
+          [timebase]="timebase()"
+          [selectedYear]="filterValues()['jaar']?.toString() ?? ''"
+          [selectedMonth]="filterValues()['maand']?.toString()">
         </app-my-knmi-chartjs>
       }
 
       <!-- No results -->
-      @if (!loading && !rawRows.length && selectedReport) {
+      @if (!loading() && !rawRows().length && selectedReport) {
         <div class="text-color-secondary text-sm mt-2">Geen resultaten gevonden.</div>
       }
 
-      @if (!selectedDatasetId) {
+      @if (!selectedDatasetId()) {
         <div class="text-color-secondary text-sm">Kies een dataset om te beginnen.</div>
       }
 
@@ -128,20 +128,20 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code</label>
-            <mat-form-field><input matInput [(ngModel)]="newCategory.code" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="newCategory().code" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <mat-form-field><input matInput [(ngModel)]="newCategory.name" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="newCategory().name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="newCategory.sort_order" /></mat-form-field>
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="newCategory().sort_order" /></mat-form-field>
           </div>
         </div>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="newCategoryVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="(!newCategory.name) || newCategorySaving" (click)="saveNewCategory()">@if (newCategorySaving) {<mat-icon class="spin">progress_activity</mat-icon>} Aanmaken</button>
+          <button matButton type="button" class="btn-secondary" (click)="newCategoryVisible.set(false)">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="(!newCategory().name) || newCategorySaving()" (click)="saveNewCategory()">@if (newCategorySaving()) {<mat-icon class="spin">progress_activity</mat-icon>} Aanmaken</button>
         </ng-container>
       </app-dialog>
 
@@ -150,20 +150,20 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code</label>
-            <mat-form-field><input matInput [(ngModel)]="editCategory.code" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="editCategory().code" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <mat-form-field><input matInput [(ngModel)]="editCategory.name" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="editCategory().name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editCategory.sort_order" /></mat-form-field>
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editCategory().sort_order" /></mat-form-field>
           </div>
         </div>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="editCategoryVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="(!editCategory.name) || editSaving" (click)="saveEditCategory()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
+          <button matButton type="button" class="btn-secondary" (click)="editCategoryVisible.set(false)">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="(!editCategory().name) || editSaving()" (click)="saveEditCategory()">@if (editSaving()) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -172,29 +172,29 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <mat-form-field><input matInput [(ngModel)]="editDataset.name" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="editDataset().name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code <span class="text-color-secondary" style="font-size:0.75rem">(unieke sleutel)</span></label>
-            <mat-form-field><input matInput [(ngModel)]="editDataset.code" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="editDataset().code" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Categorie</label>
-            <app-select [options]="categories" optionLabel="name" optionValue="id" [(ngModel)]="editDataset.category_id" style="width:100%" clearable placeholder="Kies categorie...">
+            <app-select [options]="categories()" optionLabel="name" optionValue="id" [(ngModel)]="editDataset().category_id" style="width:100%" clearable placeholder="Kies categorie...">
             </app-select>
           </div>
           <div class="flex align-items-center gap-2">
-            <mat-checkbox id="ed_chartyn" [(ngModel)]="editDataset.chartYn"></mat-checkbox>
+            <mat-checkbox id="ed_chartyn" [(ngModel)]="editDataset().chartYn"></mat-checkbox>
             <label for="ed_chartyn-input">Chart output (Chart.js)</label>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editDataset.sort_order" /></mat-form-field>
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editDataset().sort_order" /></mat-form-field>
           </div>
         </div>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="editDatasetVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="(!editDataset.name) || editSaving" (click)="saveEditDataset()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
+          <button matButton type="button" class="btn-secondary" (click)="editDatasetVisible.set(false)">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="(!editDataset().name) || editSaving()" (click)="saveEditDataset()">@if (editSaving()) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -203,54 +203,54 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Code <span class="text-color-secondary" style="font-size:0.75rem">(unieke sleutel, bijv. temperatuur)</span></label>
-            <mat-form-field><input matInput [(ngModel)]="newDataset.code" placeholder="bijv. temperatuur" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="newDataset().code" placeholder="bijv. temperatuur" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <mat-form-field><input matInput [(ngModel)]="newDataset.name" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="newDataset().name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Categorie</label>
-            <app-select [options]="categories" optionLabel="name" optionValue="id" [(ngModel)]="newDataset.category_id" style="width:100%" clearable placeholder="Kies categorie...">
+            <app-select [options]="categories()" optionLabel="name" optionValue="id" [(ngModel)]="newDataset().category_id" style="width:100%" clearable placeholder="Kies categorie...">
             </app-select>
           </div>
           <div class="flex align-items-center gap-2">
-            <mat-checkbox id="nd_chartyn" [(ngModel)]="newDataset.chartYn"></mat-checkbox>
+            <mat-checkbox id="nd_chartyn" [(ngModel)]="newDataset().chartYn"></mat-checkbox>
             <label for="nd_chartyn-input">Chart output (Chart.js)</label>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="newDataset.sort_order" /></mat-form-field>
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="newDataset().sort_order" /></mat-form-field>
           </div>
         </div>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="newDatasetVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="(!newDataset.name) || newDatasetSaving" (click)="saveNewDataset()">@if (newDatasetSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Aanmaken</button>
+          <button matButton type="button" class="btn-secondary" (click)="newDatasetVisible.set(false)">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="(!newDataset().name) || newDatasetSaving()" (click)="saveNewDataset()">@if (newDatasetSaving()) {<mat-icon class="spin">progress_activity</mat-icon>} Aanmaken</button>
         </ng-container>
       </app-dialog>
 
       <!-- ── Edit Report dialog ─────────────────────────────────────────────── -->
-      <app-dialog [(visible)]="editReportVisible" [header]="editReportIsNew ? 'Nieuw rapport' : 'Bewerk rapport'" [modal]="true" width="620px">
+      <app-dialog [(visible)]="editReportVisible" [header]="editReportIsNew() ? 'Nieuw rapport' : 'Bewerk rapport'" [modal]="true" width="620px">
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Naam</label>
-            <mat-form-field><input matInput [(ngModel)]="editReport.name" /></mat-form-field>
+            <mat-form-field><input matInput [(ngModel)]="editReport().name" /></mat-form-field>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Tijdsbasis</label>
-            <app-select [options]="timebaseOptions" optionLabel="label" optionValue="value" [(ngModel)]="editReport.timebase" style="width:100%">
+            <app-select [options]="timebaseOptions" optionLabel="label" optionValue="value" [(ngModel)]="editReport().timebase" style="width:100%">
             </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Volgorde</label>
-            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editReport.sort_order" /></mat-form-field>
+            <mat-form-field style="width:100px"><input matInput type="number" [(ngModel)]="editReport().sort_order" /></mat-form-field>
           </div>
 
           <!-- Filter config: each filter type gets a column selector + mandatory checkbox -->
           <div class="flex flex-column gap-2">
             <div class="flex align-items-center justify-content-between">
               <label class="text-sm font-medium">Filters</label>
-              @if (!editReportIsNew) {
+              @if (!editReportIsNew()) {
                 <button matButton type="button" class="btn-secondary btn-sm" matTooltipPosition="right" matTooltip="Laad kolomnamen uit de query" (click)="loadReportColumns()"><mat-icon>refresh</mat-icon> Kolommen laden</button>
               }
             </div>
@@ -260,16 +260,16 @@
               <span class="text-xs text-color-secondary font-medium">Verplicht</span>
               @for (ft of filterTypes; track ft.type) {
                 <span class="text-sm">{{ ft.label }}</span>
-                <app-select [options]="reportColumnOptions" optionLabel="label" optionValue="value" [(ngModel)]="editReport['fieldName_' + ft.type]" clearable placeholder="— niet actief —" style="width:100%" (changed)="onEditReportFieldNameChange(ft.type)">
+                <app-select [options]="reportColumnOptions()" optionLabel="label" optionValue="value" [(ngModel)]="editReport()['fieldName_' + ft.type]" clearable placeholder="— niet actief —" style="width:100%" (changed)="onEditReportFieldNameChange(ft.type)">
                 </app-select>
-                <mat-checkbox [id]="'fi_' + ft.type" [(ngModel)]="editReport['input_' + ft.type]" [disabled]="!editReport['fieldName_' + ft.type]"></mat-checkbox>
+                <mat-checkbox [id]="'fi_' + ft.type" [(ngModel)]="editReport()['input_' + ft.type]" [disabled]="!editReport()['fieldName_' + ft.type]"></mat-checkbox>
               }
             </div>
           </div>
         </div>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="editReportVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditReport()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
+          <button matButton type="button" class="btn-secondary" (click)="editReportVisible.set(false)">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="editSaving()" (click)="saveEditReport()">@if (editSaving()) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -277,8 +277,8 @@
       <app-dialog [(visible)]="editQueryVisible" header="Bewerk query" [modal]="true" width="900px">
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editQueryText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical;white-space:pre"></textarea></mat-form-field>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="editQueryVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditQuery()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
+          <button matButton type="button" class="btn-secondary" (click)="editQueryVisible.set(false)">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="editSaving()" (click)="saveEditQuery()">@if (editSaving()) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -286,8 +286,8 @@
       <app-dialog [(visible)]="editDatasetChartjsVisible" header="Bewerk Dataset Chart.js config" [modal]="true" width="900px">
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editDatasetChartjsText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical"></textarea></mat-form-field>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="editDatasetChartjsVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditDatasetChartjs()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
+          <button matButton type="button" class="btn-secondary" (click)="editDatasetChartjsVisible.set(false)">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="editSaving()" (click)="saveEditDatasetChartjs()">@if (editSaving()) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -295,8 +295,8 @@
       <app-dialog [(visible)]="editChartjsVisible" header="Bewerk Chart.js config (rapport)" [modal]="true" width="900px">
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editChartjsText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical"></textarea></mat-form-field>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="editChartjsVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditChartjs()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
+          <button matButton type="button" class="btn-secondary" (click)="editChartjsVisible.set(false)">Annuleren</button>
+          <button matButton="filled" type="button" [disabled]="editSaving()" (click)="saveEditChartjs()">@if (editSaving()) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -305,33 +305,33 @@
         <div class="flex flex-column gap-3 pt-2">
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard dataset</label>
-            <app-select [options]="datasets" optionLabel="name" optionValue="code" [(ngModel)]="setupModel.datasetCode" clearable placeholder="Kies dataset..." style="width:100%">
+            <app-select [options]="datasets()" optionLabel="name" optionValue="code" [(ngModel)]="setupModel().datasetCode" clearable placeholder="Kies dataset..." style="width:100%">
             </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard tijdsbasis</label>
-            <app-select [options]="setupDatasetTimebases" optionLabel="label" optionValue="value" [(ngModel)]="setupModel.timebase" clearable placeholder="Kies tijdsbasis..." style="width:100%">
+            <app-select [options]="setupDatasetTimebases" optionLabel="label" optionValue="value" [(ngModel)]="setupModel().timebase" clearable placeholder="Kies tijdsbasis..." style="width:100%">
             </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard station</label>
-            <app-select [options]="stations" optionLabel="omschrijving" optionValue="code" [(ngModel)]="setupModel.station" clearable filter placeholder="Kies station..." style="width:100%">
+            <app-select [options]="stations()" optionLabel="omschrijving" optionValue="code" [(ngModel)]="setupModel().station" clearable filter placeholder="Kies station..." style="width:100%">
             </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard neerslagstation</label>
-            <app-select [options]="neerslagstations" optionLabel="omschrijving" optionValue="code" [(ngModel)]="setupModel.neerslagstation" clearable filter placeholder="Kies neerslagstation..." style="width:100%">
+            <app-select [options]="neerslagstations()" optionLabel="omschrijving" optionValue="code" [(ngModel)]="setupModel().neerslagstation" clearable filter placeholder="Kies neerslagstation..." style="width:100%">
             </app-select>
           </div>
           <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard weergave</label>
-            <app-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]" optionLabel="label" optionValue="value" [(ngModel)]="setupModel.outputMode" clearable placeholder="Kies weergave..." style="width:100%">
+            <app-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]" optionLabel="label" optionValue="value" [(ngModel)]="setupModel().outputMode" clearable placeholder="Kies weergave..." style="width:100%">
             </app-select>
           </div>
           <p class="text-xs text-color-secondary m-0">Jaar, maand, dag, week en decade worden automatisch ingesteld op vandaag.</p>
         </div>
         <ng-container ngProjectAs="[app-footer]">
-          <button matButton type="button" class="btn-secondary" (click)="setupVisible=false">Annuleren</button>
+          <button matButton type="button" class="btn-secondary" (click)="setupVisible.set(false)">Annuleren</button>
           <button matButton="filled" type="button" (click)="saveSetup()">Opslaan</button>
         </ng-container>
       </app-dialog>
@@ -355,33 +355,33 @@
     <div class="flex flex-column gap-3 pt-2">
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard dataset</label>
-            <app-select [options]="datasets" optionLabel="name" optionValue="code" [(ngModel)]="settingsModel.datasetCode" clearable placeholder="Kies dataset..." style="width:100%">
+            <app-select [options]="datasets()" optionLabel="name" optionValue="code" [(ngModel)]="settingsModel().datasetCode" clearable placeholder="Kies dataset..." style="width:100%">
             </app-select>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard tijdsbasis</label>
-            <app-select [options]="timebaseOptions" optionLabel="label" optionValue="value" [(ngModel)]="settingsModel.timebase" clearable placeholder="Kies tijdsbasis..." style="width:100%">
+            <app-select [options]="timebaseOptions" optionLabel="label" optionValue="value" [(ngModel)]="settingsModel().timebase" clearable placeholder="Kies tijdsbasis..." style="width:100%">
             </app-select>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard station</label>
-            <app-select [options]="stations" optionLabel="omschrijving" optionValue="code" [(ngModel)]="settingsModel.station" clearable filter placeholder="Kies station..." style="width:100%">
+            <app-select [options]="stations()" optionLabel="omschrijving" optionValue="code" [(ngModel)]="settingsModel().station" clearable filter placeholder="Kies station..." style="width:100%">
             </app-select>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard neerslagstation</label>
-            <app-select [options]="neerslagstations" optionLabel="omschrijving" optionValue="code" [(ngModel)]="settingsModel.neerslagstation" clearable filter placeholder="Kies neerslagstation..." style="width:100%">
+            <app-select [options]="neerslagstations()" optionLabel="omschrijving" optionValue="code" [(ngModel)]="settingsModel().neerslagstation" clearable filter placeholder="Kies neerslagstation..." style="width:100%">
             </app-select>
         </div>
         <div class="flex flex-column gap-1">
             <label class="text-sm font-medium">Standaard weergave</label>
-            <app-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]" optionLabel="label" optionValue="value" [(ngModel)]="settingsModel.outputMode" clearable placeholder="Kies weergave..." style="width:100%">
+            <app-select [options]="[{label:'Tabel', value:'table'},{label:'Chart.js', value:'chartjs'}]" optionLabel="label" optionValue="value" [(ngModel)]="settingsModel().outputMode" clearable placeholder="Kies weergave..." style="width:100%">
             </app-select>
         </div>
         <p class="text-xs text-color-secondary m-0">Jaar, maand, dag, week en decade worden automatisch ingesteld op vandaag.</p>
     </div>
     <ng-container ngProjectAs="[app-footer]">
-        <button matButton type="button" class="btn-secondary" (click)="settingsDialogVisible = false">Annuleren</button>
+        <button matButton type="button" class="btn-secondary" (click)="settingsDialogVisible.set(false)">Annuleren</button>
         <button matButton="filled" type="button" (click)="saveSettings()"><mat-icon>check</mat-icon> Opslaan</button>
     </ng-container>
 </app-dialog>

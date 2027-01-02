@@ -3,7 +3,7 @@ import { MatFormField } from '@angular/material/input';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
-import { Component, OnChanges, SimpleChanges, ChangeDetectionStrategy, inject, input } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, inject, input, signal } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -18,7 +18,6 @@ import { SelectComponent } from '../../ui/select.component';
     standalone: true,
     imports: [FormsModule, TableComponent, DialogComponent, SelectComponent, MatButton, MatIcon, MatFormField, MatInput],
     templateUrl: './my-knmi-table.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-knmi-table.component.scss']
 })
 export class MyKnmiTableComponent implements OnChanges {
@@ -28,20 +27,20 @@ export class MyKnmiTableComponent implements OnChanges {
     readonly tableData = input<any[]>();
     readonly tableFieldsToSkip = input<string[]>();
 
-    cols: TableColumn[] = [];
+    readonly cols = signal<TableColumn[]>([]);
     private columnMapping: any[] = [];
     private mappingLoaded = false;
 
-    editDialogVisible = false;
-    editField = '';
-    editHeader = '';
-    editDecimals: number | null = null;
-    editSortField = '';
-    editFormat = '';
-    editFlexWidth = '';
-    editSaving = false;
-    editError: string | null = null;
-    editIsNew = false;
+    readonly editDialogVisible = signal(false);
+    readonly editField = signal('');
+    readonly editHeader = signal('');
+    readonly editDecimals = signal<number | null>(null);
+    readonly editSortField = signal('');
+    readonly editFormat = signal('');
+    readonly editFlexWidth = signal('');
+    readonly editSaving = signal(false);
+    readonly editError = signal<string | null>(null);
+    readonly editIsNew = signal(false);
 
     formatOptions = [
         { label: '(none)', value: '' },
@@ -76,12 +75,12 @@ export class MyKnmiTableComponent implements OnChanges {
 
     private buildCols() {
         const rows = this.tableData() || [];
-        if (!rows.length) { this.cols = []; return; }
+        if (!rows.length) { this.cols.set([]); return; }
 
         const skip = this.tableFieldsToSkip() || [];
         const keys = Object.keys(rows[0]).filter(k => !skip.includes(k));
 
-        this.cols = keys.map(key => {
+        this.cols.set(keys.map(key => {
             const isAggregation = key.startsWith('avg_') || key.startsWith('min_') || key.startsWith('max_');
             const mapping = this.columnMapping.find(m => m.field === key);
 
@@ -97,49 +96,49 @@ export class MyKnmiTableComponent implements OnChanges {
                 type:     this.getColType(key, mapping?.format || undefined, mapping?.decimals ?? undefined),
                 width:    parseFloat(mapping?.flex_width) || 5,
             };
-        });
+        }));
     }
 
     openEditMapping(col: TableColumn) {
         if (!this.auth.isLoggedIn()) return;
         const mapping = this.columnMapping.find(m => m.field === col.field);
-        this.editIsNew     = !mapping;
-        this.editField     = col.field;
-        this.editHeader    = mapping?.header     || col.field;
-        this.editDecimals  = mapping?.decimals   ?? null;
-        this.editSortField = mapping?.sort_field || col.field;
-        this.editFormat    = mapping?.format     || '';
-        this.editFlexWidth = mapping?.flex_width || '';
-        this.editError     = null;
-        this.editDialogVisible = true;
+        this.editIsNew.set(!mapping);
+        this.editField.set(col.field);
+        this.editHeader.set(mapping?.header     || col.field);
+        this.editDecimals.set(mapping?.decimals   ?? null);
+        this.editSortField.set(mapping?.sort_field || col.field);
+        this.editFormat.set(mapping?.format     || '');
+        this.editFlexWidth.set(mapping?.flex_width || '');
+        this.editError.set(null);
+        this.editDialogVisible.set(true);
     }
 
     saveEditMapping() {
-        this.editSaving = true;
-        this.editError  = null;
+        this.editSaving.set(true);
+        this.editError.set(null);
         const body = {
-            field:      this.editField,
-            header:     this.editHeader || null,
-            decimals:   this.editDecimals,
-            sort_field: this.editSortField || null,
-            format:     this.editFormat    || null,
-            flex_width: this.editFlexWidth || null,
+            field:      this.editField(),
+            header:     this.editHeader() || null,
+            decimals:   this.editDecimals(),
+            sort_field: this.editSortField() || null,
+            format:     this.editFormat()    || null,
+            flex_width: this.editFlexWidth() || null,
         };
 
         const headers = { 'x-access-token': this.auth.jwtToken };
-        const req$ = this.editIsNew
+        const req$ = this.editIsNew()
             ? this.http.post(`${environment.apiUrl}/knmi-reports/column-mapping`, body, { headers })
-            : this.http.put(`${environment.apiUrl}/knmi-reports/column-mapping/${encodeURIComponent(this.editField)}`, body, { headers });
+            : this.http.put(`${environment.apiUrl}/knmi-reports/column-mapping/${encodeURIComponent(this.editField())}`, body, { headers });
 
         req$.subscribe({
             next: () => {
-                this.editSaving = false;
-                this.editDialogVisible = false;
+                this.editSaving.set(false);
+                this.editDialogVisible.set(false);
                 this.loadMapping();
             },
             error: err => {
-                this.editSaving = false;
-                this.editError = err.error?.error || 'Opslaan mislukt';
+                this.editSaving.set(false);
+                this.editError.set(err.error?.error || 'Opslaan mislukt');
             }
         });
     }

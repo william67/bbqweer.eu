@@ -7,8 +7,8 @@
                 <p class="source-info">Bron: Open-Meteo &mdash; 3-daagse paneelopbrengst voorspelling</p>
             </div>
             <div class="location-header">
-                @if (locationLabel) {
-<span class="location-label-text">{{ locationLabel }}</span>
+                @if (locationLabel()) {
+<span class="location-label-text">{{ locationLabel() }}</span>
 }
                 <button matButton="outlined" class="btn-secondary btn-sm" type="button" (click)="openLocationDialog()"><mat-icon>location_on</mat-icon> Locatie op kaart</button>
             </div>
@@ -22,7 +22,7 @@
         <div class="inverters-section">
             <label class="section-label">Omvormers &amp; paneelarrangementen</label>
 
-            @for (inv of cfg.inverters; track inv; let ii = $index) {
+            @for (inv of cfg().inverters; track inv; let ii = $index) {
 <div class="inverter-card">
 
                 <!-- Inverter header (always visible) -->
@@ -42,7 +42,7 @@
                         <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="inv.maxAcW" min="0" max="50000" step="100" suffix=" W" /></mat-form-field>
                     </div>
                     <span class="inv-summary">{{ invTotalPanels(ii) }} panelen &mdash; {{ invTotalWp(ii) | number }} Wp</span>
-                    <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="cfg.inverters.length === 1" (click)="$event.stopPropagation(); removeInverter(ii)" matTooltipPosition="right" matTooltip="Verwijder omvormer"><mat-icon>delete</mat-icon></button>
+                    <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="cfg().inverters.length === 1" (click)="$event.stopPropagation(); removeInverter(ii)" matTooltipPosition="right" matTooltip="Verwijder omvormer"><mat-icon>delete</mat-icon></button>
                 </div>
 
                 <!-- Collapsible body -->
@@ -107,31 +107,31 @@
         <!-- Loss settings + location (collapsible) -->
         <div class="loss-section">
             <div class="loss-header" (click)="toggleLoss()">
-                <mat-icon>{{ lossExpanded ? 'keyboard_arrow_down' : 'chevron_right' }}</mat-icon>
+                <mat-icon>{{ lossExpanded() ? 'keyboard_arrow_down' : 'chevron_right' }}</mat-icon>
                 <span>Verliezen</span>
                 <span class="loss-summary">{{ efficiencyPct }} rendement</span>
             </div>
-            @if (lossExpanded) {
+            @if (lossExpanded()) {
 <div class="config-grid">
                 <div class="config-field">
                     <label>Verlies omvormer (%)</label>
-                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg.lossInverter" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
+                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg().lossInverter" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
                 </div>
                 <div class="config-field">
                     <label>Verlies bekabeling (%)</label>
-                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg.lossWiring" min="0" max="10" step="0.5" decimals="1" /></mat-form-field>
+                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg().lossWiring" min="0" max="10" step="0.5" decimals="1" /></mat-form-field>
                 </div>
                 <div class="config-field">
                     <label>Verlies vervuiling/schaduw (%)</label>
-                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg.lossSoiling" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
+                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg().lossSoiling" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
                 </div>
                 <div class="config-field">
                     <label>Verlies temperatuur (%)</label>
-                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg.lossTemp" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
+                    <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="cfg().lossTemp" min="0" max="20" step="0.5" decimals="1" /></mat-form-field>
                 </div>
             </div>
 }
-            @if (lossExpanded) {
+            @if (lossExpanded()) {
 <div class="inv-footer">
                 <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="resetLossDefaults()"><mat-icon>refresh</mat-icon> Standaard</button>
             </div>
@@ -139,25 +139,25 @@
         </div>
 
         <div class="config-actions">
-            <button matButton="filled" type="button" [disabled]="loading" (click)="calculate()">@if (loading) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>sunny</mat-icon>} Berekenen</button>
+            <button matButton="filled" type="button" [disabled]="loading()" (click)="calculate()">@if (loading()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>sunny</mat-icon>} Berekenen</button>
             <span class="config-hint">{{ totalPanels }} panelen &mdash; {{ totalWp | number }} Wp &mdash; rendement: {{ efficiencyPct }}</span>
         </div>
     </div>
 
     <!-- Loading -->
-    @if (loading) {
+    @if (loading()) {
 <div class="loading-state">
         <mat-spinner diameter="48"></mat-spinner>
     </div>
 }
 
     <!-- Error -->
-    @if (errorMessage) {
-<div class="app-message app-message-error mb-4">{{ errorMessage }}</div>
+    @if (errorMessage()) {
+<div class="app-message app-message-error mb-4">{{ errorMessage() }}</div>
 }
 
     <!-- Results -->
-    @if (!loading && result) {
+    @if (!loading() && result(); as result) {
 
 
         <!-- Day selector tabs -->
@@ -165,7 +165,7 @@
             @for (day of result.days; track day; let i = $index) {
 <button
                 class="day-tab"
-                [class.active]="selectedDayIndex === i"
+                [class.active]="selectedDayIndex() === i"
                 (click)="selectDay(i)">
                 <span class="day-tab-label">{{ dayTabLabel(i) }}</span>
                 <span class="day-tab-kwh">{{ day.total_kwh }} kWh</span>
@@ -198,7 +198,7 @@
         <div class="chart-section">
             <h3>Uurlijkse opbrengst &mdash; {{ dateLabel }}</h3>
             <div class="chart-wrap">
-                <app-chart type="bar" [data]="chartData" [options]="chartOptions"></app-chart>
+                <app-chart type="bar" [data]="chartData()" [options]="chartOptions()"></app-chart>
             </div>
         </div>
 
@@ -234,36 +234,36 @@
     <!-- Backtest section -->
     <div class="config-card">
         <div class="loss-header" (click)="toggleBacktest()">
-            <mat-icon>{{ backtestExpanded ? 'keyboard_arrow_down' : 'chevron_right' }}</mat-icon>
+            <mat-icon>{{ backtestExpanded() ? 'keyboard_arrow_down' : 'chevron_right' }}</mat-icon>
             <span>Historische backtest</span>
             <span class="loss-summary">Bereken opbrengst op een historische datum met KNMI-data</span>
         </div>
 
-        @if (backtestExpanded) {
+        @if (backtestExpanded()) {
 
             <div class="backtest-controls">
                 <div class="config-field">
                     <label>Station</label>
-                    <app-select [options]="stationOptions" [(ngModel)]="backtestStn" filter placeholder="Kies station" optionLabel="label" optionValue="value"></app-select>
+                    <app-select [options]="stationOptions()" [(ngModel)]="backtestStn" filter placeholder="Kies station" optionLabel="label" optionValue="value"></app-select>
                 </div>
                 <div class="config-field">
                     <label>Datum</label>
-                    <app-date-picker [value]="backtestDate" [max]="maxBacktestDate" (valueChange)="backtestDate = $event!"></app-date-picker>
+                    <app-date-picker [value]="backtestDate()" [max]="maxBacktestDate" (valueChange)="backtestDate.set($event!)"></app-date-picker>
                 </div>
-                <button matButton="filled" type="button" [disabled]="backtestLoading" (click)="runBacktest()">@if (backtestLoading) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>history</mat-icon>} Berekenen</button>
+                <button matButton="filled" type="button" [disabled]="backtestLoading()" (click)="runBacktest()">@if (backtestLoading()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>history</mat-icon>} Berekenen</button>
             </div>
 
-            @if (backtestLoading) {
+            @if (backtestLoading()) {
 <div class="loading-state">
                 <mat-spinner diameter="48"></mat-spinner>
             </div>
 }
 
-            @if (backtestError) {
-<div class="app-message app-message-error mb-4">{{ backtestError }}</div>
+            @if (backtestError()) {
+<div class="app-message app-message-error mb-4">{{ backtestError() }}</div>
 }
 
-            @if (backtestResult && !backtestLoading) {
+            @if (!backtestLoading() && backtestResult(); as backtestResult) {
 
                 <div class="summary-cards" style="margin-top: 1.25rem">
                     <div class="summary-card card-main">
@@ -287,7 +287,7 @@
                 <div class="chart-section">
                     <h3>Uurlijkse opbrengst &mdash; {{ backtestDateLabel }} <span class="tz-note">{{ backtestTzLabel }}</span></h3>
                     <div class="chart-wrap">
-                        <app-chart type="bar" [data]="backtestChartData" [options]="backtestChartOptions"></app-chart>
+                        <app-chart type="bar" [data]="backtestChartData()" [options]="backtestChartOptions()"></app-chart>
                     </div>
                 </div>
 
@@ -337,7 +337,7 @@
 
     <ng-container ngProjectAs="[app-footer]">
         <button matButton="filled" type="button" class="btn-secondary" (click)="cancelLocation()"><mat-icon>close</mat-icon> Annuleren</button>
-        <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
+        <button matButton="filled" type="button" [disabled]="savingLocation()" (click)="saveLocation()">@if (savingLocation()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
     </ng-container>
 
 </app-dialog>

@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, viewChild, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import * as L from 'leaflet';
 import { WeatherMapsService } from 'src/app/services/weather-maps.service';
@@ -33,43 +33,41 @@ type Layer = 'none' | 'wind' | 'temp' | 'rain';
     selector: 'app-weathercharts',
     templateUrl: './weathercharts.component.html',
     styleUrls: ['./weathercharts.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatIcon, SelectComponent, FormsModule, MyMapSettingsComponent, MatButton, DialogComponent, MatSlider, MatSliderThumb]
 })
 export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy {
     private svc = inject(WeatherMapsService);
     private storage = inject(LocalStorageService);
-    private cdr = inject(ChangeDetectorRef);
 
 
     readonly mapEl = viewChild.required<ElementRef<HTMLDivElement>>('mapEl');
     readonly dateEl = viewChild<ElementRef<HTMLDivElement>>('dateEl');     // the time at the top: the player opens just below it
 
     models: WeatherMapModel[] = [];
-    modelOptions: { label: string; value: string }[] = [];
-    runOptions: { label: string; value: string | null; tip?: string }[] = [];
-    selectedId: string | null = null;
-    selectedRun: string | null = null;                  // null = the merged timeline, else one run on its own
+    readonly modelOptions = signal<{ label: string; value: string }[]>([]);
+    readonly runOptions = signal<{ label: string; value: string | null; tip?: string }[]>([]);
+    readonly selectedId = signal<string | null>(null);
+    readonly selectedRun = signal<string | null>(null);                  // null = the merged timeline, else one run on its own
     frames: WeatherMapFrame[] = [];                     // what the slider runs over: valid time, run and step
-    frameIndex = 0;
-    maxIndex = 0;
-    showLabels = true;
-    layer: Layer = 'rain';                              // the colour layer under the isobars (rain when the page opens)
+    readonly frameIndex = signal(0);
+    readonly maxIndex = signal(0);
+    readonly showLabels = signal(true);
+    readonly layer = signal<Layer>('rain');                              // the colour layer under the isobars (rain when the page opens)
     layerOptions = [{ label: 'Geen laag', value: 'none' }, { label: 'Wind', value: 'wind' },
         { label: 'Temperatuur 2 m', value: 'temp' }, { label: 'Neerslag', value: 'rain' }];
-    windMode: 'mean' | 'gust' = 'mean';                 // what the wind colours show: the mean wind or the gusts
+    readonly windMode = signal<'mean' | 'gust'>('mean');                 // what the wind colours show: the mean wind or the gusts
     windModeOptions = [{ label: 'gemiddeld', value: 'mean' }, { label: 'windstoten', value: 'gust' }];
-    layerNote = '';
-    playing = false;
-    playerVisible = false;                              // the dialog with play and the slider (opened by a click on the time)
-    playerTop = 90;                                     // px from the top of the window: just below the time
-    errorMessage: string | null = null;
-    validLabel = '';                                    // the valid time of the map on screen, big at the top
-    runLabel = '';                                      // run and step of that map
-    infoLine = '';
-    timingLine = '';                                    // how long the last draw took, per step
-    isoInterval = 4;                                    // hPa between the isobars at the current zoom
-    seamLine = '';
+    readonly layerNote = signal('');
+    readonly playing = signal(false);
+    readonly playerVisible = signal(false);                              // the dialog with play and the slider (opened by a click on the time)
+    readonly playerTop = signal(90);                                     // px from the top of the window: just below the time
+    readonly errorMessage = signal<string | null>(null);
+    readonly validLabel = signal('');                                    // the valid time of the map on screen, big at the top
+    readonly runLabel = signal('');                                      // run and step of that map
+    readonly infoLine = signal('');
+    readonly timingLine = signal('');                                    // how long the last draw took, per step
+    readonly isoInterval = signal(4);                                    // hPa between the isobars at the current zoom
+    readonly seamLine = signal('');
 
     private map!: L.Map;
     private isoLayer = L.layerGroup();                  // the highs/lows and the grid outline
@@ -80,7 +78,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     private legend: L.Control | null = null;
     private windData: { u: Float32Array; v: Float32Array; f: WeatherMapField } | null = null;    // the arrows always show the mean wind
     private mapReady = false;
-    settingsMap: L.Map | null = null;                    // handed to the settings button once the map exists
+    readonly settingsMap = signal<L.Map | null>(null);                    // handed to the settings button once the map exists
     mapOpacity = 0.6;                                    // the opacity of the colour layer, from the settings
     private savedView: SavedView | null = null;          // the position and the choices of the last visit
     private fitted = false;                                // the map is fitted to the data once, then position and zoom stay as they are
@@ -89,7 +87,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     private refreshTimer: any = null;
     private fields = new Map<string, WeatherMapField>();
     private grids = new Map<string, Float32Array>();
-    tip: { x: number; y: number; title: string; rows: { label: string; value: string }[] } | null = null;   // the values at the point under the pointer
+    readonly tip = signal<{ x: number; y: number; title: string; rows: { label: string; value: string }[] } | null>(null);   // the values at the point under the pointer
     private tipTimer: any = null;
     private tipSeq = 0;                                     // a slow tooltip must not appear after the pointer moved on
     private layoutContent: HTMLElement | null = null;
@@ -110,13 +108,13 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             windMode: x => x === 'mean' || x === 'gust',
             showLabels: x => typeof x === 'boolean'
         });
-        if (e.layer) this.layer = e.layer;
-        if (e.windMode) this.windMode = e.windMode;
-        if (e.showLabels !== undefined) this.showLabels = e.showLabels;
+        if (e.layer) this.layer.set(e.layer);
+        if (e.windMode) this.windMode.set(e.windMode);
+        if (e.showLabels !== undefined) this.showLabels.set(e.showLabels);
     }
 
     private get current(): WeatherMapModel | undefined {
-        return this.models.find(m => m.id === this.selectedId);
+        return this.models.find(m => m.id === this.selectedId());
     }
 
     ngOnInit(): void {
@@ -150,8 +148,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
         // this Leaflet keeps loading tiles for the old size and parts of the map stay empty (utils/map-view.util.ts)
         this.stopResizeWatch = watchResize(this.map, this.mapEl().nativeElement);
         this.draw();
-        this.settingsMap = this.map;
-        this.cdr.detectChanges();                       // the settings button gets the map in the same pass (no ExpressionChanged error)
+        this.settingsMap.set(this.map);
     }
 
     ngOnDestroy(): void {
@@ -172,17 +169,17 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             next: (models) => {
                 const before = this.current;
                 this.models = models;
-                this.modelOptions = models.map(m => ({ label: `${MODEL_NAMES[m.model] ?? m.model} ${m.grid}°${GRID_NOTES[m.id] ?? ''}`, value: m.id }));
-                if (!this.selectedId || !models.some(m => m.id === this.selectedId)) {
-                    this.selectedId = models.find(m => m.id === DEFAULT_ID)?.id ?? models[0]?.id ?? null;
+                this.modelOptions.set(models.map(m => ({ label: `${MODEL_NAMES[m.model] ?? m.model} ${m.grid}°${GRID_NOTES[m.id] ?? ''}`, value: m.id })));
+                if (!this.selectedId() || !models.some(m => m.id === this.selectedId())) {
+                    this.selectedId.set(models.find(m => m.id === DEFAULT_ID)?.id ?? models[0]?.id ?? null);
                 }
                 const cur = this.current;
                 if (before && cur && before.run !== cur.run) { this.fields.clear(); this.grids.clear(); }   // a new run came in, the oldest one went
                 this.setupRuns();
-                this.errorMessage = null;
+                this.errorMessage.set(null);
                 this.draw();
             },
-            error: (err: any) => { this.errorMessage = err.error?.error || err.message || 'Er is een fout opgetreden'; }
+            error: (err: any) => { this.errorMessage.set(err.error?.error || err.message || 'Er is een fout opgetreden'); }
         });
     }
 
@@ -190,17 +187,17 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     private setupRuns(): void {
         const cur = this.current;
         // a short name, so the dropdown stays narrow; the explanation is shown under it in the list
-        this.runOptions = [{ label: 'Default', value: null, tip: 'Samengesteld: de nieuwste run per tijdstip' },
-            ...(cur?.runs ?? []).map((r, i) => ({ label: `Run ${this.fmtLocal(r.run)}${i === 0 ? ' (nieuwste)' : ''}`, value: r.run }))];
-        if (this.selectedRun && !cur?.runs.some(r => r.run === this.selectedRun)) this.selectedRun = null;   // that run has gone
+        this.runOptions.set([{ label: 'Default', value: null, tip: 'Samengesteld: de nieuwste run per tijdstip' },
+            ...(cur?.runs ?? []).map((r, i) => ({ label: `Run ${this.fmtLocal(r.run)}${i === 0 ? ' (nieuwste)' : ''}`, value: r.run }))]);
+        if (this.selectedRun() && !cur?.runs.some(r => r.run === this.selectedRun())) this.selectedRun.set(null);   // that run has gone
 
         if (!cur) { this.frames = []; }
-        else if (!this.selectedRun) { this.frames = cur.timeline; }
+        else if (!this.selectedRun()) { this.frames = cur.timeline; }
         else {
-            const r = cur.runs.find(x => x.run === this.selectedRun)!;
+            const r = cur.runs.find(x => x.run === this.selectedRun())!;
             this.frames = r.steps.map(s => ({ valid: new Date(new Date(r.run).getTime() + s * 3600e3).toISOString(), run: r.run, step: s }));
         }
-        this.maxIndex = Math.max(0, this.frames.length - 1);
+        this.maxIndex.set(Math.max(0, this.frames.length - 1));
         if (!this.validNow) {
             // first time on the page: the frame closest to now (in the past or the future)
             const now = Date.now();
@@ -209,17 +206,17 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
                 const diff = Math.abs(new Date(f.valid).getTime() - now);
                 if (diff < bestDiff) { bestDiff = diff; best = k; }
             });
-            this.frameIndex = best;
+            this.frameIndex.set(best);
         } else {
             const i = this.frames.findIndex(f => f.valid >= this.validNow!);
-            this.frameIndex = i >= 0 ? i : this.maxIndex;      // the same valid time, or the nearest one after it
+            this.frameIndex.set(i >= 0 ? i : this.maxIndex());      // the same valid time, or the nearest one after it
         }
-        this.seamLine = this.seams();
+        this.seamLine.set(this.seams());
     }
 
     // "Samengesteld" is made of stretches of different runs: say where it changes
     private seams(): string {
-        if (this.selectedRun || this.frames.length === 0) return '';
+        if (this.selectedRun() || this.frames.length === 0) return '';
         const parts: string[] = [];
         let start = 0;
         for (let i = 1; i <= this.frames.length; i++) {
@@ -232,7 +229,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
     onModelChange(): void {
-        this.selectedRun = null;
+        this.selectedRun.set(null);
         this.setupRuns();
         this.draw();
     }
@@ -249,29 +246,29 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     // one step back (-1) or forward (+1); a running play stops first, otherwise its timer jumps once more after the click
     stepBy(delta: number): void {
         if (this.playTimer) this.togglePlay();
-        const i = this.frameIndex + delta;
-        if (i < 0 || i > this.maxIndex) return;
-        this.frameIndex = i;
+        const i = this.frameIndex() + delta;
+        if (i < 0 || i > this.maxIndex()) return;
+        this.frameIndex.set(i);
         this.draw();
     }
 
     openPlayer(): void {
         const r = this.dateEl()?.nativeElement.getBoundingClientRect();
-        if (r) this.playerTop = Math.round(r.bottom + 8);
-        this.playerVisible = true;
+        if (r) this.playerTop.set(Math.round(r.bottom + 8));
+        this.playerVisible.set(true);
     }
 
     togglePlay(): void {
         if (this.playTimer) {
             clearInterval(this.playTimer);
             this.playTimer = null;
-            this.playing = false;
+            this.playing.set(false);
             return;
         }
-        this.playing = true;
-        this.playerVisible = false;                     // starting closes the player, so the map is free to watch
+        this.playing.set(true);
+        this.playerVisible.set(false);                     // starting closes the player, so the map is free to watch
         this.playTimer = setInterval(() => {
-            this.frameIndex = this.frameIndex >= this.maxIndex ? 0 : this.frameIndex + 1;
+            this.frameIndex.set(this.frameIndex() >= this.maxIndex() ? 0 : this.frameIndex() + 1);
             this.draw();
         }, PLAY_MS);
     }
@@ -320,7 +317,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     async draw(): Promise<void> {
         const cur = this.current;
         if (!cur || !this.mapReady) return;
-        const frame = this.frames[this.frameIndex];
+        const frame = this.frames[this.frameIndex()];
         if (!frame) return;
         const seq = ++this.drawSeq;
         this.hideTip();
@@ -333,12 +330,12 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             this.render(cur, frame, field, values);
             await this.updateLayer(cur, frame, seq);
             if (seq === this.drawSeq) this.showTiming(performance.now() - t0, seq);
-            this.errorMessage = null;
+            this.errorMessage.set(null);
             this.prefetch(cur);
         } catch (err: any) {
             if (seq !== this.drawSeq) return;
             if (err?.status === 404) { this.loadModels(); return; }                                // the run was replaced meanwhile
-            this.errorMessage = err?.error?.error || err?.message || 'Er is een fout opgetreden';
+            this.errorMessage.set(err?.error?.error || err?.message || 'Er is een fout opgetreden');
         }
     }
 
@@ -348,13 +345,13 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
         const s = this.stat, r = (x: number) => Math.round(x);
         const parts = [s.n ? `laden ${s.n}× ${r(s.fetch + s.decode)} ms (uitpakken ${r(s.decode)})` : 'laden: uit cache',
             `H/L ${r(s.hl)} ms`, `isobaren ${r(s.iso)} ms`, `tekenen ${r(s.lines)} ms`];
-        if (this.layer !== 'none') parts.push(`laag ${r(s.image)} ms`);
-        if (this.layer === 'wind') parts.push(`pijlen ${r(s.arrows)} ms`);
+        if (this.layer() !== 'none') parts.push(`laag ${r(s.image)} ms`);
+        if (this.layer() === 'wind') parts.push(`pijlen ${r(s.arrows)} ms`);
         parts.push(`totaal ${r(total)} ms`);
-        this.timingLine = parts.join(' · ');
+        this.timingLine.set(parts.join(' · '));
         const t = performance.now();
         requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (seq === this.drawSeq) this.timingLine += ` · beeld +${r(performance.now() - t)} ms`;
+            if (seq === this.drawSeq) this.timingLine.set(this.timingLine() + ` · beeld +${r(performance.now() - t)} ms`);
         }));
     }
 
@@ -365,13 +362,13 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
 
     onLayerChange(): void {
         this.saveView();
-        if (this.layer === 'none') this.clearLayer();
+        if (this.layer() === 'none') this.clearLayer();
         else this.draw();
     }
 
     setLabels(on: boolean): void {
-        if (on === this.showLabels) return;
-        this.showLabels = on;
+        if (on === this.showLabels()) return;
+        this.showLabels.set(on);
         this.saveView();
         this.draw();
     }
@@ -381,7 +378,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
         if (this.colourImage) { this.colourImage.remove(); this.colourImage = null; }
         if (this.legend) { this.legend.remove(); this.legend = null; }
         this.windData = null;
-        this.layerNote = '';
+        this.layerNote.set('');
     }
 
     // the colour image of the layer goes under the isobars (tile pane)
@@ -481,21 +478,21 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
     private async updateLayer(cur: WeatherMapModel, frame: WeatherMapFrame, seq: number): Promise<void> {
-        if (this.layer === 'none') { this.clearLayer(); return; }
-        this.layerNote = '';
-        if (this.layer === 'wind') await this.updateWind(cur, frame, seq);
-        else if (this.layer === 'temp') await this.updateTemp(cur, frame, seq);
+        if (this.layer() === 'none') { this.clearLayer(); return; }
+        this.layerNote.set('');
+        if (this.layer() === 'wind') await this.updateWind(cur, frame, seq);
+        else if (this.layer() === 'temp') await this.updateTemp(cur, frame, seq);
         else await this.updateRain(cur, frame, seq);
     }
 
     // u10 and v10 of the frame on screen, then the colours (mean wind or gusts) and the arrows (mean wind)
     private async updateWind(cur: WeatherMapModel, frame: WeatherMapFrame, seq: number): Promise<void> {
-        const gustWanted = this.windMode === 'gust';
+        const gustWanted = this.windMode() === 'gust';
         const hasGust = gustWanted && this.hasParam(cur, frame.run, 'gust');
         const [fu, fv, fg] = await Promise.all([this.load(cur, frame, 'u10'), this.load(cur, frame, 'v10'),
             hasGust ? this.load(cur, frame, 'gust') : Promise.resolve(null)]);
         if (seq !== this.drawSeq) return;
-        this.layerNote = gustWanted && !hasGust ? 'Windstoten zijn voor deze run niet beschikbaar: de gemiddelde wind wordt getoond.' : '';
+        this.layerNote.set(gustWanted && !hasGust ? 'Windstoten zijn voor deze run niet beschikbaar: de gemiddelde wind wordt getoond.' : '');
         this.windData = { u: fu.values, v: fv.values, f: fu.field };
         const f = fu.field;
         const kmh = fg
@@ -512,7 +509,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
     private async updateTemp(cur: WeatherMapModel, frame: WeatherMapFrame, seq: number): Promise<void> {
-        if (!this.hasParam(cur, frame.run, 't2m')) { this.clearLayer(); this.layerNote = 'Temperatuur is voor deze run niet beschikbaar.'; return; }
+        if (!this.hasParam(cur, frame.run, 't2m')) { this.clearLayer(); this.layerNote.set('Temperatuur is voor deze run niet beschikbaar.'); return; }
         const t = await this.load(cur, frame, 't2m');
         if (seq !== this.drawSeq) return;
         this.windData = null;
@@ -539,9 +536,9 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             this.rainLegend(classes, 'intensiteit op dit tijdstip');
             return;
         }
-        if (!this.hasParam(cur, frame.run, 'precip')) { this.clearLayer(); this.layerNote = 'Neerslag is voor deze run niet beschikbaar.'; return; }
+        if (!this.hasParam(cur, frame.run, 'precip')) { this.clearLayer(); this.layerNote.set('Neerslag is voor deze run niet beschikbaar.'); return; }
         const prev = this.prevStep(cur, frame.run, frame.step);
-        if (prev === null) { this.clearLayer(); this.layerNote = 'Neerslag: bij +0 uur is er nog niets gevallen, kies een latere stap.'; return; }
+        if (prev === null) { this.clearLayer(); this.layerNote.set('Neerslag: bij +0 uur is er nog niets gevallen, kies een latere stap.'); return; }
         const [a, b] = await Promise.all([this.load(cur, frame, 'precip'), this.load(cur, { run: frame.run, step: prev }, 'precip')]);
         if (seq !== this.drawSeq) return;
         this.windData = null;
@@ -557,14 +554,14 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
 
     // the next frames are fetched ahead, with what the chosen layer needs
     private prefetch(cur: WeatherMapModel): void {
-        for (const next of this.frames.slice(this.frameIndex + 1, this.frameIndex + 3)) {
+        for (const next of this.frames.slice(this.frameIndex() + 1, this.frameIndex() + 3)) {
             const jobs: [{ run: string; step: number }, string][] = [[next, 'msl']];
-            if (this.layer === 'wind') {
+            if (this.layer() === 'wind') {
                 jobs.push([next, 'u10'], [next, 'v10']);
-                if (this.windMode === 'gust') jobs.push([next, 'gust']);
-            } else if (this.layer === 'temp') {
+                if (this.windMode() === 'gust') jobs.push([next, 'gust']);
+            } else if (this.layer() === 'temp') {
                 jobs.push([next, 't2m']);
-            } else if (this.layer === 'rain') {
+            } else if (this.layer() === 'rain') {
                 if (this.hasParam(cur, next.run, 'ptype')) jobs.push([next, 'ptype']);
                 else if (this.hasParam(cur, next.run, 'snow')) {                                  // the type is derived from the snow and the temperature
                     const p = this.prevStep(cur, next.run, next.step);
@@ -587,7 +584,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     // it was, only a zoom lays a new grid. It reaches half a screen past the edges, so there are arrows in the area that comes in.
     private drawArrows(): void {
         this.windLayer.clearLayers();
-        if (this.layer !== 'wind' || !this.windData || !this.mapReady) return;
+        if (this.layer() !== 'wind' || !this.windData || !this.mapReady) return;
         const { u, v, f } = this.windData;
         const zoom = this.map.getZoom(), step = 52, len = 24, head = 7;
         const size = this.map.getSize();
@@ -617,13 +614,13 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
 
     // the map position and zoom, and the choices that go with it, are remembered in the browser (utils/map-view.util.ts)
     private saveView(): void {
-        if (this.map) saveSavedView(this.storage, VIEW_KEY, this.map, { layer: this.layer, windMode: this.windMode, showLabels: this.showLabels });
+        if (this.map) saveSavedView(this.storage, VIEW_KEY, this.map, { layer: this.layer(), windMode: this.windMode(), showLabels: this.showLabels() });
     }
 
     private hideTip(): void {
         if (this.tipTimer) { clearTimeout(this.tipTimer); this.tipTimer = null; }
         this.tipSeq++;
-        this.tip = null;
+        this.tip.set(null);
     }
 
     private scheduleTip(e: L.LeafletMouseEvent): void {
@@ -634,7 +631,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
 
     // all the values of the frame on screen at one point, from the same grids as the colours and arrows
     private async showTip(ll: L.LatLng, pt: L.Point, seq: number): Promise<void> {
-        const cur = this.current, frame = this.frames[this.frameIndex];
+        const cur = this.current, frame = this.frames[this.frameIndex()];
         if (!cur || !frame) return;
         try {
             const has = (p: string) => this.hasParam(cur, frame.run, p);
@@ -679,12 +676,12 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
                 else rows.push({ label: c ? PRECIP_NAMES[c] + from : 'Neerslag', value: `${num(mm, 2)} mm/uur` });
             }
             const size = this.map.getSize();
-            this.tip = {
+            this.tip.set({
                 x: pt.x + 16 > size.x - 230 ? pt.x - 226 : pt.x + 16,           // flips to the other side near the edges
                 y: pt.y + 16 > size.y - 170 ? pt.y - 166 : pt.y + 16,
                 title: `${num(Math.abs(ll.lat), 2)}°${ll.lat >= 0 ? 'N' : 'Z'} ${num(Math.abs(ll.lng), 2)}°${ll.lng >= 0 ? 'O' : 'W'}`,
                 rows
-            };
+            });
         } catch { /* no tooltip when a grid cannot be loaded; the map itself shows the error */ }
     }
 
@@ -707,8 +704,8 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             this.map.fitBounds([[south, f.lon0], [north, east]]);
             this.fitted = true;
         }
-        this.validLabel = this.fmtLocal(frame.valid);
-        this.runLabel = `run ${this.fmtRunHour(frame.run)} +${frame.step} uur`;
+        this.validLabel.set(this.fmtLocal(frame.valid));
+        this.runLabel.set(`run ${this.fmtRunHour(frame.run)} +${frame.step} uur`);
         this.infoBase = `${MODEL_NAMES[cur.model] ?? cur.model} · ${cur.grid}° · ${f.nx}×${f.ny} punten · ${f.min.toFixed(0)}-${f.max.toFixed(0)} hPa`;
         this.isoState = { f, v };
         this.drawIsobars();
@@ -731,7 +728,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
         const { f, v } = st;
         const interval = intervalForZoom(this.map.getZoom());
         const win = this.gridWindow(f, 0.25);
-        this.isoInterval = interval;
+        this.isoInterval.set(interval);
         this.isoCover = win;
         const ll = (x: number, y: number): L.LatLngExpression => [f.lat0 - y * f.dlat, f.lon0 + x * f.dlon];
         this.lineLayer.clearLayers();
@@ -748,7 +745,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
             for (let i = 0; i < flat.length; i += 4) lines.push([ll(flat[i], flat[i + 1]), ll(flat[i + 2], flat[i + 3])]);
             const weight = lev % 20 === 0 ? 2.4 : (interval < 4 && lev % 4 === 0 ? 1.8 : 1.2);
             L.polyline(lines, { renderer: this.svgRenderer, color: lev < 1013 ? '#1d4ed8' : '#b91c1c', weight, opacity: 0.9, interactive: false }).addTo(this.lineLayer);
-            if (this.showLabels && lev % (interval * 2) === 0) {
+            if (this.showLabels() && lev % (interval * 2) === 0) {
                 const every = Math.max(1, Math.floor(n / 5));
                 for (let i = Math.floor(every / 2); i < n; i += every) {
                     const o = i * 4;
@@ -761,7 +758,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
         this.stat.iso = tIso;
         this.stat.lines = performance.now() - t0 - tIso;
         this.stat.segments = nSeg;
-        this.infoLine = `${this.infoBase} · ${nSeg} lijnstukjes (tijden in lokale tijd, runs in UTC)`;
+        this.infoLine.set(`${this.infoBase} · ${nSeg} lijnstukjes (tijden in lokale tijd, runs in UTC)`);
     }
 
     // after the map has stopped moving: new isobars when the zoom gives another interval or the view has left the part of the grid
@@ -776,9 +773,9 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
         if (!st || !c || !this.mapReady) return;
         const need = this.gridWindow(st.f, 0);
         const inside = need.x0 >= c.x0 && need.x1 <= c.x1 && need.y0 >= c.y0 && need.y1 <= c.y1;
-        if (inside && intervalForZoom(this.map.getZoom()) === this.isoInterval) return;
+        if (inside && intervalForZoom(this.map.getZoom()) === this.isoInterval()) return;
         this.drawIsobars();
         const s = this.stat, r = (x: number) => Math.round(x);
-        this.timingLine = `isobaren opnieuw (elke ${this.isoInterval} hPa): berekenen ${r(s.iso)} ms · tekenen ${r(s.lines)} ms · ${s.segments} lijnstukjes`;
+        this.timingLine.set(`isobaren opnieuw (elke ${this.isoInterval()} hPa): berekenen ${r(s.iso)} ms · tekenen ${r(s.lines)} ms · ${s.segments} lijnstukjes`);
     }
 }

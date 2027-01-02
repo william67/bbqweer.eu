@@ -1,6 +1,6 @@
 import { MatIcon } from '@angular/material/icon';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, effect, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { PaginatorComponent } from './paginator.component';
@@ -23,7 +23,6 @@ const collator = new Intl.Collator(undefined, { numeric: true });
     standalone: true,
     imports: [MatIcon, DatePipe, DecimalPipe, MatSortModule, MatTableModule, PaginatorComponent],
     templateUrl: './table.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./table.component.scss'],
 })
 export class TableComponent {

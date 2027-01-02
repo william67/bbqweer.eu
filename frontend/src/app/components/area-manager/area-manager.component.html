@@ -1,21 +1,21 @@
 <button matButton="filled" type="button" (click)="showAreasListDialog()"><mat-icon>list</mat-icon> Gebieden</button>
-@if (!areaEditMode) {
+@if (!areaEditMode()) {
   <button matButton="filled" type="button" class="btn-secondary" (click)="startDrawMode()"><mat-icon>edit</mat-icon> Gebied tekenen</button>
 }
-@if (areaEditMode) {
-  <button matButton="filled" type="button" class="btn-success" [disabled]="areaEditPoints.length < 3" (click)="finishAreaEdit()"><mat-icon>check</mat-icon> {{ areaEditIsNew ? 'Klaar (' + areaEditPoints.length + ' pt)' : 'Vorm opslaan' }}</button>
-  <button matButton="filled" type="button" class="btn-secondary" [disabled]="areaEditPoints.length === 0" (click)="undoLastAreaEditPoint()"><mat-icon>undo</mat-icon> Ongedaan maken</button>
-  <button matButton="filled" type="button" class="btn-danger" (click)="cancelAreaEdit()"><mat-icon>close</mat-icon> {{ areaEditIsNew ? 'Annuleren' : 'Reshape annuleren' }}</button>
+@if (areaEditMode()) {
+  <button matButton="filled" type="button" class="btn-success" [disabled]="areaEditPoints().length < 3" (click)="finishAreaEdit()"><mat-icon>check</mat-icon> {{ areaEditIsNew() ? 'Klaar (' + areaEditPoints().length + ' pt)' : 'Vorm opslaan' }}</button>
+  <button matButton="filled" type="button" class="btn-secondary" [disabled]="areaEditPoints().length === 0" (click)="undoLastAreaEditPoint()"><mat-icon>undo</mat-icon> Ongedaan maken</button>
+  <button matButton="filled" type="button" class="btn-danger" (click)="cancelAreaEdit()"><mat-icon>close</mat-icon> {{ areaEditIsNew() ? 'Annuleren' : 'Reshape annuleren' }}</button>
 }
 
 <!-- Areas list dialog -->
 <app-dialog [(visible)]="areasListDialogVisible" width="380px" height="650px" top="135px" left="245px" header="Gebieden" styleClass="areas-list-dialog form-fluid">
   
     <mat-form-field class="w-full block mt-4 mb-4"><mat-icon matIconPrefix class="pl-3 pr-2">search</mat-icon><input matInput type="text" (input)="onGlobalFilter($event)" placeholder="Zoeken..." /></mat-form-field>
-    @if (showIncidentCount() && allAreas[0]?.lastCalculatedAt) {
-      <div class="text-sm text-color-secondary mb-2">Laatst berekend: {{ allAreas[0].lastCalculatedAt | date:'HH:mm:ss' }}</div>
+    @if (showIncidentCount() && allAreas()[0]?.lastCalculatedAt) {
+      <div class="text-sm text-color-secondary mb-2">Laatst berekend: {{ allAreas()[0].lastCalculatedAt | date:'HH:mm:ss' }}</div>
     }
-    <app-simple-table [rows]="filteredAreas" gridlines striped hover [loading]="loadingAreas"
+    <app-simple-table [rows]="filteredAreas" gridlines striped hover [loading]="loadingAreas()"
       empty="Nog geen gebieden — teken er een op de kaart">
       <ng-template #head>
         <tr>
@@ -46,12 +46,12 @@
 <!-- Area click menu -->
 <app-dialog [(visible)]="areaClickMenuVisible" [modal]="true" [closable]="false">
   <div app-header>
-      <div class="font-bold">{{ selectedArea?.name }}</div>
+      <div class="font-bold">{{ selectedArea()?.name }}</div>
       @if (showIncidentCount()) {
         <div class="text-sm text-color-secondary">
-          {{ selectedArea?.incidentCount ?? 0 }} {{ incidentCountLabel() }}
-          @if (selectedArea?.lastCalculatedAt) {
-            <span> · {{ selectedArea?.lastCalculatedAt | date:'HH:mm:ss' }}</span>
+          {{ selectedArea()?.incidentCount ?? 0 }} {{ incidentCountLabel() }}
+          @if (selectedArea()?.lastCalculatedAt) {
+            <span> · {{ selectedArea()?.lastCalculatedAt | date:'HH:mm:ss' }}</span>
           }
         </div>
       }
@@ -80,7 +80,7 @@
       <label>Kleur</label>
       <div class="flex align-items-center gap-2">
         <input type="color" class="app-color" [(ngModel)]="editAreaColor" />
-        <span>#{{ editAreaColor }}</span>
+        <span>#{{ editAreaColor() }}</span>
       </div>
     </div>
     @if (showIncidentCount()) {
@@ -91,8 +91,8 @@
     }
   
   <ng-container ngProjectAs="[app-footer]">
-    <button matButton type="button" (click)="editAreaDialogVisible = false"><mat-icon>close</mat-icon> Annuleren</button>
-    <button matButton type="button" [disabled]="(!editAreaName) || savingEditArea" (click)="saveAreaEdit()">@if (savingEditArea) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
+    <button matButton type="button" (click)="editAreaDialogVisible.set(false)"><mat-icon>close</mat-icon> Annuleren</button>
+    <button matButton type="button" [disabled]="(!editAreaName()) || savingEditArea()" (click)="saveAreaEdit()">@if (savingEditArea()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>
 </app-dialog>
 
@@ -111,12 +111,12 @@
       <label>Kleur</label>
       <div class="flex align-items-center gap-2">
         <input type="color" class="app-color" [(ngModel)]="newAreaColor" />
-        <span>#{{ newAreaColor }}</span>
+        <span>#{{ newAreaColor() }}</span>
       </div>
     </div>
   
   <ng-container ngProjectAs="[app-footer]">
     <button matButton type="button" (click)="cancelAreaDialog()"><mat-icon>close</mat-icon> Annuleren</button>
-    <button matButton type="button" [disabled]="(!newAreaName) || savingArea" (click)="saveArea()">@if (savingArea) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
+    <button matButton type="button" [disabled]="(!newAreaName()) || savingArea()" (click)="saveArea()">@if (savingArea()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>
 </app-dialog>

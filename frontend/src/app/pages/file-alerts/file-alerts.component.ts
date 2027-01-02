@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, ElementRef, inject, viewChild, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import { AuthService } from 'src/app/services/auth.service';
@@ -52,7 +52,6 @@ L.Icon.Default.mergeOptions({
     selector: 'app-file-alerts',
     templateUrl: './file-alerts.component.html',
     styleUrls: ['./file-alerts.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AreaManagerComponent, MatButton, MatIcon, DialogComponent, SimpleTableComponent]
 })
 export class FileAlertsComponent implements AfterViewInit, OnDestroy {
@@ -66,10 +65,12 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
     readonly mapEl = viewChild.required<ElementRef>('mapEl');
 
     map: L.Map | undefined;
-    mapZoom = 11;
-    showSatellite = false;
-    lastRefreshMs: number | null = null;
-    tomtomError: string | null = null;
+
+    readonly mapInput = signal<L.Map | null>(null);   // the same map, for the area manager in the template
+    readonly mapZoom = signal(11);
+    readonly showSatellite = signal(false);
+    readonly lastRefreshMs = signal<number | null>(null);
+    readonly tomtomError = signal<string | null>(null);
 
     private _formatMs(ms: number): string {
         const d     = new Date(ms);
@@ -80,17 +81,20 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
                         d.getFullYear() === today.getFullYear();
         return sameDay ? time : d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit' }) + ' ' + time;
     }
-    get lastRefreshTime(): string { return this.lastRefreshMs ? this._formatMs(this.lastRefreshMs) : ''; }
+    get lastRefreshTime(): string {
+        const ms = this.lastRefreshMs();
+        return ms ? this._formatMs(ms) : '';
+    }
 
     private svgRenderer = L.svg({ padding: 5 });
     private streetLayer!: L.TileLayer;
     private satelliteLayer!: L.TileLayer;
 
     // Area incidents dialog (opened by clicking the Filemeldingen count in the area-manager's list)
-    areaIncidentsDialogVisible = false;
-    areaIncidentsForArea: FileArea | null = null;
-    areaIncidents: TomtomIncident[] = [];
-    loadingAreaIncidents = false;
+    readonly areaIncidentsDialogVisible = signal(false);
+    readonly areaIncidentsForArea = signal<FileArea | null>(null);
+    readonly areaIncidents = signal<TomtomIncident[]>([]);
+    readonly loadingAreaIncidents = signal(false);
 
     // TomTom incidents — always on, live, upsert-based (no clear+redraw, so no flash on refresh)
     private tomtomLayerGroup: L.LayerGroup = L.layerGroup();
@@ -102,7 +106,7 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
     ngAfterViewInit() {
         setTimeout(() => this.initMap());
         this.authSub = this.authService.authChanged$.subscribe(() => {
-            if (!this.authService.isLoggedIn()) this.areaIncidentsDialogVisible = false;
+            if (!this.authService.isLoggedIn()) this.areaIncidentsDialogVisible.set(false);
         });
     }
 
@@ -113,6 +117,7 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
             (TOMTOM_BBOX.minLng + TOMTOM_BBOX.maxLng) / 2
         ];
         this.map = L.map(this.mapEl().nativeElement, { center: bboxCenter, zoom: 11 });
+        this.mapInput.set(this.map);
 
         this.streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -130,7 +135,7 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
             { color: '#3b82f6', weight: 1.5, dashArray: '6 4', fill: true, fillOpacity: 0.04, renderer: this.svgRenderer }
         ).addTo(this.map);
 
-        this.map.on('zoomend', () => { this.mapZoom = this.map!.getZoom(); });
+        this.map.on('zoomend', () => { this.mapZoom.set(this.map!.getZoom()); });
 
         this.loadTomtomIncidents();
         this.tomtomRefreshTimer = setInterval(() => this.loadTomtomIncidents(), TOMTOM_REFRESH_MS);
@@ -138,14 +143,14 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
 
     toggleSatellite(): void {
         if (!this.map) return;
-        if (this.showSatellite) {
+        if (this.showSatellite()) {
             this.satelliteLayer.remove();
             this.streetLayer.addTo(this.map);
         } else {
             this.streetLayer.remove();
             this.satelliteLayer.addTo(this.map);
         }
-        this.showSatellite = !this.showSatellite;
+        this.showSatellite.set(!this.showSatellite());
     }
 
     // ── TomTom incidents ─────────────────────────────────────────────────────
@@ -155,8 +160,8 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
         this.tomtomService.getIncidents(TOMTOM_BBOX.minLat, TOMTOM_BBOX.maxLat, TOMTOM_BBOX.minLng, TOMTOM_BBOX.maxLng).subscribe({
             next: (response) => {
                 this.upsertTomtomIncidents(response.incidents);
-                this.lastRefreshMs = response.lastRefreshMs;
-                this.tomtomError = response.lastError;
+                this.lastRefreshMs.set(response.lastRefreshMs);
+                this.tomtomError.set(response.lastError);
             },
             error: (err) => {
                 console.error('[TOMTOM] load error:', err);
@@ -229,17 +234,17 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
     // ── Area incidents dialog ───────────────────────────────────────────────────
 
     showAreaIncidents(area: FileArea) {
-        this.areaIncidentsForArea = area;
-        this.areaIncidents = [];
-        this.areaIncidentsDialogVisible = true;
-        this.loadingAreaIncidents = true;
+        this.areaIncidentsForArea.set(area);
+        this.areaIncidents.set([]);
+        this.areaIncidentsDialogVisible.set(true);
+        this.loadingAreaIncidents.set(true);
         this.areasService.getAreaIncidents(area.id!).subscribe({
             next: (incidents) => {
-                this.loadingAreaIncidents = false;
-                this.areaIncidents = incidents;
+                this.loadingAreaIncidents.set(false);
+                this.areaIncidents.set(incidents);
             },
             error: (err) => {
-                this.loadingAreaIncidents = false;
+                this.loadingAreaIncidents.set(false);
                 console.error('[FILE-AREAS] area incidents error:', err);
                 this.messageServiceWrapper.showMessage('error', 'Laden mislukt', err.message ?? err);
             }
@@ -247,7 +252,7 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
     }
 
     closeAreaIncidentsDialog() {
-        this.areaIncidentsDialogVisible = false;
+        this.areaIncidentsDialogVisible.set(false);
     }
 
     areaIncidentCategoryName(iconCategory: number): string {

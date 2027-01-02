@@ -4,32 +4,32 @@
 
   <div class="toolbar-container">
     @if (authService.isLoggedIn()) {
-      <app-area-manager [map]="map" [areasService]="areasService" [showIncidentCount]="true" (incidentClick)="showAreaIncidents($event)"></app-area-manager>
+      <app-area-manager [map]="mapInput()" [areasService]="areasService" [showIncidentCount]="true" (incidentClick)="showAreaIncidents($event)"></app-area-manager>
       <button matButton="filled" type="button" class="btn-secondary" (click)="sendTestMessage()"><mat-icon>send</mat-icon> Test bericht</button>
     }
   </div>
 
   <!-- Zoom + satellite pill — top-right, consistent with Bliksem page -->
   <div class="map-pill zoom-pill">
-    <span class="pill-label">Zoom</span>&nbsp;<strong>{{ mapZoom }}</strong>
+    <span class="pill-label">Zoom</span>&nbsp;<strong>{{ mapZoom() }}</strong>
     <span class="divider"></span>
-    <button class="sat-btn" [class.active]="showSatellite" (click)="toggleSatellite()">Satelliet</button>
-    @if (lastRefreshMs) {
+    <button class="sat-btn" [class.active]="showSatellite()" (click)="toggleSatellite()">Satelliet</button>
+    @if (lastRefreshMs()) {
       <span class="divider"></span>
       <span class="time-chip">{{ lastRefreshTime }}</span>
       <span class="pill-label">laatste update</span>
     }
-    @if (tomtomError) {
+    @if (tomtomError()) {
       <span class="divider"></span>
-      <span class="error-chip" [title]="tomtomError">⚠ Sync mislukt</span>
+      <span class="error-chip" [title]="tomtomError()">⚠ Sync mislukt</span>
     }
   </div>
 
     <!-- Area incidents dialog -->
     @if (authService.isLoggedIn()) {
-    <app-dialog [(visible)]="areaIncidentsDialogVisible" width="600px" [modal]="true" header="Filemeldingen — {{ areaIncidentsForArea?.name }}">
+    <app-dialog [(visible)]="areaIncidentsDialogVisible" width="600px" [modal]="true" header="Filemeldingen — {{ areaIncidentsForArea()?.name }}">
       
-        <app-simple-table [rows]="areaIncidents" gridlines striped [loading]="loadingAreaIncidents" empty="Geen filemeldingen in dit gebied">
+        <app-simple-table [rows]="areaIncidents()" gridlines striped [loading]="loadingAreaIncidents()" empty="Geen filemeldingen in dit gebied">
           <ng-template #head>
             <tr>
               <th style="width:25%">Categorie</th>

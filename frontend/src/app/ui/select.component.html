@@ -1,6 +1,6 @@
 <div #trigger #origin="cdkOverlayOrigin" cdkOverlayOrigin class="trigger" role="combobox" aria-haspopup="listbox"
-     [attr.tabindex]="disabled ? -1 : 0" [attr.aria-expanded]="open" [attr.aria-disabled]="disabled"
-     [class.open]="open" [class.disabled]="disabled" (click)="toggle()" (keydown)="onKey($event)">
+     [attr.tabindex]="disabled() ? -1 : 0" [attr.aria-expanded]="open()" [attr.aria-disabled]="disabled()"
+     [class.open]="open()" [class.disabled]="disabled()" (click)="toggle()" (keydown)="onKey($event)">
   <span class="label" [class.placeholder]="!selected">
     @if (selected && selectedTemplate()) {
       <ng-container [ngTemplateOutlet]="selectedTemplate()!" [ngTemplateOutletContext]="{ $implicit: selected }"></ng-container>
@@ -8,26 +8,26 @@
       {{ selected ? label(selected) : placeholder() || ' ' }}
     }
   </span>
-  @if (clearable() && hasValue && !disabled) {
+  @if (clearable() && hasValue && !disabled()) {
     <mat-icon class="clear" aria-hidden="false" aria-label="Wissen" (click)="clear($event)">close</mat-icon>
   }
   <mat-icon class="arrow">keyboard_arrow_down</mat-icon>
 </div>
 
-<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open"
-             [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayMinWidth]="width"
+<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open()"
+             [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayMinWidth]="width()"
              (attach)="attached()" (detach)="close()" (overlayOutsideClick)="outside($event)">
   <div class="panel">
     @if (filter()) {
       <div class="search">
-        <input #search type="text" autocomplete="off" aria-label="Zoeken" [value]="query" (input)="filtered(search.value)" (keydown)="onKey($event)">
+        <input #search type="text" autocomplete="off" aria-label="Zoeken" [value]="query()" (input)="filtered(search.value)" (keydown)="onKey($event)">
         <mat-icon>search</mat-icon>
       </div>
     }
     <ul #list class="list" role="listbox">
       @for (option of shown; track $index) {
-        <li role="option" [attr.aria-selected]="option[optionValue()] === value" [class.selected]="option[optionValue()] === value"
-            [class.active]="$index === active" (mouseenter)="active = $index" (mousedown)="$event.preventDefault()" (click)="pick(option)">
+        <li role="option" [attr.aria-selected]="option[optionValue()] === value()" [class.selected]="option[optionValue()] === value()"
+            [class.active]="$index === active()" (mouseenter)="active.set($index)" (mousedown)="$event.preventDefault()" (click)="pick(option)">
           @if (itemTemplate()) {
             <ng-container [ngTemplateOutlet]="itemTemplate()!" [ngTemplateOutletContext]="{ $implicit: option }"></ng-container>
           } @else {

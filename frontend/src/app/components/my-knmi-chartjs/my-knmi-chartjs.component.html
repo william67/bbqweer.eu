@@ -1,8 +1,8 @@
-@if (noDataMessage) {
-  <div class="text-color-secondary text-sm p-3">{{ noDataMessage }}</div>
+@if (noDataMessage()) {
+  <div class="text-color-secondary text-sm p-3">{{ noDataMessage() }}</div>
 }
-@if (chartData) {
+@if (chartData()) {
   <div class="chart-wrapper">
-    <app-chart [type]="chartType" [data]="chartData" [options]="chartOptions" [plugins]="chartPlugins" style="height:100%"></app-chart>
+    <app-chart [type]="chartType()" [data]="chartData()" [options]="chartOptions()" [plugins]="chartPlugins" style="height:100%"></app-chart>
   </div>
 }
