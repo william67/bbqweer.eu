@@ -1,4 +1,4 @@
-<button matButton="filled" type="button" class="btn-secondary" [matTooltip]="tooltip" matTooltipPosition="below" (click)="visible = true"><i class="pi pi-cog"></i> Settings</button>
+<button matButton="filled" type="button" class="btn-secondary" [matTooltip]="tooltip" matTooltipPosition="below" (click)="visible = true"><mat-icon>settings</mat-icon> Settings</button>
 
 <!-- Not modal, so the map can be watched while a setting is changed -->
 <app-dialog header="Map settings" [(visible)]="visible" [modal]="false" [focusOnShow]="false" [draggable]="true" width="22rem" top="12px" left="12px" styleClass="map-dialog">
@@ -30,7 +30,7 @@
     <ng-content></ng-content>
 
     <div class="ms-actions">
-      <button matButton type="button" class="btn-secondary btn-sm" (click)="reset()"><i class="pi pi-refresh"></i> Reset</button>
+      <button matButton type="button" class="btn-secondary btn-sm" (click)="reset()"><mat-icon>refresh</mat-icon> Reset</button>
     </div>
   </div>
 </app-dialog>

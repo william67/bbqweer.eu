@@ -1,3 +1,4 @@
+import { MatIcon } from '@angular/material/icon';
 import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { addDays, addMonths, day, sameDay, startOfDay } from './date.util';
 
@@ -8,9 +9,10 @@ const YEARS_PER_PAGE = 24;
 @Component({
     selector: 'app-calendar',
     standalone: true,
+    imports: [MatIcon],
     template: `
         <div class="head">
-            <button type="button" class="nav" aria-label="Vorige" [disabled]="!canStep(-1)" (click)="step(-1)"><i class="pi pi-chevron-left"></i></button>
+            <button type="button" class="nav" aria-label="Vorige" [disabled]="!canStep(-1)" (click)="step(-1)"><mat-icon>chevron_left</mat-icon></button>
             <span class="title">
                 @if (view() === 'years') {
                     <span>{{ years()[0] }} – {{ years()[years().length - 1] }}</span>
@@ -19,7 +21,7 @@ const YEARS_PER_PAGE = 24;
                     <button type="button" (click)="view.set('years')">{{ shown().getFullYear() }}</button>
                 }
             </span>
-            <button type="button" class="nav" aria-label="Volgende" [disabled]="!canStep(1)" (click)="step(1)"><i class="pi pi-chevron-right"></i></button>
+            <button type="button" class="nav" aria-label="Volgende" [disabled]="!canStep(1)" (click)="step(1)"><mat-icon>chevron_right</mat-icon></button>
         </div>
 
         @switch (view()) {

@@ -3,7 +3,7 @@
   <section class="hero" [class.wet]="selected && selected.rain > 0.2" [style.--heat]="(selected?.score ?? 0) / 10">
     <div class="hero-text">
       <div class="place">
-        <span><i class="pi pi-map-marker"></i> {{ location.label }}</span>
+        <span><mat-icon>location_on</mat-icon> {{ location.label }}</span>
         <button type="button" (click)="useMyLocation()" [disabled]="locating">{{ locating ? 'Plaats zoeken…' : 'Mijn plaats' }}</button>
         <button type="button" (click)="openMap()">Kies op kaart</button>
       </div>
@@ -98,6 +98,6 @@
   <div #mapEl class="map"></div>
   <ng-container ngProjectAs="[app-footer]">
     <button matButton="filled" type="button" class="btn-secondary" (click)="mapDialogVisible = false">Annuleren</button>
-    <button matButton="filled" type="button" (click)="confirmMap()"><i class="pi pi-check"></i> Opslaan</button>
+    <button matButton="filled" type="button" (click)="confirmMap()"><mat-icon>check</mat-icon> Opslaan</button>
   </ng-container>
 </app-dialog>

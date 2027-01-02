@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -14,7 +15,7 @@ import { NumberDirective } from './number.directive';
 import { SelectComponent } from './select.component';
 
 const UI = [
-    MatButtonModule, MatButtonToggleModule, MatCheckboxModule, MatDividerModule, MatInputModule, MatMenuModule,
+    MatButtonModule, MatButtonToggleModule, MatCheckboxModule, MatDividerModule, MatIconModule, MatInputModule, MatMenuModule,
     MatProgressBarModule, MatProgressSpinnerModule, MatSliderModule, MatTooltipModule,
     DialogComponent, NumberDirective, SelectComponent,
 ];

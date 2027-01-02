@@ -20,9 +20,9 @@ type RadarMode = 'live' | 'history';
 type RadarLayer = GridSet;
 const LAYER_IDS: RadarLayer[] = ['precip', 'echotop', 'hail'];
 const LAYER_BUTTONS: { id: RadarLayer; label: string; icon?: string; tip: string }[] = [
-    { id: 'precip', label: 'Precipitation', icon: 'pi pi-chart-bar', tip: 'Measured precipitation in mm per hour. Click the map for the value' },
-    { id: 'echotop', label: 'Echo top', icon: 'pi pi-arrow-up', tip: 'Height of the top of the showers in km: a high top means a thunderstorm tower. Click the map for the value' },
-    { id: 'hail', label: 'Hail', icon: 'pi pi-cloud', tip: 'Probability of hail in %. Click the map for the value' }
+    { id: 'precip', label: 'Precipitation', icon: 'bar_chart', tip: 'Measured precipitation in mm per hour. Click the map for the value' },
+    { id: 'echotop', label: 'Echo top', icon: 'arrow_upward', tip: 'Height of the top of the showers in km: a high top means a thunderstorm tower. Click the map for the value' },
+    { id: 'hail', label: 'Hail', icon: 'cloud', tip: 'Probability of hail in %. Click the map for the value' }
 ];
 
 interface GridFrameData {

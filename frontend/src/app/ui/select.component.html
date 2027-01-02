@@ -9,9 +9,9 @@
     }
   </span>
   @if (clearable() && hasValue && !disabled) {
-    <i class="pi pi-times clear" aria-label="Wissen" (click)="clear($event)"></i>
+    <mat-icon class="clear" aria-hidden="false" aria-label="Wissen" (click)="clear($event)">close</mat-icon>
   }
-  <i class="pi pi-chevron-down arrow"></i>
+  <mat-icon class="arrow">keyboard_arrow_down</mat-icon>
 </div>
 
 <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open"
@@ -21,7 +21,7 @@
     @if (filter()) {
       <div class="search">
         <input #search type="text" autocomplete="off" aria-label="Zoeken" [value]="query" (input)="filtered(search.value)" (keydown)="onKey($event)">
-        <i class="pi pi-search"></i>
+        <mat-icon>search</mat-icon>
       </div>
     }
     <ul #list class="list" role="listbox">

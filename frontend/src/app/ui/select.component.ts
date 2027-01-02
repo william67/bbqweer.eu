@@ -1,3 +1,4 @@
+import { MatIcon } from '@angular/material/icon';
 import { CdkOverlayOrigin, ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, TemplateRef, ViewChild, booleanAttribute, contentChild, forwardRef, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
@@ -15,7 +16,7 @@ const POSITIONS: ConnectedPosition[] = [
 @Component({
     selector: 'app-select',
     standalone: true,
-    imports: [NgTemplateOutlet, OverlayModule],
+    imports: [MatIcon, NgTemplateOutlet, OverlayModule],
     templateUrl: './select.component.html',
     styleUrls: ['./select.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,

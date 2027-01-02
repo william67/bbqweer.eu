@@ -7,7 +7,7 @@
         <h5 class="m-0">Weersverwachting (10 dagen)</h5>
         <div class="flex gap-2 align-items-center">
           <span class="text-color-secondary" style="font-size:0.9rem">{{ selectedLocation.label }}</span>
-          <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openMapDialog()"><i class="pi pi-map-marker"></i> Locatie op kaart</button>
+          <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openMapDialog()"><mat-icon>location_on</mat-icon> Locatie op kaart</button>
         </div>
       </div>
 
@@ -17,7 +17,7 @@
 
       @if (loading) {
         <div class="flex justify-content-center p-4">
-          <i class="pi pi-spin pi-spinner text-3xl text-color-secondary"></i>
+          <mat-icon class="spin text-3xl text-color-secondary">progress_activity</mat-icon>
         </div>
       }
 
@@ -112,8 +112,8 @@
   </div>
 
   <ng-container ngProjectAs="[app-footer]">
-    <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><i class="pi pi-times"></i> Annuleren</button>
-    <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
+    <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><mat-icon>close</mat-icon> Annuleren</button>
+    <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>
 
 </app-dialog>

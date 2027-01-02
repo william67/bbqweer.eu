@@ -1,3 +1,4 @@
+import { MatIcon } from '@angular/material/icon';
 import { OverlayModule, ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, ElementRef, ViewChild, booleanAttribute, input, model, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,16 +18,16 @@ const POSITIONS: ConnectedPosition[] = [
 @Component({
     selector: 'app-date-picker',
     standalone: true,
-    imports: [CalendarComponent, MatButtonModule, MatInputModule, OverlayModule],
+    imports: [MatIcon, CalendarComponent, MatButtonModule, MatInputModule, OverlayModule],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <mat-form-field cdkOverlayOrigin #origin="cdkOverlayOrigin">
             <input #field matInput autocomplete="off" [value]="text()" [readonly]="readonly()" [placeholder]="placeholder()"
                    (click)="readonly() && open.set(true)" (change)="typed()" />
             @if (clearable() && value()) {
-              <button matIconSuffix matButton type="button" class="btn-secondary btn-sm btn-icon" aria-label="Wissen" (click)="value.set(null)"><i class="pi pi-times"></i></button>
+              <button matIconSuffix matButton type="button" class="btn-secondary btn-sm btn-icon" aria-label="Wissen" (click)="value.set(null)"><mat-icon>close</mat-icon></button>
             }
-            <button matIconSuffix matButton type="button" class="btn-secondary btn-sm btn-icon" aria-label="Kalender openen" (click)="open.set(!open())"><i class="pi pi-calendar"></i></button>
+            <button matIconSuffix matButton type="button" class="btn-secondary btn-sm btn-icon" aria-label="Kalender openen" (click)="open.set(!open())"><mat-icon>calendar_month</mat-icon></button>
         </mat-form-field>
 
         <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open()"

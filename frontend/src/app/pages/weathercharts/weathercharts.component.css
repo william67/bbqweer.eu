@@ -64,7 +64,7 @@
     line-height: 1;
     outline: none;                                   /* no dark focus border after a click; the keyboard ring is below */
 }
-.wc-nav i { font-size: 1rem; line-height: 1; }
+.wc-nav mat-icon { font-size: 1.4rem; }
 .wc-nav:focus-visible { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35); }
 .wc-nav:hover:not(:disabled) { background: #e0e7ff; border-color: #6366f1; }
 .wc-nav:disabled { opacity: 0.35; cursor: default; }

@@ -1,3 +1,4 @@
+import { MatIcon } from '@angular/material/icon';
 import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectComponent } from './select.component';
@@ -8,16 +9,16 @@ const LINKS = 5;
 @Component({
     selector: 'app-paginator',
     standalone: true,
-    imports: [FormsModule, SelectComponent],
+    imports: [MatIcon, FormsModule, SelectComponent],
     template: `
         <span class="report">Showing {{ from() }} to {{ to() }} of {{ length() }} entries</span>
-        <button type="button" aria-label="Eerste pagina" [disabled]="page() === 0" (click)="go(0)"><i class="pi pi-angle-double-left"></i></button>
-        <button type="button" aria-label="Vorige pagina" [disabled]="page() === 0" (click)="go(page() - 1)"><i class="pi pi-angle-left"></i></button>
+        <button type="button" aria-label="Eerste pagina" [disabled]="page() === 0" (click)="go(0)"><mat-icon>keyboard_double_arrow_left</mat-icon></button>
+        <button type="button" aria-label="Vorige pagina" [disabled]="page() === 0" (click)="go(page() - 1)"><mat-icon>chevron_left</mat-icon></button>
         @for (p of links(); track p) {
           <button type="button" [class.current]="p === page()" [attr.aria-current]="p === page() ? 'page' : null" (click)="go(p)">{{ p + 1 }}</button>
         }
-        <button type="button" aria-label="Volgende pagina" [disabled]="page() >= pages() - 1" (click)="go(page() + 1)"><i class="pi pi-angle-right"></i></button>
-        <button type="button" aria-label="Laatste pagina" [disabled]="page() >= pages() - 1" (click)="go(pages() - 1)"><i class="pi pi-angle-double-right"></i></button>
+        <button type="button" aria-label="Volgende pagina" [disabled]="page() >= pages() - 1" (click)="go(page() + 1)"><mat-icon>chevron_right</mat-icon></button>
+        <button type="button" aria-label="Laatste pagina" [disabled]="page() >= pages() - 1" (click)="go(pages() - 1)"><mat-icon>keyboard_double_arrow_right</mat-icon></button>
         <app-select [options]="sizeOptions()" [ngModel]="pageSize()" (changed)="sizeChange.emit($event)"></app-select>`,
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`

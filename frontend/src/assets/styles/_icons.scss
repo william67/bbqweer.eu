@@ -1,0 +1,42 @@
+// Material Symbols (Apache 2.0, Google): <mat-icon>name</mat-icon>.
+// The font holds only the icons in scripts/fetch-icons.mjs; another name shows as plain text.
+@font-face {
+    font-family: 'Material Symbols Outlined';
+    font-style: normal;
+    font-weight: 300;
+    font-display: block;   // never the icon name as text while the font loads
+    src: url('../fonts/material-symbols.woff2') format('woff2');
+}
+
+// "html" so that this wins from Material's own 24px; a class on the icon or its parent wins from this
+html .mat-icon {
+    font-family: 'Material Symbols Outlined';
+    font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    white-space: nowrap;
+    flex: none;
+    font-size: 1.4rem;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    vertical-align: middle;
+    opacity: 0.75;   // a bit greyer than the text next to it, in any colour
+}
+
+// in a button: sized to its text, and the same space to the text as between other parts
+html .mat-mdc-button-base > .mat-icon {
+    font-size: 1.3em;
+    width: 1em;
+    height: 1em;
+    margin: 0 0.5rem 0 0;
+}
+html .mat-mdc-button-base.btn-icon > .mat-icon { margin: 0; }
+
+// the search icon of a form field: Material's padding would make the field higher
+html .mat-mdc-form-field-icon-prefix > .mat-icon { padding-block: 0; }
+
+.mat-icon.spin { animation: icon-spin 1s linear infinite; }
+
+@keyframes icon-spin {
+    to { transform: rotate(360deg); }
+}

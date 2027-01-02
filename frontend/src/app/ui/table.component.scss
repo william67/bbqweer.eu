@@ -44,7 +44,7 @@ th ::ng-deep .mat-sort-header-container { border-bottom: 0 !important; }
 
 .sort {
     margin-left: 0.4rem;
-    font-size: 0.875rem;
+    font-size: 1.2rem;
     color: var(--p-surface-500);
 }
 th.sorted .sort { color: var(--p-primary-700); }
@@ -53,7 +53,7 @@ th.sorted .sort { color: var(--p-primary-700); }
     position: absolute;
     top: 4px;
     right: 4px;
-    font-size: 0.6rem;
+    font-size: 0.85rem;
     opacity: 0.4;
     cursor: pointer;
 }

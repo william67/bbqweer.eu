@@ -94,7 +94,7 @@
     line-height: 1;
     outline: none;                                   /* no dark focus border after a click; the keyboard ring is below */
 }
-.rr-nav i { font-size: 1rem; line-height: 1; }
+.rr-nav mat-icon { font-size: 1.4rem; }
 .rr-nav:focus-visible { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35); }
 .rr-nav:hover:not(:disabled) { background: #e0e7ff; border-color: #6366f1; }
 .rr-nav:disabled { opacity: 0.35; cursor: default; }
@@ -149,7 +149,7 @@
 
 .radar-spinner {
     color: #6b7280;
-    font-size: 0.9rem;
+    font-size: 1.25rem;
 }
 
 .radar-row {

@@ -5,7 +5,7 @@
   <div class="toolbar-container">
     @if (authService.isLoggedIn) {
       <app-area-manager [map]="map" [areasService]="areasService" [showIncidentCount]="true" (incidentClick)="showAreaIncidents($event)"></app-area-manager>
-      <button matButton="filled" type="button" class="btn-secondary" (click)="sendTestMessage()"><i class="pi pi-send"></i> Test bericht</button>
+      <button matButton="filled" type="button" class="btn-secondary" (click)="sendTestMessage()"><mat-icon>send</mat-icon> Test bericht</button>
     }
   </div>
 
@@ -49,7 +49,7 @@
         </app-simple-table>
       
       <ng-container ngProjectAs="[app-footer]">
-        <button matButton type="button" (click)="closeAreaIncidentsDialog()"><i class="pi pi-arrow-left"></i> Terug</button>
+        <button matButton type="button" (click)="closeAreaIncidentsDialog()"><mat-icon>arrow_back</mat-icon> Terug</button>
       </ng-container>
     </app-dialog>
     }

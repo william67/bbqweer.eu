@@ -1,7 +1,7 @@
 <app-dialog [(visible)]="visible" [modal]="true" width="1400px" [closable]="true" (hidden)="close()">
     <div app-header class="flex align-items-center justify-content-between w-full pr-2">
             <span class="app-dialog-title">Taakstatus</span>
-            <button matButton type="button" class="btn-secondary" (click)="sendTestMessage()"><i class="pi pi-send"></i> Test bericht</button>
+            <button matButton type="button" class="btn-secondary" (click)="sendTestMessage()"><mat-icon>send</mat-icon> Test bericht</button>
         </div>
 
     <app-simple-table [rows]="tasks" gridlines empty="Geen taken gevonden">
@@ -51,7 +51,7 @@
                 <td><small class="text-color-secondary">{{ t.lastMessage }}</small></td>
                 <td>
                     @if (hasHistory(t.taskCode)) {
-                        <button matButton type="button" class="btn-secondary btn-sm btn-icon" matTooltipPosition="right" matTooltip="Historie van de runs" (click)="openRuns(t.taskCode)"><i class="pi pi-history"></i></button>
+                        <button matButton type="button" class="btn-secondary btn-sm btn-icon" matTooltipPosition="right" matTooltip="Historie van de runs" (click)="openRuns(t.taskCode)"><mat-icon>history</mat-icon></button>
                     }
                 </td>
             </tr>

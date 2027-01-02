@@ -49,15 +49,15 @@ export class AppLoginComponent implements OnInit, OnDestroy {
     private buildMenu() {
         if (this.authService.isLoggedIn) {
             this.menuItems = [
-                { label: 'Edit Profile', icon: 'pi pi-user-edit', command: () => this.openEditProfileDialog() },
-                { label: 'Taakstatus', icon: 'pi pi-server', command: () => this.serverTasksDialog.open() },
-                { label: 'Downloads', icon: 'pi pi-download', command: () => this.router.navigate(['/downloads']) },
+                { label: 'Edit Profile', icon: 'manage_accounts', command: () => this.openEditProfileDialog() },
+                { label: 'Taakstatus', icon: 'dns', command: () => this.serverTasksDialog.open() },
+                { label: 'Downloads', icon: 'download', command: () => this.router.navigate(['/downloads']) },
                 { separator: true },
-                { label: 'Logout', icon: 'pi pi-power-off', command: () => this.logout() }
+                { label: 'Logout', icon: 'power_settings_new', command: () => this.logout() }
             ];
         } else {
             this.menuItems = [
-                { label: 'Login', icon: 'pi pi-sign-in', command: () => this.openLoginDialog() }
+                { label: 'Login', icon: 'login', command: () => this.openLoginDialog() }
             ];
         }
     }

@@ -19,7 +19,7 @@
   @if (showPasses) {
     <div style="position:absolute; inset:0; background:#0a0c1a; z-index:25; display:flex; flex-direction:column; font-family:monospace; font-size:12px;">
       <div class="passes-head" style="padding:8px 12px; border-bottom:1px solid #2a3050; color:#8a9bcc; display:flex; align-items:center; gap:10px; flex-shrink:0;">
-        <button matButton type="button" class="btn-secondary btn-sm" (click)="showPasses = false"><i class="pi pi-arrow-left"></i> Planetarium</button>
+        <button matButton type="button" class="btn-secondary btn-sm" (click)="showPasses = false"><mat-icon>arrow_back</mat-icon> Planetarium</button>
         <app-select [options]="passSatOptions" [(ngModel)]="passFilterSatnum" optionLabel="label" optionValue="value" filter placeholder="All satellites" class="pass-select">
         </app-select>
         <app-select [options]="passHoursOptions" [(ngModel)]="passHours" optionLabel="label" optionValue="value" (changed)="recomputePasses()" class="pass-select">
@@ -106,19 +106,19 @@
   @if (loading) {
     <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
                 background:#08081a;">
-      <i class="pi pi-spin pi-spinner text-4xl" style="color:#4a5580"></i>
+      <mat-icon class="spin text-4xl" style="color:#4a5580">progress_activity</mat-icon>
     </div>
   }
 
   <!-- Controls (top-left, no sidebar offset) -->
   <div class="pl-controls" style="position:fixed; top:calc(4rem + 10px); left:16px; display:flex; gap:8px; align-items:center; z-index:10;">
-    <button [matButton]="viewMode !== 'dome' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('dome')"><i class="pi pi-circle"></i> Dome</button>
-    <button [matButton]="viewMode !== 'horizon' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('horizon')"><i class="pi pi-map"></i> Horizon</button>
-    <button [matButton]="!isActualTime ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setActualTime()"><i class="pi pi-clock"></i> Actual</button>
-    <button [matButton]="!showSatList ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="showSatList = !showSatList"><i class="pi pi-table"></i> Satellites</button>
-    <button [matButton]="!showPasses ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="openPasses()"><i class="pi pi-calendar"></i> Passes</button>
-    <button matButton="outlined" type="button" class="btn-sm" (click)="openMapDialog()"><i class="pi pi-map-marker"></i> Locatie</button>
-    <button matButton="outlined" type="button" class="btn-sm" (click)="saveView()"><i class="pi pi-bookmark"></i> Sla weergave op</button>
+    <button [matButton]="viewMode !== 'dome' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('dome')"><mat-icon>circle</mat-icon> Dome</button>
+    <button [matButton]="viewMode !== 'horizon' ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setViewMode('horizon')"><mat-icon>map</mat-icon> Horizon</button>
+    <button [matButton]="!isActualTime ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="setActualTime()"><mat-icon>schedule</mat-icon> Actual</button>
+    <button [matButton]="!showSatList ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="showSatList = !showSatList"><mat-icon>table</mat-icon> Satellites</button>
+    <button [matButton]="!showPasses ? 'outlined' : 'filled'" type="button" class="btn-sm" (click)="openPasses()"><mat-icon>calendar_month</mat-icon> Passes</button>
+    <button matButton="outlined" type="button" class="btn-sm" (click)="openMapDialog()"><mat-icon>location_on</mat-icon> Locatie</button>
+    <button matButton="outlined" type="button" class="btn-sm" (click)="saveView()"><mat-icon>bookmark</mat-icon> Sla weergave op</button>
     @if (locationLabel) {
       <span style="color:#8a9bcc; font-size:11px; font-family:monospace;">{{ locationLabel }}</span>
     }
@@ -154,8 +154,8 @@
   </div>
 
   <ng-container ngProjectAs="[app-footer]">
-    <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><i class="pi pi-times"></i> Annuleren</button>
-    <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
+    <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><mat-icon>close</mat-icon> Annuleren</button>
+    <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>
 </app-dialog>
 

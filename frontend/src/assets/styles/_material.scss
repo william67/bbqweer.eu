@@ -65,7 +65,6 @@ html {
         align-items: center;
         gap: 0.5rem;
     }
-    .pi { font-size: 0.875em; }
 
     &.btn-secondary {
         --btn-color: var(--p-surface-500);
@@ -192,5 +191,7 @@ app-date-picker {
 
     .mat-mdc-menu-item { min-height: 36px; }
     .mat-mdc-menu-item-text { display: flex; align-items: center; gap: 0.5rem; }
-    .pi { color: var(--p-surface-500); }
+    --mat-menu-item-icon-size: 1.25rem;
+    --mat-menu-item-spacing: 0.5rem;
+    --mat-menu-item-icon-color: var(--p-surface-500);
 }

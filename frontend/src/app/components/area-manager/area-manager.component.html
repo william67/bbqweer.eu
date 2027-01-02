@@ -1,17 +1,17 @@
-<button matButton="filled" type="button" (click)="showAreasListDialog()"><i class="pi pi-list"></i> Gebieden</button>
+<button matButton="filled" type="button" (click)="showAreasListDialog()"><mat-icon>list</mat-icon> Gebieden</button>
 @if (!areaEditMode) {
-  <button matButton="filled" type="button" class="btn-secondary" (click)="startDrawMode()"><i class="pi pi-pencil"></i> Gebied tekenen</button>
+  <button matButton="filled" type="button" class="btn-secondary" (click)="startDrawMode()"><mat-icon>edit</mat-icon> Gebied tekenen</button>
 }
 @if (areaEditMode) {
-  <button matButton="filled" type="button" class="btn-success" [disabled]="areaEditPoints.length < 3" (click)="finishAreaEdit()"><i class="pi pi-check"></i> {{ areaEditIsNew ? 'Klaar (' + areaEditPoints.length + ' pt)' : 'Vorm opslaan' }}</button>
-  <button matButton="filled" type="button" class="btn-secondary" [disabled]="areaEditPoints.length === 0" (click)="undoLastAreaEditPoint()"><i class="pi pi-undo"></i> Ongedaan maken</button>
-  <button matButton="filled" type="button" class="btn-danger" (click)="cancelAreaEdit()"><i class="pi pi-times"></i> {{ areaEditIsNew ? 'Annuleren' : 'Reshape annuleren' }}</button>
+  <button matButton="filled" type="button" class="btn-success" [disabled]="areaEditPoints.length < 3" (click)="finishAreaEdit()"><mat-icon>check</mat-icon> {{ areaEditIsNew ? 'Klaar (' + areaEditPoints.length + ' pt)' : 'Vorm opslaan' }}</button>
+  <button matButton="filled" type="button" class="btn-secondary" [disabled]="areaEditPoints.length === 0" (click)="undoLastAreaEditPoint()"><mat-icon>undo</mat-icon> Ongedaan maken</button>
+  <button matButton="filled" type="button" class="btn-danger" (click)="cancelAreaEdit()"><mat-icon>close</mat-icon> {{ areaEditIsNew ? 'Annuleren' : 'Reshape annuleren' }}</button>
 }
 
 <!-- Areas list dialog -->
 <app-dialog [(visible)]="areasListDialogVisible" width="380px" height="650px" top="135px" left="245px" header="Gebieden" styleClass="areas-list-dialog form-fluid">
   
-    <mat-form-field class="w-full block mt-4 mb-4"><i matIconPrefix class="pi pi-search pl-3 pr-2"></i><input matInput type="text" (input)="onGlobalFilter($event)" placeholder="Zoeken..." /></mat-form-field>
+    <mat-form-field class="w-full block mt-4 mb-4"><mat-icon matIconPrefix class="pl-3 pr-2">search</mat-icon><input matInput type="text" (input)="onGlobalFilter($event)" placeholder="Zoeken..." /></mat-form-field>
     @if (showIncidentCount && allAreas[0]?.lastCalculatedAt) {
       <div class="text-sm text-color-secondary mb-2">Laatst berekend: {{ allAreas[0].lastCalculatedAt | date:'HH:mm:ss' }}</div>
     }
@@ -91,8 +91,8 @@
     }
   
   <ng-container ngProjectAs="[app-footer]">
-    <button matButton type="button" (click)="editAreaDialogVisible = false"><i class="pi pi-times"></i> Annuleren</button>
-    <button matButton type="button" [disabled]="(!editAreaName) || savingEditArea" (click)="saveAreaEdit()">@if (savingEditArea) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
+    <button matButton type="button" (click)="editAreaDialogVisible = false"><mat-icon>close</mat-icon> Annuleren</button>
+    <button matButton type="button" [disabled]="(!editAreaName) || savingEditArea" (click)="saveAreaEdit()">@if (savingEditArea) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>
 </app-dialog>
 
@@ -116,7 +116,7 @@
     </div>
   
   <ng-container ngProjectAs="[app-footer]">
-    <button matButton type="button" (click)="cancelAreaDialog()"><i class="pi pi-times"></i> Annuleren</button>
-    <button matButton type="button" [disabled]="(!newAreaName) || savingArea" (click)="saveArea()">@if (savingArea) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
+    <button matButton type="button" (click)="cancelAreaDialog()"><mat-icon>close</mat-icon> Annuleren</button>
+    <button matButton type="button" [disabled]="(!newAreaName) || savingArea" (click)="saveArea()">@if (savingArea) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>
 </app-dialog>

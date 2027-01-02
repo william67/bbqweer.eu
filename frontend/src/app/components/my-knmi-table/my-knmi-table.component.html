@@ -34,7 +34,7 @@
         }
     </div>
     <ng-container ngProjectAs="[app-footer]">
-        <button matButton="filled" type="button" class="btn-secondary" (click)="editDialogVisible=false"><i class="pi pi-times"></i> Annuleren</button>
-        <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditMapping()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-save"></i>} Opslaan</button>
+        <button matButton="filled" type="button" class="btn-secondary" (click)="editDialogVisible=false"><mat-icon>close</mat-icon> Annuleren</button>
+        <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditMapping()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>save</mat-icon>} Opslaan</button>
     </ng-container>
 </app-dialog>

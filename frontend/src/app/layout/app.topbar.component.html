@@ -6,42 +6,42 @@
     </div>
     <div class="topbar-nav" [class.open]="menuOpen" (click)="menuOpen = false">
         <a class="topbar-nav-link" [routerLink]="['/bbq']" routerLinkActive="active">
-            <i class="pi pi-home mr-2"></i>BBQ-weer
+            <mat-icon class="mr-2">home</mat-icon>BBQ-weer
         </a>
         <a class="topbar-nav-link" [routerLink]="['/forecast']" routerLinkActive="active">
-            <i class="pi pi-sun mr-2"></i>Verwachting
+            <mat-icon class="mr-2">sunny</mat-icon>Verwachting
         </a>
         <a class="topbar-nav-link" [routerLink]="['/weathercharts']" routerLinkActive="active">
-            <i class="pi pi-map mr-2"></i>Weerkaarten
+            <mat-icon class="mr-2">map</mat-icon>Weerkaarten
         </a>
         <a class="topbar-nav-link" [routerLink]="['/rainradar']" routerLinkActive="active">
-            <i class="pi pi-cloud mr-2"></i>Regenradar
+            <mat-icon class="mr-2">cloud</mat-icon>Regenradar
         </a>
         <a class="topbar-nav-link" [routerLink]="['/planetarium']" routerLinkActive="active">
-            <i class="pi pi-star mr-2"></i>Planetarium
+            <mat-icon class="mr-2">star</mat-icon>Planetarium
         </a>
         <a class="topbar-nav-link" [routerLink]="['/energy-prices']" routerLinkActive="active">
-            <i class="pi pi-bolt mr-2"></i>Energieprijzen
+            <mat-icon class="mr-2">bolt</mat-icon>Energieprijzen
         </a>
         <a class="topbar-nav-link" [routerLink]="['/solar']" routerLinkActive="active">
-            <i class="pi pi-sun mr-2"></i>Zonne-energie
+            <mat-icon class="mr-2">sunny</mat-icon>Zonne-energie
         </a>
         <a class="topbar-nav-link" [routerLink]="['/lightning']" routerLinkActive="active">
-            <i class="pi pi-bolt mr-2"></i>Bliksem
+            <mat-icon class="mr-2">bolt</mat-icon>Bliksem
             <span class="lightning-index-badge"
                 matTooltip="Central Europe bliksem-index: totaal aantal strikes laatste 10 minuten / aantal actieve strikes laatste 30 seconden"
                 matTooltipPosition="below">{{ lightningTotal }} / {{ lightningActive }}</span>
         </a>
         <a class="topbar-nav-link" [routerLink]="['/knmidata']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-            <i class="pi pi-chart-bar mr-2"></i>KNMI Data
+            <mat-icon class="mr-2">bar_chart</mat-icon>KNMI Data
         </a>
         <a class="topbar-nav-link" [routerLink]="['/file-alerts']" routerLinkActive="active">
-            <i class="pi pi-car mr-2"></i>Filemeldingen
+            <mat-icon class="mr-2">directions_car</mat-icon>Filemeldingen
         </a>
     </div>
     <app-login></app-login>
     <button type="button" class="nav-toggle" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Menu">
-        <i class="pi" [class.pi-bars]="!menuOpen" [class.pi-times]="menuOpen"></i>
+        <mat-icon>{{ menuOpen ? 'close' : 'menu' }}</mat-icon>
     </button>
     @if (menuOpen) {
         <div class="nav-backdrop" (click)="menuOpen = false"></div>

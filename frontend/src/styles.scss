@@ -7,6 +7,7 @@ $gutter: 1rem;
 @use "assets/styles/tokens";
 @use "assets/styles/material";
 @use "assets/styles/tables";
+@use "assets/styles/icons";
 
 /* Layout */
 @use "assets/layout/scss/layout.scss";
@@ -14,16 +15,9 @@ $gutter: 1rem;
 /* Custom global styles */
 @use "assets/styles/global-custom-styles.scss" as *;
 
-/* PrimeIcons (icon font) */
-@import "../node_modules/primeicons/primeicons.css";
-
 /* Base rules every element needs */
 *,
 ::before,
 ::after {
     box-sizing: border-box;
-}
-
-.pi {
-    font-size: 1rem;
 }

@@ -139,7 +139,7 @@ Progress is tracked in the `server-tasks` table (`knmidata-sync`, `satellites-sy
 ## Frontend
 
 - Angular 22, NgModule-based (not standalone for pages)
-- Angular Material with own UI components in `src/app/ui/` (dialog, select, date picker, tables, toasts); own utility classes (`assets/styles/_utilities.scss`) for layout, PrimeIcons for icons
+- Angular Material with own UI components in `src/app/ui/` (dialog, select, date picker, tables, toasts); own utility classes (`assets/styles/_utilities.scss`) for layout, Material Symbols (`<mat-icon>`) for icons
 - Hash routing (`/#/knmidata`, `/#/planetarium`)
 - Two lazy-loaded modules: `KnmiDataModule`, `PlanetariumModule`
 - Charts: Chart.js (own `app-chart`)

@@ -1,3 +1,4 @@
+import { MatIcon } from '@angular/material/icon';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ToastService } from './toast.service';
 
@@ -5,15 +6,16 @@ import { ToastService } from './toast.service';
 @Component({
     selector: 'app-toasts',
     standalone: true,
+    imports: [MatIcon],
     template: `
         @for (toast of service.toasts(); track toast.id) {
           <div class="toast" [class]="toast.severity" role="status">
-            <i class="pi icon" [class]="icons[toast.severity]"></i>
+            <mat-icon class="icon">{{ icons[toast.severity] }}</mat-icon>
             <div class="text">
               <div class="summary">{{ toast.summary }}</div>
               <div class="detail">{{ toast.detail }}</div>
             </div>
-            <button type="button" aria-label="Sluiten" (click)="service.remove(toast.id)"><i class="pi pi-times"></i></button>
+            <button type="button" aria-label="Sluiten" (click)="service.remove(toast.id)"><mat-icon>close</mat-icon></button>
           </div>
         }`,
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -25,7 +27,7 @@ import { ToastService } from './toast.service';
         .error   { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
         .warn    { color: #ca8a04; background: #fefce8; border-color: #fef08a; }
         .info    { color: #2563eb; background: #eff6ff; border-color: #bfdbfe; }
-        .icon { font-size: 1.125rem; margin-top: 0.1rem; }
+        .icon { font-size: 1.5rem; margin-top: 0.1rem; }
         .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         .summary { font-weight: 600; }
         .detail { color: var(--p-surface-700); font-size: 0.875rem; margin-top: 0.25rem; }
@@ -35,6 +37,6 @@ import { ToastService } from './toast.service';
 export class ToastsComponent {
     readonly service = inject(ToastService);
     readonly icons: Record<string, string> = {
-        success: 'pi-check-circle', error: 'pi-times-circle', warn: 'pi-exclamation-triangle', info: 'pi-info-circle',
+        success: 'check_circle', error: 'cancel', warn: 'warning', info: 'info',
     };
 }

@@ -66,7 +66,7 @@
 
         &:focus { border-color: var(--p-primary-500); }
     }
-    i { position: absolute; right: 1.25rem; top: 50%; margin-top: -0.35rem; color: var(--p-surface-400); }
+    mat-icon { position: absolute; right: 1.25rem; top: 50%; margin-top: -0.55rem; color: var(--p-surface-400); }
 }
 
 .list {

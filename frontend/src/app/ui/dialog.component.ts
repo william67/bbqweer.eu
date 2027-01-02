@@ -1,3 +1,4 @@
+import { MatIcon } from '@angular/material/icon';
 import { A11yModule } from '@angular/cdk/a11y';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { hasModifierKey } from '@angular/cdk/keycodes';
@@ -17,7 +18,7 @@ let nextId = 0;
 @Component({
     selector: 'app-dialog',
     standalone: true,
-    imports: [A11yModule, DragDropModule, MatButtonModule],
+    imports: [MatIcon, A11yModule, DragDropModule, MatButtonModule],
     templateUrl: './dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./dialog.component.scss'],

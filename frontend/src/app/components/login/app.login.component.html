@@ -4,14 +4,14 @@
         @if (item.separator) {
           <mat-divider></mat-divider>
         } @else {
-          <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()"><i [class]="item.icon"></i><span>{{ item.label }}</span></button>
+          <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()"><mat-icon>{{ item.icon }}</mat-icon><span>{{ item.label }}</span></button>
         }
       }
     </mat-menu>
     <a class="cursor-pointer flex align-items-center topbar-login-link" tabindex="0" [matMenuTriggerFor]="menu">
-        <i class="pi pi-user"></i>
+        <mat-icon>person</mat-icon>
         <span class="profile-name ml-2">{{ authService.firstName }}</span>
-        <i class="pi pi-chevron-down ml-1 text-sm"></i>
+        <mat-icon class="ml-1 text-sm">keyboard_arrow_down</mat-icon>
     </a>
 </div>
 
@@ -28,8 +28,8 @@
         </div>
     
     <ng-container ngProjectAs="[app-footer]">
-        <button matButton type="button" (click)="loginDialogVisible = false"><i class="pi pi-times"></i> Cancel</button>
-        <button matButton="filled" type="button" (click)="login()"><i class="pi pi-check"></i> Login</button>
+        <button matButton type="button" (click)="loginDialogVisible = false"><mat-icon>close</mat-icon> Cancel</button>
+        <button matButton="filled" type="button" (click)="login()"><mat-icon>check</mat-icon> Login</button>
     </ng-container>
 </app-dialog>
 
@@ -57,7 +57,7 @@
     
     <ng-container ngProjectAs="[app-footer]">
         <button matButton type="button" class="btn-secondary" (click)="editProfileDialogVisible = false">Cancel</button>
-        <button matButton="filled" type="button" (click)="saveProfile()"><i class="pi pi-check"></i> Save</button>
+        <button matButton="filled" type="button" (click)="saveProfile()"><mat-icon>check</mat-icon> Save</button>
     </ng-container>
 </app-dialog>
 

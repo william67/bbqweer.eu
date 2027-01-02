@@ -8,7 +8,7 @@
             </div>
             <div class="location-header">
                 <span class="location-label-text" *ngIf="locationLabel">{{ locationLabel }}</span>
-                <button matButton="outlined" class="btn-secondary btn-sm" type="button" (click)="openLocationDialog()"><i class="pi pi-map-marker"></i> Locatie op kaart</button>
+                <button matButton="outlined" class="btn-secondary btn-sm" type="button" (click)="openLocationDialog()"><mat-icon>location_on</mat-icon> Locatie op kaart</button>
             </div>
         </div>
     </div>
@@ -24,9 +24,7 @@
 
                 <!-- Inverter header (always visible) -->
                 <div class="inverter-header" (click)="toggleInverter(ii)">
-                    <i class="pi inv-chevron"
-                        [class.pi-chevron-right]="!isInverterExpanded(ii)"
-                        [class.pi-chevron-down]="isInverterExpanded(ii)"></i>
+                    <mat-icon class="inv-chevron">{{ isInverterExpanded(ii) ? 'keyboard_arrow_down' : 'chevron_right' }}</mat-icon>
                     <span class="inv-index">{{ ii + 1 }}</span>
                     <input class="inv-name-input" [(ngModel)]="inv.name" type="text"
                         placeholder="Naam omvormer" (click)="$event.stopPropagation()" />
@@ -41,7 +39,7 @@
                         <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="inv.maxAcW" min="0" max="50000" step="100" suffix=" W" /></mat-form-field>
                     </div>
                     <span class="inv-summary">{{ invTotalPanels(ii) }} panelen &mdash; {{ invTotalWp(ii) | number }} Wp</span>
-                    <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="cfg.inverters.length === 1" (click)="$event.stopPropagation(); removeInverter(ii)" matTooltipPosition="right" matTooltip="Verwijder omvormer"><i class="pi pi-trash"></i></button>
+                    <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="cfg.inverters.length === 1" (click)="$event.stopPropagation(); removeInverter(ii)" matTooltipPosition="right" matTooltip="Verwijder omvormer"><mat-icon>delete</mat-icon></button>
                 </div>
 
                 <!-- Collapsible body -->
@@ -65,10 +63,10 @@
                                     <td>
                                         <div class="stepper">
                                             <button matButton="outlined" type="button" class="btn-secondary btn-icon" aria-label="Minder panelen"
-                                                [disabled]="arr.panels <= 1" (click)="arr.panels = arr.panels - 1"><i class="pi pi-chevron-down"></i></button>
+                                                [disabled]="arr.panels <= 1" (click)="arr.panels = arr.panels - 1"><mat-icon>keyboard_arrow_down</mat-icon></button>
                                             <mat-form-field class="num-field"><input matInput type="text" appNumber [(ngModel)]="arr.panels" min="1" max="200" /></mat-form-field>
                                             <button matButton="outlined" type="button" class="btn-secondary btn-icon" aria-label="Meer panelen"
-                                                [disabled]="arr.panels >= 200" (click)="arr.panels = arr.panels + 1"><i class="pi pi-chevron-up"></i></button>
+                                                [disabled]="arr.panels >= 200" (click)="arr.panels = arr.panels + 1"><mat-icon>keyboard_arrow_up</mat-icon></button>
                                         </div>
                                     </td>
                                     <td>
@@ -82,26 +80,26 @@
                                     </td>
                                     <td class="td-total">{{ arr.panels * arr.wp | number }} Wp</td>
                                     <td class="td-remove">
-                                        <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="inv.arrays.length === 1" (click)="removeArray(ii, ai)" matTooltipPosition="right" matTooltip="Verwijder array"><i class="pi pi-trash"></i></button>
+                                        <button matButton type="button" class="btn-danger btn-sm btn-icon" [disabled]="inv.arrays.length === 1" (click)="removeArray(ii, ai)" matTooltipPosition="right" matTooltip="Verwijder array"><mat-icon>delete</mat-icon></button>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                     <div class="inv-footer">
-                        <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="addArray(ii)"><i class="pi pi-plus"></i> Array toevoegen</button>
+                        <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="addArray(ii)"><mat-icon>add</mat-icon> Array toevoegen</button>
                     </div>
                 </div>
 
             </div>
 
-            <button matButton="outlined" type="button" class="btn-sm" (click)="addInverter()"><i class="pi pi-plus"></i> Omvormer toevoegen</button>
+            <button matButton="outlined" type="button" class="btn-sm" (click)="addInverter()"><mat-icon>add</mat-icon> Omvormer toevoegen</button>
         </div>
 
         <!-- Loss settings + location (collapsible) -->
         <div class="loss-section">
             <div class="loss-header" (click)="toggleLoss()">
-                <i class="pi" [class.pi-chevron-right]="!lossExpanded" [class.pi-chevron-down]="lossExpanded"></i>
+                <mat-icon>{{ lossExpanded ? 'keyboard_arrow_down' : 'chevron_right' }}</mat-icon>
                 <span>Verliezen</span>
                 <span class="loss-summary">{{ efficiencyPct }} rendement</span>
             </div>
@@ -124,12 +122,12 @@
                 </div>
             </div>
             <div class="inv-footer" *ngIf="lossExpanded">
-                <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="resetLossDefaults()"><i class="pi pi-refresh"></i> Standaard</button>
+                <button matButton="outlined" type="button" class="btn-secondary btn-sm" (click)="resetLossDefaults()"><mat-icon>refresh</mat-icon> Standaard</button>
             </div>
         </div>
 
         <div class="config-actions">
-            <button matButton="filled" type="button" [disabled]="loading" (click)="calculate()">@if (loading) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-sun"></i>} Berekenen</button>
+            <button matButton="filled" type="button" [disabled]="loading" (click)="calculate()">@if (loading) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>sunny</mat-icon>} Berekenen</button>
             <span class="config-hint">{{ totalPanels }} panelen &mdash; {{ totalWp | number }} Wp &mdash; rendement: {{ efficiencyPct }}</span>
         </div>
     </div>
@@ -214,7 +212,7 @@
     <!-- Backtest section -->
     <div class="config-card">
         <div class="loss-header" (click)="toggleBacktest()">
-            <i class="pi" [class.pi-chevron-right]="!backtestExpanded" [class.pi-chevron-down]="backtestExpanded"></i>
+            <mat-icon>{{ backtestExpanded ? 'keyboard_arrow_down' : 'chevron_right' }}</mat-icon>
             <span>Historische backtest</span>
             <span class="loss-summary">Bereken opbrengst op een historische datum met KNMI-data</span>
         </div>
@@ -229,7 +227,7 @@
                     <label>Datum</label>
                     <app-date-picker [value]="backtestDate" [max]="maxBacktestDate" (valueChange)="backtestDate = $event!"></app-date-picker>
                 </div>
-                <button matButton="filled" type="button" [disabled]="backtestLoading" (click)="runBacktest()">@if (backtestLoading) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-history"></i>} Berekenen</button>
+                <button matButton="filled" type="button" [disabled]="backtestLoading" (click)="runBacktest()">@if (backtestLoading) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>history</mat-icon>} Berekenen</button>
             </div>
 
             <div class="loading-state" *ngIf="backtestLoading">
@@ -306,8 +304,8 @@
     </div>
 
     <ng-container ngProjectAs="[app-footer]">
-        <button matButton="filled" type="button" class="btn-secondary" (click)="cancelLocation()"><i class="pi pi-times"></i> Annuleren</button>
-        <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-check"></i>} Opslaan</button>
+        <button matButton="filled" type="button" class="btn-secondary" (click)="cancelLocation()"><mat-icon>close</mat-icon> Annuleren</button>
+        <button matButton="filled" type="button" [disabled]="savingLocation" (click)="saveLocation()">@if (savingLocation) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
     </ng-container>
 
 </app-dialog>

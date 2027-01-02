@@ -7,7 +7,7 @@
       <ng-content select="[app-header]"></ng-content>
       @if (closable()) {
         <button matButton type="button" class="app-dialog-close btn-secondary btn-sm btn-icon" aria-label="Sluiten"
-                (mousedown)="$event.stopPropagation()" (click)="close()"><i class="pi pi-times"></i></button>
+                (mousedown)="$event.stopPropagation()" (click)="close()"><mat-icon>close</mat-icon></button>
       }
     </div>
     <div class="app-dialog-content"><ng-content></ng-content></div>

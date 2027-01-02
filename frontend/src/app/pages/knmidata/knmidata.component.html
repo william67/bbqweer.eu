@@ -6,13 +6,13 @@
       <div class="flex align-items-center justify-content-between mb-3">
         <h5 class="m-0">KNMI Weather Data</h5>
         <div class="flex gap-2">
-          <button [matButton]="outputMode !== 'table' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode === 'table'    ? 'primary' : 'secondary')" (click)="outputMode = 'table'"><i class="pi pi-table"></i> Tabel</button>
-          <button [matButton]="outputMode !== 'chartjs' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode === 'chartjs'  ? 'primary' : 'secondary')" (click)="outputMode = 'chartjs'"><i class="pi pi-chart-line"></i> Chart.js</button>
+          <button [matButton]="outputMode !== 'table' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode === 'table'    ? 'primary' : 'secondary')" (click)="outputMode = 'table'"><mat-icon>table</mat-icon> Tabel</button>
+          <button [matButton]="outputMode !== 'chartjs' ? 'outlined' : 'filled'" type="button" class="btn-sm" [class]="'btn-' + (outputMode === 'chartjs'  ? 'primary' : 'secondary')" (click)="outputMode = 'chartjs'"><mat-icon>show_chart</mat-icon> Chart.js</button>
         </div>
       </div>
 
       <!-- phones only: the selectors fold away to leave room for the output -->
-      <button matButton="filled" type="button" class="filter-toggle btn-secondary btn-sm" (click)="filtersOpen = !filtersOpen"><i class="pi pi-filter"></i> {{ filtersOpen ? 'Filters verbergen' : 'Filters tonen' }}</button>
+      <button matButton="filled" type="button" class="filter-toggle btn-secondary btn-sm" (click)="filtersOpen = !filtersOpen"><mat-icon>filter_alt</mat-icon> {{ filtersOpen ? 'Filters verbergen' : 'Filters tonen' }}</button>
 
       <!-- Dataset + timebase selector -->
       <div class="flex align-items-end gap-3 flex-wrap mb-3 knmi-filters" [class.collapsed]="!filtersOpen">
@@ -61,16 +61,16 @@
         <div style="display:flex;flex-direction:column;margin-left:auto">
           <label class="text-xs text-color-secondary mb-1">&nbsp;</label>
           <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
-            <button matButton="filled" type="button" class="btn-help btn-sm" [disabled]="!rawRows.length" (click)="exportExcel()"><i class="pi pi-upload"></i> Export</button>
-            <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openSettingsDialog()"><i class="pi pi-sliders-h"></i> Standaard instellingen</button>
+            <button matButton="filled" type="button" class="btn-help btn-sm" [disabled]="!rawRows.length" (click)="exportExcel()"><mat-icon>upload</mat-icon> Export</button>
+            <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openSettingsDialog()"><mat-icon>tune</mat-icon> Standaard instellingen</button>
             @if (authService.isLoggedIn) {
-              <button matButton="filled" type="button" class="btn-secondary btn-sm" [matMenuTriggerFor]="adminMenu"><i class="pi pi-cog"></i> Beheer</button>
+              <button matButton="filled" type="button" class="btn-secondary btn-sm" [matMenuTriggerFor]="adminMenu"><mat-icon>settings</mat-icon> Beheer</button>
               <mat-menu #adminMenu="matMenu">
                 @for (item of adminMenuItems; track $index) {
                   @if (item.separator) {
                     <mat-divider></mat-divider>
                   } @else {
-                    <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()"><i [class]="item.icon"></i><span>{{ item.label }}</span></button>
+                    <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()"><mat-icon>{{ item.icon }}</mat-icon><span>{{ item.label }}</span></button>
                   }
                 }
               </mat-menu>
@@ -92,7 +92,7 @@
       <!-- Loading -->
       @if (loading && !rawRows.length) {
         <div class="flex justify-content-center p-4">
-          <i class="pi pi-spin pi-spinner text-3xl text-color-secondary"></i>
+          <mat-icon class="spin text-3xl text-color-secondary">progress_activity</mat-icon>
         </div>
       }
 
@@ -141,7 +141,7 @@
         </div>
         <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="newCategoryVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="(!newCategory.name) || newCategorySaving" (click)="saveNewCategory()">@if (newCategorySaving) {<i class="pi pi-spin pi-spinner"></i>} Aanmaken</button>
+          <button matButton="filled" type="button" [disabled]="(!newCategory.name) || newCategorySaving" (click)="saveNewCategory()">@if (newCategorySaving) {<mat-icon class="spin">progress_activity</mat-icon>} Aanmaken</button>
         </ng-container>
       </app-dialog>
 
@@ -163,7 +163,7 @@
         </div>
         <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editCategoryVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="(!editCategory.name) || editSaving" (click)="saveEditCategory()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
+          <button matButton="filled" type="button" [disabled]="(!editCategory.name) || editSaving" (click)="saveEditCategory()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -194,7 +194,7 @@
         </div>
         <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editDatasetVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="(!editDataset.name) || editSaving" (click)="saveEditDataset()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
+          <button matButton="filled" type="button" [disabled]="(!editDataset.name) || editSaving" (click)="saveEditDataset()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -225,7 +225,7 @@
         </div>
         <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="newDatasetVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="(!newDataset.name) || newDatasetSaving" (click)="saveNewDataset()">@if (newDatasetSaving) {<i class="pi pi-spin pi-spinner"></i>} Aanmaken</button>
+          <button matButton="filled" type="button" [disabled]="(!newDataset.name) || newDatasetSaving" (click)="saveNewDataset()">@if (newDatasetSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Aanmaken</button>
         </ng-container>
       </app-dialog>
 
@@ -251,7 +251,7 @@
             <div class="flex align-items-center justify-content-between">
               <label class="text-sm font-medium">Filters</label>
               @if (!editReportIsNew) {
-                <button matButton type="button" class="btn-secondary btn-sm" matTooltipPosition="right" matTooltip="Laad kolomnamen uit de query" (click)="loadReportColumns()"><i class="pi pi-refresh"></i> Kolommen laden</button>
+                <button matButton type="button" class="btn-secondary btn-sm" matTooltipPosition="right" matTooltip="Laad kolomnamen uit de query" (click)="loadReportColumns()"><mat-icon>refresh</mat-icon> Kolommen laden</button>
               }
             </div>
             <div style="display:grid;grid-template-columns:130px 1fr 90px;gap:0.4rem 0.75rem;align-items:center">
@@ -269,7 +269,7 @@
         </div>
         <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editReportVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditReport()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
+          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditReport()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -278,7 +278,7 @@
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editQueryText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical;white-space:pre"></textarea></mat-form-field>
         <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editQueryVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditQuery()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
+          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditQuery()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -287,7 +287,7 @@
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editDatasetChartjsText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical"></textarea></mat-form-field>
         <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editDatasetChartjsVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditDatasetChartjs()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
+          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditDatasetChartjs()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -296,7 +296,7 @@
         <mat-form-field class="w-full"><textarea matInput [(ngModel)]="editChartjsText" rows="24" style="width:100%;font-family:monospace;font-size:0.82rem;resize:vertical"></textarea></mat-form-field>
         <ng-container ngProjectAs="[app-footer]">
           <button matButton type="button" class="btn-secondary" (click)="editChartjsVisible=false">Annuleren</button>
-          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditChartjs()">@if (editSaving) {<i class="pi pi-spin pi-spinner"></i>} Opslaan</button>
+          <button matButton="filled" type="button" [disabled]="editSaving" (click)="saveEditChartjs()">@if (editSaving) {<mat-icon class="spin">progress_activity</mat-icon>} Opslaan</button>
         </ng-container>
       </app-dialog>
 
@@ -382,6 +382,6 @@
     </div>
     <ng-container ngProjectAs="[app-footer]">
         <button matButton type="button" class="btn-secondary" (click)="settingsDialogVisible = false">Annuleren</button>
-        <button matButton="filled" type="button" (click)="saveSettings()"><i class="pi pi-check"></i> Opslaan</button>
+        <button matButton="filled" type="button" (click)="saveSettings()"><mat-icon>check</mat-icon> Opslaan</button>
     </ng-container>
 </app-dialog>

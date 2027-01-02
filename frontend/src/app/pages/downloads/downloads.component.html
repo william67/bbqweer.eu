@@ -17,7 +17,7 @@
                 <mat-button-toggle [value]="o.value">{{ o.label }}</mat-button-toggle>
               }
             </mat-button-toggle-group>
-            <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="loading" (click)="load()">@if (loading) {<i class="pi pi-spin pi-spinner"></i>} @else {<i class="pi pi-refresh"></i>}</button>
+            <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="loading" (click)="load()">@if (loading) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>refresh</mat-icon>}</button>
           </div>
         }
       </div>

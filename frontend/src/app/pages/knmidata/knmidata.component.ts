@@ -102,20 +102,20 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
         const hasDs  = !!this.selectedDataset;
         const hasRp  = !!this.selectedReport;
         this.adminMenuItems = [
-            { label: 'Nieuwe categorie',  icon: 'pi pi-plus',        command: () => this.openNewCategory() },
-            { label: 'Bewerk categorie',  icon: 'pi pi-pencil',      command: () => this.openEditCategory(),        disabled: !hasCat },
+            { label: 'Nieuwe categorie',  icon: 'add',        command: () => this.openNewCategory() },
+            { label: 'Bewerk categorie',  icon: 'edit',      command: () => this.openEditCategory(),        disabled: !hasCat },
             { separator: true },
-            { label: 'Nieuw dataset',     icon: 'pi pi-plus',        command: () => this.openNewDataset() },
-            { label: 'Edit Dataset',      icon: 'pi pi-pencil',      command: () => this.openEditDataset(),         disabled: !hasDs },
-            { label: 'Edit Chart.js',     icon: 'pi pi-chart-line',  command: () => this.openEditDatasetChartjs(),  disabled: !hasDs },
+            { label: 'Nieuw dataset',     icon: 'add',        command: () => this.openNewDataset() },
+            { label: 'Edit Dataset',      icon: 'edit',      command: () => this.openEditDataset(),         disabled: !hasDs },
+            { label: 'Edit Chart.js',     icon: 'show_chart',  command: () => this.openEditDatasetChartjs(),  disabled: !hasDs },
             { separator: true },
-            { label: 'Nieuw rapport',     icon: 'pi pi-plus',        command: () => this.openNewReport(),           disabled: !hasDs },
-            { label: 'Edit Report',       icon: 'pi pi-pencil',      command: () => this.openEditReport(),          disabled: !hasRp },
-            { label: 'Edit Query',        icon: 'pi pi-database',    command: () => this.openEditQuery(),           disabled: !hasRp },
-            { label: 'Edit Chart.js',     icon: 'pi pi-chart-line',  command: () => this.openEditChartjs(),         disabled: !hasRp },
+            { label: 'Nieuw rapport',     icon: 'add',        command: () => this.openNewReport(),           disabled: !hasDs },
+            { label: 'Edit Report',       icon: 'edit',      command: () => this.openEditReport(),          disabled: !hasRp },
+            { label: 'Edit Query',        icon: 'database',    command: () => this.openEditQuery(),           disabled: !hasRp },
+            { label: 'Edit Chart.js',     icon: 'show_chart',  command: () => this.openEditChartjs(),         disabled: !hasRp },
             { separator: true },
-            { label: 'Save Config',       icon: 'pi pi-download',    command: () => this.saveConfig(),              disabled: !hasDs },
-            { label: 'Load Config',       icon: 'pi pi-folder-open', command: () => this.configFileInput.nativeElement.click() },
+            { label: 'Save Config',       icon: 'download',    command: () => this.saveConfig(),              disabled: !hasDs },
+            { label: 'Load Config',       icon: 'folder_open', command: () => this.configFileInput.nativeElement.click() },
         ];
     }
 

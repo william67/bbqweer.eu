@@ -5,9 +5,9 @@
         <ng-container [matColumnDef]="c.field">
           <th mat-header-cell *matHeaderCellDef mat-sort-header [style.width.%]="share(c)" [class.sorted]="sorting().active === c.field">
             {{ c.header }}
-            <i class="pi sort" [class]="sortIcon(c)"></i>
+            <mat-icon class="sort">{{ sortIcon(c) }}</mat-icon>
             @if (editable()) {
-              <i class="pi pi-pencil edit" title="Edit column mapping" (click)="$event.stopPropagation(); edit.emit(c)"></i>
+              <mat-icon class="edit" aria-hidden="false" title="Edit column mapping" (click)="$event.stopPropagation(); edit.emit(c)">edit</mat-icon>
             }
           </th>
           <td mat-cell *matCellDef="let r">

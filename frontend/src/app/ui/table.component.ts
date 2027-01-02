@@ -1,3 +1,4 @@
+import { MatIcon } from '@angular/material/icon';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { MatSortModule, Sort } from '@angular/material/sort';
@@ -20,7 +21,7 @@ const collator = new Intl.Collator(undefined, { numeric: true });
 @Component({
     selector: 'app-table',
     standalone: true,
-    imports: [DatePipe, DecimalPipe, MatSortModule, MatTableModule, PaginatorComponent],
+    imports: [MatIcon, DatePipe, DecimalPipe, MatSortModule, MatTableModule, PaginatorComponent],
     templateUrl: './table.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./table.component.scss'],
@@ -74,8 +75,8 @@ export class TableComponent {
 
     sortIcon(column: TableColumn): string {
         const { active, direction } = this.sorting();
-        if (active !== column.field || !direction) return 'pi-sort-alt';
-        return direction === 'asc' ? 'pi-sort-amount-up-alt' : 'pi-sort-amount-down';
+        if (active !== column.field || !direction) return 'swap_vert';
+        return direction === 'asc' ? 'arrow_upward' : 'arrow_downward';
     }
 
     share(column: TableColumn): number {
