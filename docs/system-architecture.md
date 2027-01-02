@@ -138,7 +138,7 @@ Progress is tracked in the `server-tasks` table (`knmidata-sync`, `satellites-sy
 
 ## Frontend
 
-- Angular 19, NgModule-based (not standalone for pages)
+- Angular 22, NgModule-based (not standalone for pages)
 - Angular Material with own UI components in `src/app/ui/` (dialog, select, date picker, tables, toasts); PrimeFlex and PrimeIcons for layout and icons
 - Hash routing (`/#/knmidata`, `/#/planetarium`)
 - Two lazy-loaded modules: `KnmiDataModule`, `PlanetariumModule`

@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { EnergyPricesService, PriceRow } from 'src/app/services/energy-prices.service';
 
 @Component({
     selector: 'app-energy-prices',
     templateUrl: './energy-prices.component.html',
     styleUrls: ['./energy-prices.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EnergyPricesComponent implements OnInit {

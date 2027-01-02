@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import * as L from 'leaflet';
 import { WeatherMapsService } from 'src/app/services/weather-maps.service';
@@ -26,6 +26,7 @@ type Layer = 'none' | 'wind' | 'temp' | 'rain';
     selector: 'app-weathercharts',
     templateUrl: './weathercharts.component.html',
     styleUrls: ['./weathercharts.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { MenuItem } from 'src/app/ui/menu-item';
 import { forkJoin, Observable } from 'rxjs';
 import { AuthService } from 'src/app/services/auth.service';
@@ -25,6 +25,7 @@ const FILTER_TYPES = [
     selector: 'app-knmidata',
     templateUrl: './knmidata.component.html',
     styleUrls: ['./knmidata.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class KnmiDataComponent implements OnInit, OnDestroy {

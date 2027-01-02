@@ -1,5 +1,5 @@
 import { UiModule } from 'src/app/ui/ui.module';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import * as L from 'leaflet';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import {
@@ -20,6 +20,7 @@ import {
     selector: 'app-my-map-settings',
     imports: [UiModule],
     templateUrl: './my-map-settings.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-map-settings.component.css']
 })
 export class MyMapSettingsComponent implements OnInit, OnChanges {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import * as L from 'leaflet';
 import { HttpClient } from '@angular/common/http';
 import { ForecastService } from 'src/app/services/forecast.service';
@@ -69,6 +69,7 @@ const FORECAST_CHARTS: Record<string, { label: string; unit: string; bar?: boole
     selector: 'app-forecast',
     templateUrl: './forecast.component.html',
     styleUrls: ['./forecast.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ForecastComponent implements OnInit, OnDestroy {

@@ -14,10 +14,8 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
-    "ignoreDeprecations": "5.0",
-    "baseUrl": "./",
-    "paths": {
-      "src/*": ["src/*"]
+            "paths": {
+      "src/*": ["./src/*"]
     }
   },
   "angularCompilerOptions": {

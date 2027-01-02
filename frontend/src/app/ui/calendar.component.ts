@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { addDays, addMonths, day, sameDay, startOfDay } from './date.util';
 
 const MONTHS = ['Januari', 'Februari', 'Maart', 'April', 'Mei', 'Juni', 'Juli', 'Augustus', 'September', 'Oktober', 'November', 'December'];
@@ -49,6 +49,7 @@ const YEARS_PER_PAGE = 24;
                 </div>
             }
         }`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './calendar.component.scss',
 })
 export class CalendarComponent implements OnInit, AfterViewInit {

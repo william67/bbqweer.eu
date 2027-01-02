@@ -1,6 +1,6 @@
 'use strict';
 
-import { Component, AfterViewInit, OnDestroy, ElementRef, ViewChild, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, ElementRef, ViewChild, HostListener, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { RadarGridService, RadarFrame, RadarFrameInfo, RadarDay } from 'src/app/services/radar-grid.service';
@@ -56,6 +56,7 @@ const DEFAULT_OPACITY = 0.7;
     selector: 'app-rain-radar-map',
     templateUrl: './rainradar.component.html',
     styleUrls: ['./rainradar.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RainRadarMapComponent implements AfterViewInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ChartComponent } from 'src/app/ui/chart.component';
 import { localDateTime } from 'src/app/utils/local-time.util';
@@ -24,6 +24,7 @@ export interface WeatherChartSeries {
             <app-chart [type]="chartType" [data]="chartData" [options]="chartOptions" [plugins]="plugins" style="height:100%"></app-chart>
           </div>
         }`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`.weather-chart-wrapper { position: relative; height: 420px; width: 100%; }`]
 })
 export class MyWeatherChartComponent implements OnChanges {

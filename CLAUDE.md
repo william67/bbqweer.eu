@@ -18,7 +18,7 @@ Running locally and deployed to Hetzner VPS at https://bbqweer.eu (HTTPS, Let's 
 ## Project Structure
 ```
 C:\Apps\bbqweer.eu\
-├── frontend/               — Angular 21, NgModule-based, Angular Material + own UI components, Chart.js
+├── frontend/               — Angular 22, NgModule-based, Angular Material + own UI components, Chart.js
 │   ├── src/app/
 │   │   │   ├── pages/knmidata/ — KnmiDataComponent + ForecastComponent (lazy module)
 │   │   ├── pages/planetarium/ — PlanetariumComponent (lazy module)
@@ -251,7 +251,8 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 ```
 
 ## Angular Setup Notes
-- Angular 21.2, NgModule-based (NOT standalone for pages)
+- Angular 22.3, TypeScript 6, NgModule-based (NOT standalone for pages), Zone.js
+- **Angular 22 makes `OnPush` the default.** All components carry `changeDetection: ChangeDetectionStrategy.Eager` (added by the update); give a new component the same, or drive its template only with signals. Without it a value set after an HTTP call or timer does not show
 - **UI: Material (`src/app/ui/ui.module.ts`) plus own components in `src/app/ui/`: `app-chart`, `app-date-picker` (own calendar), `app-dialog`, `app-select`, `app-table` (columns from a list, sort and pages), `app-simple-table` (own rows), own toasts via `MessageServiceWrapper`. Menus: `mat-menu`, tooltips: `matTooltip`. Not `MatDialog`, `mat-select`, `mat-datepicker` or `mat-paginator`.** PrimeNG was removed (2027-01, version 22 is commercial): do not add it again, see `c:\Apps\dev-standards\frontend\primeng-to-material.md`. Colour variables: `assets/styles/_tokens.scss` (names still `--p-*`), theme: `_material.scss`, tables: `_tables.scss`. PrimeFlex (utility classes) and PrimeIcons (icon font) are still used
 - Font: Nunito (Google Fonts)
 - Hash routing (`useHash: true`) — `/#/knmidata`, `/#/planetarium`

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import { AuthService } from 'src/app/services/auth.service';
@@ -18,6 +18,7 @@ const AREAS_LIST_REFRESH_MS = 15 * 1000;
     selector: 'app-area-manager',
     templateUrl: './area-manager.component.html',
     styleUrls: ['./area-manager.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AreaManagerComponent implements OnChanges, OnDestroy {

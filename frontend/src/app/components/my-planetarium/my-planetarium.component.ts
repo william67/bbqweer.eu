@@ -1,5 +1,5 @@
 import { UiModule } from 'src/app/ui/ui.module';
-import { Component, AfterViewInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ElementRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -26,6 +26,7 @@ interface PlottedStar { star: Star; x: number; y: number; hitR: number; }
     standalone: true,
     imports: [CommonModule, FormsModule, UiModule, SlicePipe],
     templateUrl: './my-planetarium.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-planetarium.component.css']
 })
 export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {

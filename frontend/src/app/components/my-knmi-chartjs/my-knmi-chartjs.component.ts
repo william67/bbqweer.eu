@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ChartComponent } from 'src/app/ui/chart.component';
 
@@ -26,6 +26,7 @@ const yBandsPlugin = {
     standalone: true,
     imports: [CommonModule, ChartComponent],
     templateUrl: './my-knmi-chartjs.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './my-knmi-chartjs.component.css',
 })
 export class MyKnmiChartjsComponent implements OnChanges {

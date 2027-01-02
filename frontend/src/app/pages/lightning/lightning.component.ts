@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, NgZone } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter, skip } from 'rxjs/operators';
@@ -251,6 +251,7 @@ interface StrikeEntry {
     selector: 'app-lightning',
     templateUrl: './lightning.component.html',
     styleUrls: ['./lightning.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {

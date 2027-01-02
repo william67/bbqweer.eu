@@ -4,7 +4,8 @@ import { hasModifierKey } from '@angular/cdk/keycodes';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import {
-    Component, NgZone, OnDestroy, TemplateRef, ViewChild, ViewContainerRef, booleanAttribute, effect, inject, input, model, output, untracked,
+  Component, NgZone, OnDestroy, TemplateRef, ViewChild, ViewContainerRef, booleanAttribute, effect, inject, input, model, output, untracked,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 
@@ -18,6 +19,7 @@ let nextId = 0;
     standalone: true,
     imports: [A11yModule, DragDropModule, MatButtonModule],
     templateUrl: './dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./dialog.component.scss'],
 })
 export class DialogComponent implements OnDestroy {

@@ -1,5 +1,5 @@
 import { UiModule } from 'src/app/ui/ui.module';
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -12,6 +12,7 @@ import { AuthService } from 'src/app/services/auth.service';
     standalone: true,
     imports: [CommonModule, FormsModule, TableComponent, UiModule],
     templateUrl: './my-knmi-table.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-knmi-table.component.scss']
 })
 export class MyKnmiTableComponent implements OnChanges {

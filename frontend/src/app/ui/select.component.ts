@@ -1,6 +1,6 @@
 import { CdkOverlayOrigin, ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, TemplateRef, ViewChild, booleanAttribute, contentChild, forwardRef, inject, input, output } from '@angular/core';
+import { Component, ElementRef, TemplateRef, ViewChild, booleanAttribute, contentChild, forwardRef, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 const POSITIONS: ConnectedPosition[] = [
@@ -18,6 +18,7 @@ const POSITIONS: ConnectedPosition[] = [
     imports: [NgTemplateOutlet, OverlayModule],
     templateUrl: './select.component.html',
     styleUrls: ['./select.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectComponent), multi: true }],
 })
 export class SelectComponent implements ControlValueAccessor {

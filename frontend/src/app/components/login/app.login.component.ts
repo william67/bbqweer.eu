@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MenuItem } from 'src/app/ui/menu-item';
 import { Router } from '@angular/router';
@@ -9,6 +9,7 @@ import { ServerTasksComponent } from '../server-tasks/server-tasks.component';
 @Component({
     selector: 'app-login',
     templateUrl: './app.login.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AppLoginComponent implements OnInit, OnDestroy {

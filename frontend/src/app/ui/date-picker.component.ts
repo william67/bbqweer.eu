@@ -1,5 +1,5 @@
 import { OverlayModule, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, ElementRef, ViewChild, booleanAttribute, input, model, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, booleanAttribute, input, model, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { CalendarComponent } from './calendar.component';
@@ -18,6 +18,7 @@ const POSITIONS: ConnectedPosition[] = [
     selector: 'app-date-picker',
     standalone: true,
     imports: [CalendarComponent, MatButtonModule, MatInputModule, OverlayModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <mat-form-field cdkOverlayOrigin #origin="cdkOverlayOrigin">
             <input #field matInput autocomplete="off" [value]="text()" [readonly]="readonly()" [placeholder]="placeholder()"

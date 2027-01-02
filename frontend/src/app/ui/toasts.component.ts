@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ToastService } from './toast.service';
 
 // The stack of messages top right; put on the screen by ToastService
@@ -16,6 +16,7 @@ import { ToastService } from './toast.service';
             <button type="button" aria-label="Sluiten" (click)="service.remove(toast.id)"><i class="pi pi-times"></i></button>
           </div>
         }`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host { display: flex; flex-direction: column; gap: 0.75rem; width: min(25rem, calc(100vw - 2.5rem)); }
         .toast { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid; border-radius: 6px;

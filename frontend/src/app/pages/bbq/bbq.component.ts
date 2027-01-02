@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
@@ -32,6 +32,7 @@ const DAYS = 7;
     selector: 'app-bbq',
     templateUrl: './bbq.component.html',
     styleUrls: ['./bbq.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class BbqComponent implements OnInit, OnDestroy {

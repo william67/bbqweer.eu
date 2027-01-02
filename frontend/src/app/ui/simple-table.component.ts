@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, TemplateRef, booleanAttribute, contentChild, input } from '@angular/core';
+import { Component, TemplateRef, booleanAttribute, contentChild, input, ChangeDetectionStrategy } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 // A plain HTML table with the shared look (_tables.scss). The page gives the rows and two templates:
@@ -26,6 +26,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
         @if (loading()) {
           <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
         }`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host { display: block; position: relative; min-width: 0; }
         .scroll { overflow: auto; }

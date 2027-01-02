@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, NgZone, OnChanges, OnDestroy, ViewChild, inject, input } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, NgZone, OnChanges, OnDestroy, ViewChild, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import Chart from 'chart.js/auto';
 
 // A Chart.js chart on a canvas. Rebuilt when an input changes; the host takes the size it is given.
@@ -6,6 +6,7 @@ import Chart from 'chart.js/auto';
     selector: 'app-chart',
     standalone: true,
     template: '<canvas #canvas role="img"></canvas>',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [':host { display: block; position: relative; }'],
 })
 export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {

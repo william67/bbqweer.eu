@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { LightningService } from '../services/lightning.service';
@@ -7,6 +7,7 @@ import { AuthService } from '../services/auth.service';
 @Component({
     selector: 'app-topbar',
     templateUrl: './app.topbar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AppTopbarComponent implements OnInit, OnDestroy {

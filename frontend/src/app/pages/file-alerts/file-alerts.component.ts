@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import { AuthService } from 'src/app/services/auth.service';
@@ -47,6 +47,7 @@ L.Icon.Default.mergeOptions({
     selector: 'app-file-alerts',
     templateUrl: './file-alerts.component.html',
     styleUrls: ['./file-alerts.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FileAlertsComponent implements AfterViewInit, OnDestroy {
