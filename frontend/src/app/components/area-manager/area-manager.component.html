@@ -9,7 +9,7 @@
 }
 
 <!-- Areas list dialog -->
-<app-dialog [(visible)]="areasListDialogVisible" width="380px" height="650px" top="135px" left="245px" header="Gebieden" styleClass="areas-list-dialog p-fluid">
+<app-dialog [(visible)]="areasListDialogVisible" width="380px" height="650px" top="135px" left="245px" header="Gebieden" styleClass="areas-list-dialog form-fluid">
   
     <mat-form-field class="w-full block mt-4 mb-4"><i matIconPrefix class="pi pi-search pl-3 pr-2"></i><input matInput type="text" (input)="onGlobalFilter($event)" placeholder="Zoeken..." /></mat-form-field>
     @if (showIncidentCount && allAreas[0]?.lastCalculatedAt) {
@@ -66,7 +66,7 @@
 </app-dialog>
 
 <!-- Area edit dialog -->
-<app-dialog [(visible)]="editAreaDialogVisible" width="400px" header="Gebied bewerken" [modal]="true" styleClass="p-fluid">
+<app-dialog [(visible)]="editAreaDialogVisible" width="400px" header="Gebied bewerken" [modal]="true" styleClass="form-fluid">
   
     <div class="field">
       <label for="editAreaName">Naam</label>
@@ -97,7 +97,7 @@
 </app-dialog>
 
 <!-- Area save dialog -->
-<app-dialog [(visible)]="areaDialogVisible" width="400px" header="Gebied opslaan" [modal]="true" styleClass="p-fluid">
+<app-dialog [(visible)]="areaDialogVisible" width="400px" header="Gebied opslaan" [modal]="true" styleClass="form-fluid">
   
     <div class="field">
       <label for="areaName">Naam</label>

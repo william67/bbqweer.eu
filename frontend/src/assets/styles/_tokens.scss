@@ -1,6 +1,8 @@
-// Values of the PrimeNG (Aura, blue) variables the app's own CSS uses, so that it keeps its
-// colours without PrimeNG. Same values as PrimeNG sets while it is still installed.
+// The colour variables of the app. The names and values come from the PrimeNG (Aura, blue) preset the
+// app was built with, so that existing CSS kept working when PrimeNG was removed.
 :root {
+    color-scheme: light;
+
     --p-primary-50: #eff6ff;
     --p-primary-400: #60a5fa;
     --p-primary-500: #3b82f6;

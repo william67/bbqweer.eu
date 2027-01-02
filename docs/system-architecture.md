@@ -139,10 +139,10 @@ Progress is tracked in the `server-tasks` table (`knmidata-sync`, `satellites-sy
 ## Frontend
 
 - Angular 19, NgModule-based (not standalone for pages)
-- PrimeNG v21 with Aura/blue preset
+- Angular Material with own UI components in `src/app/ui/` (dialog, select, date picker, tables, toasts); PrimeFlex and PrimeIcons for layout and icons
 - Hash routing (`/#/knmidata`, `/#/planetarium`)
 - Two lazy-loaded modules: `KnmiDataModule`, `PlanetariumModule`
-- Charts: Chart.js (PrimeNG `p-chart`)
+- Charts: Chart.js (own `app-chart`)
 - `zone.js` polyfill configured in `angular.json` + `provideZoneChangeDetection()` in `main.ts`
 - Production build output: `frontend/dist/frontend/browser/` — served by nginx
 

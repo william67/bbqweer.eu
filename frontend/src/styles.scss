@@ -14,5 +14,16 @@ $gutter: 1rem;
 /* Custom global styles */
 @use "assets/styles/global-custom-styles.scss" as *;
 
-/* PrimeNG icons */
+/* PrimeIcons (icon font) */
 @import "../node_modules/primeicons/primeicons.css";
+
+/* Base rules every element needs */
+*,
+::before,
+::after {
+    box-sizing: border-box;
+}
+
+.pi {
+    font-size: 1rem;
+}

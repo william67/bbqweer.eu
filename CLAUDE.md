@@ -18,7 +18,7 @@ Running locally and deployed to Hetzner VPS at https://bbqweer.eu (HTTPS, Let's 
 ## Project Structure
 ```
 C:\Apps\bbqweer.eu\
-├── frontend/               — Angular 19, NgModule-based, PrimeNG v21, Chart.js
+├── frontend/               — Angular 21, NgModule-based, Angular Material + own UI components, Chart.js
 │   ├── src/app/
 │   │   │   ├── pages/knmidata/ — KnmiDataComponent + ForecastComponent (lazy module)
 │   │   ├── pages/planetarium/ — PlanetariumComponent (lazy module)
@@ -252,8 +252,7 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 
 ## Angular Setup Notes
 - Angular 21.2, NgModule-based (NOT standalone for pages)
-- PrimeNG v21 with Aura/blue preset — configured in `app.module.ts`
-- **Moving from PrimeNG to Angular Material** (PrimeNG 22+ is commercial), in steps, both installed meanwhile: see `c:\Apps\dev-standards\frontend\primeng-to-material.md`. New UI code uses Material (`src/app/ui/ui.module.ts`), not PrimeNG. Colour variables: `assets/styles/_tokens.scss`, theme: `_material.scss`. Charts: `app-chart` (`ui/chart.component.ts`), not `p-chart`. Dates: `app-date-picker` (`ui/date-picker.component.ts`, own calendar), not `p-datepicker` or `mat-datepicker`. Dialogs: `app-dialog`, lists: `app-select` (both own, on the CDK, not `MatDialog`/`mat-select`), menus: `mat-menu`, tooltips: `matTooltip`, messages: `MessageServiceWrapper` → own toasts. Tables: `app-table` (columns from a list, sort and pages) or `app-simple-table` (own rows), look in `assets/styles/_tables.scss`; not `p-table` or `mat-paginator`. Nothing uses PrimeNG components any more; removing the package is step 6
+- **UI: Material (`src/app/ui/ui.module.ts`) plus own components in `src/app/ui/`: `app-chart`, `app-date-picker` (own calendar), `app-dialog`, `app-select`, `app-table` (columns from a list, sort and pages), `app-simple-table` (own rows), own toasts via `MessageServiceWrapper`. Menus: `mat-menu`, tooltips: `matTooltip`. Not `MatDialog`, `mat-select`, `mat-datepicker` or `mat-paginator`.** PrimeNG was removed (2027-01, version 22 is commercial): do not add it again, see `c:\Apps\dev-standards\frontend\primeng-to-material.md`. Colour variables: `assets/styles/_tokens.scss` (names still `--p-*`), theme: `_material.scss`, tables: `_tables.scss`. PrimeFlex (utility classes) and PrimeIcons (icon font) are still used
 - Font: Nunito (Google Fonts)
 - Hash routing (`useHash: true`) — `/#/knmidata`, `/#/planetarium`
 - `zone.js` installed and configured — required for automatic change detection after async ops
@@ -261,7 +260,7 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
   - `provideZoneChangeDetection()` in `src/main.ts` bootstrap options
 - Ten lazy-loaded modules: `BbqModule`, `KnmiDataModule`, `ForecastModule`, `WeatherChartsModule`, `RainRadarMapModule`, `PlanetariumModule`, `EnergyPricesModule`, `SolarModule`, `LightningModule`, `FileAlertsModule`
 - `socket.io-client` installed; added to `allowedCommonJsDependencies`; `environment.wsUrl` points to backend Socket.IO server (`http://localhost:3031` dev, `''` prod)
-- Budget limit raised to `2MB` warn / `3MB` error in `angular.json` (PrimeNG Table/Tag/ProgressBar)
+- Budget limit raised to `2MB` warn / `3MB` error in `angular.json`
 - `"hmr": false` in `angular.json` serve options — required; HMR is unreliable with NgModule apps
 - `platformBrowserDynamic` (from `@angular/platform-browser-dynamic`) required in `main.ts` — `platformBrowser` breaks live reload
 - No proxy config — `environment.ts` uses `http://localhost:3031/api` directly; backend has `cors()` enabled
@@ -424,7 +423,7 @@ angular.json: add `node_modules/leaflet/dist/leaflet.css` to styles array and `"
 - **MySQL case sensitivity**: table names in stored procedures and task SQL must be lowercase (Linux Docker default)
 - **knmidata-v4 `HTTP_LAST_MODIFIED`**: updated after both successful processing and date-unchanged skips — ensures `If-Modified-Since` stays current so future syncs 304 correctly. `maxSockets: 5` on axios to avoid throttling by KNMI server.
 - **config.local.ini vs config.ini**: pool helper auto-selects — never manually edit config.ini for local dev
-- **Angular budget**: initial bundle is ~1.3MB+ (PrimeNG + Table/Tag/ProgressBar) — budget raised to 2MB warn, this is expected
+- **Angular budget**: initial bundle is ~1.5MB, warning at 2MB
 - **Windows live reload**: `poll: 1000` in angular.json serve options — without it, file changes may not trigger auto-reload
 - **zone.js is mandatory**: without it, async callbacks (HTTP, geolocation, timers) won't trigger change detection — pages will appear blank until a user click forces a CD cycle
 - **`docker compose restart nodejs` does NOT deploy new backend code** — nodejs is baked into a Docker image, so `restart` just restarts the old image. Always use `docker compose up -d --build nodejs` after a `git pull` to rebuild the image with the new code.

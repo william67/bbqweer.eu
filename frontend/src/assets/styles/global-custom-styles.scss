@@ -28,12 +28,6 @@
     box-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
 }
 
-// Tabs — slightly larger bold labels
-.p-tab {
-    font-size: 1.1rem;
-    font-weight: 700;
-}
-
 // Sidebar separator between sections
 .sidebar-separator {
     height: 1px;
@@ -88,7 +82,7 @@
 }
 
 // Form field layout: label above input, full-width inputs
-.p-fluid .field {
+.form-fluid .field {
     margin-bottom: 1rem;
 }
 
@@ -98,7 +92,7 @@
     display: block;
 }
 
-.p-fluid .field app-select {
+.form-fluid .field app-select {
     width: 100%;
 }
 
