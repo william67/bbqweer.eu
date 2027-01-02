@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { EnergyPricesService, PriceRow } from 'src/app/services/energy-prices.service';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ChartComponent } from '../../ui/chart.component';
@@ -14,6 +14,8 @@ import { DatePickerComponent } from '../../ui/date-picker.component';
     imports: [MatProgressSpinner, ChartComponent, MatButton, MatIcon, DatePickerComponent]
 })
 export class EnergyPricesComponent implements OnInit {
+    private svc = inject(EnergyPricesService);
+
 
     loading       = false;
     errorMessage: string | null = null;
@@ -42,8 +44,6 @@ export class EnergyPricesComponent implements OnInit {
     historicalStats: { avg: number | null; min: number | null; max: number | null } = { avg: null, min: null, max: null };
     historicalLoading = false;
     maxHistoricalDate = new Date();
-
-    constructor(private svc: EnergyPricesService) {}
 
     ngOnInit() {
         this.load();

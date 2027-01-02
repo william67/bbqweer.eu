@@ -1,7 +1,7 @@
 import { MatIcon } from '@angular/material/icon';
 import { CdkOverlayOrigin, ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, TemplateRef, ViewChild, booleanAttribute, contentChild, forwardRef, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, TemplateRef, booleanAttribute, contentChild, forwardRef, inject, input, output, ChangeDetectionStrategy, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 const POSITIONS: ConnectedPosition[] = [
@@ -35,9 +35,9 @@ export class SelectComponent implements ControlValueAccessor {
     itemTemplate     = contentChild<TemplateRef<unknown>>('item');
     selectedTemplate = contentChild<TemplateRef<unknown>>('selectedItem');
 
-    @ViewChild('trigger') private trigger!: ElementRef<HTMLElement>;
-    @ViewChild('search') private search?: ElementRef<HTMLInputElement>;
-    @ViewChild('list') private list?: ElementRef<HTMLElement>;
+    private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
+    private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
+    private readonly list = viewChild<ElementRef<HTMLElement>>('list');
 
     private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -83,7 +83,7 @@ export class SelectComponent implements ControlValueAccessor {
     private show() {
         if (this.disabled) return;
         this.query = '';
-        this.width = this.trigger.nativeElement.offsetWidth;
+        this.width = this.trigger().nativeElement.offsetWidth;
         const options = this.options() ?? [];
         this.active = Math.max(0, options.findIndex(o => o[this.optionValue()] === this.value));
         this.open = true;
@@ -91,7 +91,7 @@ export class SelectComponent implements ControlValueAccessor {
 
     attached() {
         setTimeout(() => {
-            this.search?.nativeElement.focus({ preventScroll: true });
+            this.search()?.nativeElement.focus({ preventScroll: true });
             this.reveal();
         });
     }
@@ -100,7 +100,7 @@ export class SelectComponent implements ControlValueAccessor {
         if (!this.open) return;
         this.open = false;
         this.onTouched();
-        if (focus) this.trigger.nativeElement.focus();
+        if (focus) this.trigger().nativeElement.focus();
     }
 
     outside(event: MouseEvent) {
@@ -158,6 +158,6 @@ export class SelectComponent implements ControlValueAccessor {
     }
 
     private reveal() {
-        this.list?.nativeElement.children[this.active]?.scrollIntoView({ block: 'nearest' });
+        this.list()?.nativeElement.children[this.active]?.scrollIntoView({ block: 'nearest' });
     }
 }

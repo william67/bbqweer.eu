@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, NgZone, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, AfterViewInit, NgZone, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter, skip } from 'rxjs/operators';
@@ -259,8 +259,16 @@ interface StrikeEntry {
     imports: [AreaManagerComponent, MatButton, MatIcon, MatTooltip]
 })
 export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
+    private svc = inject(LightningService);
+    private router = inject(Router);
+    private ngZone = inject(NgZone);
+    authService = inject(AuthService);
+    private ntfyService = inject(NtfyService);
+    private messageServiceWrapper = inject(MessageServiceWrapper);
+    areasService = inject(StrikeAreasService);
 
-    @ViewChild('mapEl') mapEl!: ElementRef;
+
+    readonly mapEl = viewChild.required<ElementRef>('mapEl');
 
     activeCount        = 0;
     viewportCount      = 0;
@@ -299,16 +307,6 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
     private fadeTimer:       any;
     private _rafId           = 0;
     private liveSubscribed   = false;
-
-    constructor(
-        private svc: LightningService,
-        private router: Router,
-        private ngZone: NgZone,
-        public authService: AuthService,
-        private ntfyService: NtfyService,
-        private messageServiceWrapper: MessageServiceWrapper,
-        public areasService: StrikeAreasService
-    ) {}
 
     ngOnInit(): void {}
 
@@ -367,7 +365,7 @@ export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
 
     private initMap(): void {
         this.svgRenderer = L.svg({ padding: 5 });
-        this.map = L.map(this.mapEl.nativeElement, { center: [49.5, 9.0], zoom: 5, preferCanvas: false, zoomAnimation: false });
+        this.map = L.map(this.mapEl().nativeElement, { center: [49.5, 9.0], zoom: 5, preferCanvas: false, zoomAnimation: false });
 
         this.streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors'

@@ -5,8 +5,9 @@ import { hasModifierKey } from '@angular/cdk/keycodes';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import {
-  Component, NgZone, OnDestroy, TemplateRef, ViewChild, ViewContainerRef, booleanAttribute, effect, inject, input, model, output, untracked,
-  ChangeDetectionStrategy
+  Component, NgZone, OnDestroy, TemplateRef, ViewContainerRef, booleanAttribute, effect, inject, input, model, output, untracked,
+  ChangeDetectionStrategy,
+  viewChild
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 
@@ -40,7 +41,7 @@ export class DialogComponent implements OnDestroy {
     shown  = output<void>();
     hidden = output<void>();
 
-    @ViewChild('panel') private template!: TemplateRef<unknown>;
+    private readonly template = viewChild.required<TemplateRef<unknown>>('panel');
 
     readonly titleId = `app-dialog-${nextId++}`;
 
@@ -87,7 +88,7 @@ export class DialogComponent implements OnDestroy {
             scrollStrategy: this.modal() ? this.overlay.scrollStrategies.block() : this.overlay.scrollStrategies.noop(),
             disposeOnNavigation: true,
         });
-        ref.attach(new TemplatePortal(this.template, this.container));
+        ref.attach(new TemplatePortal(this.template(), this.container));
         ref.backdropClick().subscribe(() => this.zone.run(() => { if (this.dismissableMask()) this.close(); }));
         ref.keydownEvents().subscribe(event => {
             if (event.key !== 'Escape' || hasModifierKey(event) || !this.closable()) return;

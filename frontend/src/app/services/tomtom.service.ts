@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -40,11 +40,12 @@ export interface TomtomIncidentsResponse {
 
 @Injectable({ providedIn: 'root' })
 export class TomtomService {
+    private http = inject(HttpClient);
+    private authService = inject(AuthService);
+
 
     private baseUrl = `${environment.apiUrl}/tomtom`;
     private get headers() { return { 'x-access-token': this.authService.jwtToken }; }
-
-    constructor(private http: HttpClient, private authService: AuthService) {}
 
     getIncidents(minLat: number, maxLat: number, minLng: number, maxLng: number): Observable<TomtomIncidentsResponse> {
         return this.http.get<TomtomIncidentsResponse>(`${this.baseUrl}/incidents`, {

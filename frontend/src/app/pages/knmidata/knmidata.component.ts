@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { MenuItem } from 'src/app/ui/menu-item';
 import { forkJoin, Observable } from 'rxjs';
 import { AuthService } from 'src/app/services/auth.service';
@@ -41,9 +41,15 @@ const FILTER_TYPES = [
     imports: [MatButton, MatIcon, SelectComponent, FormsModule, MatMenuTrigger, MatMenu, MatDivider, MatMenuItem, MyKnmiTableComponent, MyKnmiChartjsComponent, DialogComponent, MatFormField, MatInput, MatCheckbox, MatTooltip]
 })
 export class KnmiDataComponent implements OnInit, OnDestroy {
+    authService = inject(AuthService);
+    private svc = inject(KnmiReportsService);
+    private excelExportService = inject(ExcelExportService);
+    private localStorage = inject(LocalStorageService);
+    private messageService = inject(MessageServiceWrapper);
+
     filtersOpen = true;
 
-    @ViewChild('configFileInput') configFileInput!: ElementRef<HTMLInputElement>;
+    readonly configFileInput = viewChild.required<ElementRef<HTMLInputElement>>('configFileInput');
 
     private style!: HTMLStyleElement;
 
@@ -127,7 +133,7 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
             { label: 'Edit Chart.js',     icon: 'show_chart',  command: () => this.openEditChartjs(),         disabled: !hasRp },
             { separator: true },
             { label: 'Save Config',       icon: 'download',    command: () => this.saveConfig(),              disabled: !hasDs },
-            { label: 'Load Config',       icon: 'folder_open', command: () => this.configFileInput.nativeElement.click() },
+            { label: 'Load Config',       icon: 'folder_open', command: () => this.configFileInput().nativeElement.click() },
         ];
     }
 
@@ -160,14 +166,6 @@ export class KnmiDataComponent implements OnInit, OnDestroy {
     // Settings dialog
     settingsDialogVisible = false;
     settingsModel: any = {};
-
-    constructor(
-        public authService: AuthService,
-        private svc: KnmiReportsService,
-        private excelExportService: ExcelExportService,
-        private localStorage: LocalStorageService,
-        private messageService: MessageServiceWrapper
-    ) {}
 
     ngOnInit() {
         this.removeLayoutResponsive();

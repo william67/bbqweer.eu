@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import { AuthService } from 'src/app/services/auth.service';
@@ -30,12 +30,15 @@ const AREAS_LIST_REFRESH_MS = 15 * 1000;
     imports: [MatButton, MatIcon, DialogComponent, MatFormField, MatPrefix, MatInput, SimpleTableComponent, FormsModule, MatCheckbox, DatePipe]
 })
 export class AreaManagerComponent implements OnChanges, OnDestroy {
+    authService = inject(AuthService);
+    private messageServiceWrapper = inject(MessageServiceWrapper);
 
-    @Input() map: L.Map | null | undefined;
-    @Input() areasService!: AreaCrudService;
-    @Input() showIncidentCount = false;
-    @Input() incidentCountLabel = 'Filemeldingen';
-    @Output() incidentClick = new EventEmitter<Area>();
+
+    readonly map = input<L.Map | null>();
+    readonly areasService = input.required<AreaCrudService>();
+    readonly showIncidentCount = input(false);
+    readonly incidentCountLabel = input('Filemeldingen');
+    readonly incidentClick = output<Area>();
 
     private areasLayerGroup: L.LayerGroup = L.layerGroup();
     private loadedAreas = new Map<number, L.Polygon>();
@@ -78,18 +81,16 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         if (this.areaEditMode) this.addAreaEditPoint(e.latlng);
     };
 
-    constructor(
-        public authService: AuthService,
-        private messageServiceWrapper: MessageServiceWrapper
-    ) {
+    constructor() {
         this.authSub = this.authService.authChanged$.subscribe(() => this.onAuthChanged());
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        if (changes['map'] && this.map && !this.mapInitialized) {
+        const map = this.map();
+        if (changes['map'] && map && !this.mapInitialized) {
             this.mapInitialized = true;
-            this.areasLayerGroup.addTo(this.map);
-            this.map.on('click', this.mapClickHandler);
+            this.areasLayerGroup.addTo(map);
+            map.on('click', this.mapClickHandler);
             if (this.authService.isLoggedIn) this.loadAreas();
         }
     }
@@ -112,7 +113,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
 
     private loadAreas() {
         this.loadingAreas = true;
-        this.areasService.getAreas().subscribe({
+        this.areasService().getAreas().subscribe({
             next: (areas: Area[]) => {
                 this.loadingAreas = false;
                 this.loadedAreas.forEach(polygon => polygon.remove());
@@ -159,7 +160,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.areaEditAreaId = null;
         this.areaEditPoints = [];
         this.areaEditMode = true;
-        this.map?.getContainer().classList.add('draw-cursor');
+        this.map()?.getContainer().classList.add('draw-cursor');
     }
 
     onAreaReshape() {
@@ -170,7 +171,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.areaEditAreaId = area.id!;
         this.areaEditPoints = area.points.map(p => L.latLng(p.lat, p.lng));
         this.areaEditMode = true;
-        this.map?.getContainer().classList.add('draw-cursor');
+        this.map()?.getContainer().classList.add('draw-cursor');
 
         this.loadedAreas.get(area.id!)?.setStyle({ opacity: 0, fillOpacity: 0 });
 
@@ -188,7 +189,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     }
 
     private createAreaEditHandle(latlng: L.LatLng, index: number, icon: L.DivIcon) {
-        const handle = L.marker(latlng, { draggable: true, icon }).addTo(this.map!);
+        const handle = L.marker(latlng, { draggable: true, icon }).addTo(this.map()!);
         const ref = { index };
         handle.on('drag', () => {
             this.areaEditPoints[ref.index] = handle.getLatLng();
@@ -233,7 +234,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     }
 
     private createMidpointHandle(latlng: L.LatLng, insertAfterIndex: number, icon: L.DivIcon) {
-        const handle = L.marker(latlng, { draggable: true, icon }).addTo(this.map!);
+        const handle = L.marker(latlng, { draggable: true, icon }).addTo(this.map()!);
         let insertedIndex = -1;
 
         handle.on('dragstart', () => {
@@ -262,7 +263,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         } else if (this.areaEditPoints.length >= 2) {
             this.areaEditPreviewPolygon = L.polygon(this.areaEditPoints, {
                 color, fillColor: color, fillOpacity: 0.2, weight: 2, dashArray: '6, 6'
-            }).addTo(this.map!);
+            }).addTo(this.map()!);
         }
     }
 
@@ -305,7 +306,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
 
     private saveReshape() {
         const points: AreaPoint[] = this.areaEditPoints.map(p => ({ lat: p.lat, lng: p.lng }));
-        this.areasService.updateAreaPoints(this.areaEditAreaId!, points).subscribe({
+        this.areasService().updateAreaPoints(this.areaEditAreaId!, points).subscribe({
             next: (response) => {
                 const updated: Area = response.updatedRecord;
                 this.clearAreaEditMode();
@@ -329,7 +330,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
             color: this.newAreaColor,
             points: this.areaEditPoints.map(p => ({ lat: p.lat, lng: p.lng }))
         };
-        this.areasService.createArea(area).subscribe({
+        this.areasService().createArea(area).subscribe({
             next: (response) => {
                 this.savingArea = false;
                 this.areaDialogVisible = false;
@@ -358,7 +359,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.areaEditIsNew = true;
         this.areaEditAreaId = null;
         this.areaEditPoints = [];
-        this.map?.getContainer().classList.remove('draw-cursor');
+        this.map()?.getContainer().classList.remove('draw-cursor');
     }
 
     // ── Area click menu ───────────────────────────────────────────────────────
@@ -368,7 +369,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.selectedArea = this.loadedAreaData.get(id) ?? null;
         if (this.selectedArea) {
             this.areaClickMenuVisible = true;
-            if (this.showIncidentCount) {
+            if (this.showIncidentCount()) {
                 this.refreshSelectedAreaCount(id);
                 this.areaClickMenuRefreshTimer = setInterval(() => this.refreshSelectedAreaCount(id), AREAS_LIST_REFRESH_MS);
             }
@@ -379,7 +380,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     // cadence and endpoint as refreshAreasList(), but only patches the one selected
     // area rather than the whole list.
     private refreshSelectedAreaCount(id: number) {
-        this.areasService.getAreas().subscribe({
+        this.areasService().getAreas().subscribe({
             next: (areas: Area[]) => {
                 const match = areas.find(a => a.id === id);
                 if (match && this.selectedArea?.id === id) {
@@ -409,7 +410,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     saveAreaEdit() {
         if (!this.editAreaName) return;
         this.savingEditArea = true;
-        this.areasService.updateArea(this.selectedArea!.id!, {
+        this.areasService().updateArea(this.selectedArea!.id!, {
             name: this.editAreaName,
             description: this.editAreaDescription || null,
             color: this.editAreaColor,
@@ -431,7 +432,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     onAreaDelete() {
         this.areaClickMenuVisible = false;
         clearInterval(this.areaClickMenuRefreshTimer);
-        this.areasService.deleteArea(this.selectedArea!.id!).subscribe({
+        this.areasService().deleteArea(this.selectedArea!.id!).subscribe({
             next: () => {
                 this.selectedArea = null;
                 this.messageServiceWrapper.showMessage('success', 'Verwijderd', 'Gebied verwijderd');
@@ -447,7 +448,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         this.areasListDialogVisible = !this.areasListDialogVisible;
         if (this.areasListDialogVisible) {
             this.refreshAreasList();
-            if (this.showIncidentCount) {
+            if (this.showIncidentCount()) {
                 this.areasListRefreshTimer = setInterval(() => this.refreshAreasList(), AREAS_LIST_REFRESH_MS);
             }
         } else {
@@ -458,7 +459,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     // Lightweight refresh for the list dialog's incidentCount column only — does not
     // touch the map's polygon layers, so no flash on the map while polling.
     private refreshAreasList() {
-        this.areasService.getAreas().subscribe({
+        this.areasService().getAreas().subscribe({
             next: (areas: Area[]) => { this.allAreas = areas; },
             error: (err) => console.error('[AREA-MANAGER] list refresh error:', err)
         });
@@ -467,7 +468,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     onAreaListRowClick(area: Area) {
         const polygon = this.loadedAreas.get(area.id!);
         if (polygon) {
-            this.map?.fitBounds(polygon.getBounds(), { padding: [40, 40] });
+            this.map()?.fitBounds(polygon.getBounds(), { padding: [40, 40] });
         }
     }
 
@@ -486,8 +487,9 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         clearInterval(this.areasListRefreshTimer);
         clearInterval(this.areaClickMenuRefreshTimer);
         this.authSub?.unsubscribe();
-        if (this.map && this.mapInitialized) {
-            this.map.off('click', this.mapClickHandler);
+        const map = this.map();
+        if (map && this.mapInitialized) {
+            map.off('click', this.mapClickHandler);
         }
         this.loadedAreas.forEach(p => p.remove());
         this.areasLayerGroup.remove();

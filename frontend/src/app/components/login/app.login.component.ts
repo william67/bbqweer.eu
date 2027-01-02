@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MenuItem } from 'src/app/ui/menu-item';
 import { Router } from '@angular/router';
@@ -20,8 +20,12 @@ import { MatButton } from '@angular/material/button';
     imports: [MatMenu, MatDivider, MatMenuItem, MatIcon, MatMenuTrigger, DialogComponent, MatFormField, MatInput, FormsModule, MatButton, ServerTasksComponent]
 })
 export class AppLoginComponent implements OnInit, OnDestroy {
+    authService = inject(AuthService);
+    private messageService = inject(MessageServiceWrapper);
+    private router = inject(Router);
 
-    @ViewChild('serverTasksDialog') serverTasksDialog!: ServerTasksComponent;
+
+    readonly serverTasksDialog = viewChild.required<ServerTasksComponent>('serverTasksDialog');
 
     menuItems: MenuItem[] = [];
     private authSub!: Subscription;
@@ -38,12 +42,6 @@ export class AppLoginComponent implements OnInit, OnDestroy {
     editNewPassword: string = '';
     editConfirmPassword: string = '';
 
-    constructor(
-        public authService: AuthService,
-        private messageService: MessageServiceWrapper,
-        private router: Router
-    ) {}
-
     ngOnInit() {
         this.buildMenu();
         this.authSub = this.authService.authChanged$.subscribe(() => this.buildMenu());
@@ -57,7 +55,7 @@ export class AppLoginComponent implements OnInit, OnDestroy {
         if (this.authService.isLoggedIn) {
             this.menuItems = [
                 { label: 'Edit Profile', icon: 'manage_accounts', command: () => this.openEditProfileDialog() },
-                { label: 'Taakstatus', icon: 'dns', command: () => this.serverTasksDialog.open() },
+                { label: 'Taakstatus', icon: 'dns', command: () => this.serverTasksDialog().open() },
                 { label: 'Downloads', icon: 'download', command: () => this.router.navigate(['/downloads']) },
                 { separator: true },
                 { label: 'Logout', icon: 'power_settings_new', command: () => this.logout() }

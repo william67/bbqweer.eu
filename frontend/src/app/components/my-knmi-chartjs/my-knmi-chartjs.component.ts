@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, ChangeDetectionStrategy, input } from '@angular/core';
 
 import { ChartComponent } from 'src/app/ui/chart.component';
 
@@ -30,12 +30,12 @@ const yBandsPlugin = {
     styleUrl: './my-knmi-chartjs.component.css',
 })
 export class MyKnmiChartjsComponent implements OnChanges {
-    @Input() rows:          any[]        = [];
-    @Input() configJson:    string | null = null;
-    @Input() title         = '';
-    @Input() selectedYear?:  string;
-    @Input() selectedMonth?: string;
-    @Input() timebase?:      string | null;
+    readonly rows = input<any[]>([]);
+    readonly configJson = input<string | null>(null);
+    readonly title = input('');
+    readonly selectedYear = input<string>();
+    readonly selectedMonth = input<string>();
+    readonly timebase = input<string | null>();
 
     chartType: 'bar' | 'line' | 'scatter' | 'bubble' | 'pie' | 'doughnut' | 'polarArea' | 'radar' = 'line';
     chartData:    any = null;
@@ -59,8 +59,8 @@ export class MyKnmiChartjsComponent implements OnChanges {
     }
 
     private buildDailyData(): { rows: any[]; labels: string[] } {
-        const year    = +this.selectedYear!;
-        const month   = +this.selectedMonth!;
+        const year    = +this.selectedYear()!;
+        const month   = +this.selectedMonth()!;
         const endDate = new Date(Date.UTC(year, month, 0));
         const mergedData: any[] = [];
         const labels:    string[] = [];
@@ -68,8 +68,9 @@ export class MyKnmiChartjsComponent implements OnChanges {
         while (current <= endDate) {
             const dateStr = current.toISOString().slice(0, 10);
             const day     = current.getUTCDate();
-            const dataEntry = this.rows.find((r: any) => this.toDateStr(r.datum) === dateStr)
-                           || this.rows.find((r: any) => +r.dag === day)
+            const rows = this.rows();
+            const dataEntry = rows.find((r: any) => this.toDateStr(r.datum) === dateStr)
+                           || rows.find((r: any) => +r.dag === day)
                            || {};
             mergedData.push({ dagLabel: day, ...dataEntry });
             labels.push(String(day));
@@ -84,7 +85,7 @@ export class MyKnmiChartjsComponent implements OnChanges {
         const mergedData: any[] = [];
         const labels:    string[] = [];
         for (let m = 1; m <= 12; m++) {
-            const dataEntry = this.rows.find((r: any) => +r[xField] === m) || {};
+            const dataEntry = this.rows().find((r: any) => +r[xField] === m) || {};
             mergedData.push({ maandLabel: monthNames[m - 1], ...dataEntry });
             labels.push(monthNames[m - 1]);
         }
@@ -99,7 +100,7 @@ export class MyKnmiChartjsComponent implements OnChanges {
         for (let m = 1; m <= 12; m++) {
             for (let d = 1; d <= 3; d++) {
                 const label     = `${monthNames[m - 1]}-${d}`;
-                const dataEntry = this.rows.find((r: any) => +r[maandField] === m && +r['decade'] === d) || {};
+                const dataEntry = this.rows().find((r: any) => +r[maandField] === m && +r['decade'] === d) || {};
                 mergedData.push({ decadeLabel: label, ...dataEntry });
                 labels.push(label);
             }
@@ -109,19 +110,20 @@ export class MyKnmiChartjsComponent implements OnChanges {
 
     private buildMonthlyByYear(cfg: any): { rows: any[]; labels: string[] } {
         const xField = cfg.xAxisFieldYear ?? 'jaar';
-        const sorted = [...this.rows].sort((a, b) => +a[xField] - +b[xField]);
+        const sorted = [...this.rows()].sort((a, b) => +a[xField] - +b[xField]);
         return { rows: sorted, labels: sorted.map(r => String(r[xField])) };
     }
 
     private buildChart() {
         let cfg: any = {};
-        if (this.configJson) {
-            try { cfg = JSON.parse(this.configJson); } catch { cfg = {}; }
+        const configJson = this.configJson();
+        if (configJson) {
+            try { cfg = JSON.parse(configJson); } catch { cfg = {}; }
         }
 
-        const isMonthly = this.timebase === 'maand';
-        const hasYear   = !!this.selectedYear;
-        const hasMonth  = !!this.selectedMonth;
+        const isMonthly = this.timebase() === 'maand';
+        const hasYear   = !!this.selectedYear();
+        const hasMonth  = !!this.selectedMonth();
 
         if (isMonthly) {
             if (!hasYear && !hasMonth) {
@@ -138,29 +140,32 @@ export class MyKnmiChartjsComponent implements OnChanges {
 
         this.noDataMessage = null;
 
-        if (!this.rows?.length) {
-            if (this.timebase === 'jaar' || this.timebase === 'decade' || this.timebase === 'seizoen') {
+        const rows = this.rows();
+        if (!rows?.length) {
+            const timebase = this.timebase();
+            if (timebase === 'jaar' || timebase === 'decade' || timebase === 'seizoen') {
                 this.noDataMessage = 'Selecteer een station om de grafiek te tonen.';
-            } else if (this.timebase === 'uur') {
+            } else if (timebase === 'uur') {
                 this.noDataMessage = 'Selecteer een station, jaar en maand om de grafiek te tonen.';
             }
             this.chartData = null;
             return;
         }
 
+        const timebase = this.timebase();
         const { rows: chartRows, labels } =
-            this.timebase === 'dag' && hasMonth       ? this.buildDailyData()          :
+            timebase === 'dag' && hasMonth       ? this.buildDailyData()          :
             isMonthly && hasYear && !hasMonth          ? this.buildMonthlyByMonth(cfg)  :
             isMonthly && hasMonth && !hasYear          ? this.buildMonthlyByYear(cfg)   :
-            this.timebase === 'jaar'
-                ? { rows: this.rows, labels: this.rows.map((r: any) => String(r[cfg.xField ?? 'jaar'])) }
-            : this.timebase === 'decade'
+            timebase === 'jaar'
+                ? { rows: rows, labels: rows.map((r: any) => String(r[cfg.xField ?? 'jaar'])) }
+            : timebase === 'decade'
                 ? this.buildDecadeData(cfg)
-            : this.timebase === 'seizoen'
-                ? { rows: this.rows, labels: this.rows.map((r: any) => String(r[cfg.xField ?? 'seizoen'])) }
-            : this.timebase === 'uur'
-                ? { rows: this.rows, labels: this.rows.map((r: any) => `${r['dag']}-${+r['uur'] - 1}`) }
-                : { rows: this.rows, labels: this.rows.map((_: any, i: number) => String(i + 1)) };
+            : timebase === 'seizoen'
+                ? { rows: rows, labels: rows.map((r: any) => String(r[cfg.xField ?? 'seizoen'])) }
+            : timebase === 'uur'
+                ? { rows: rows, labels: rows.map((r: any) => `${r['dag']}-${+r['uur'] - 1}`) }
+                : { rows: rows, labels: rows.map((_: any, i: number) => String(i + 1)) };
 
         this.chartType = (cfg.type || 'line') as any;
 
@@ -183,9 +188,9 @@ export class MyKnmiChartjsComponent implements OnChanges {
 
         this.chartData = { labels, datasets };
 
-        const configChanged = this.configJson !== this.lastConfigJson || this.timebase !== this.lastTimebase;
-        this.lastConfigJson = this.configJson;
-        this.lastTimebase   = this.timebase;
+        const configChanged = configJson !== this.lastConfigJson || this.timebase() !== this.lastTimebase;
+        this.lastConfigJson = configJson;
+        this.lastTimebase   = this.timebase();
 
         if (configChanged || !this.chartOptions) {
             this.chartOptions = this.buildOptions(cfg, datasets.length);
@@ -195,7 +200,8 @@ export class MyKnmiChartjsComponent implements OnChanges {
     private buildOptions(cfg: any, seriesCount: number): any {
         const scale = cfg.yAxis?.scale ?? {};
         // Monthly and yearly totals have their own range: 'monthlyChartMax', 'yearlyMajorTick', ...
-        const prefix = this.timebase === 'maand' ? 'monthly' : this.timebase === 'jaar' ? 'yearly' : null;
+        const timebase = this.timebase();
+        const prefix = timebase === 'maand' ? 'monthly' : timebase === 'jaar' ? 'yearly' : null;
         const pick = (key: string): number | undefined =>
             (prefix ? scale[prefix + key[0].toUpperCase() + key.slice(1)] : undefined) ?? scale[key] ?? undefined;
 
@@ -208,6 +214,7 @@ export class MyKnmiChartjsComponent implements OnChanges {
         const axisTitle = (text: string | undefined) =>
             text ? { title: { display: true, text, color: '#6c757d' } } : {};
 
+        const title = this.title();
         return {
             responsive:          true,
             maintainAspectRatio: false,
@@ -222,7 +229,7 @@ export class MyKnmiChartjsComponent implements OnChanges {
                         label: (item: any) => `${item.dataset.label}: ${withUnit(item.parsed.y)}`,
                     },
                 },
-                ...(this.title ? { title: { display: true, text: this.title, color: '#495057' } } : {}),
+                ...(title ? { title: { display: true, text: title, color: '#495057' } } : {}),
             },
             scales: {
                 x: {
@@ -230,7 +237,7 @@ export class MyKnmiChartjsComponent implements OnChanges {
                     // Same layout as a bar chart for lines too: grid lines between the slots, points in the middle
                     offset: true,
                     grid:  { color: 'rgba(0,0,0,0.18)', offset: true },
-                    ...axisTitle(this.timebase === 'dag' ? cfg.xAxis?.title : undefined),
+                    ...axisTitle(this.timebase() === 'dag' ? cfg.xAxis?.title : undefined),
                 },
                 y: {
                     ticks: {

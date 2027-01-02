@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -7,11 +7,12 @@ import { Area, AreaPoint, AreaCrudService } from 'src/app/services/area.types';
 
 @Injectable({ providedIn: 'root' })
 export class StrikeAreasService implements AreaCrudService {
+    private http = inject(HttpClient);
+    private authService = inject(AuthService);
+
 
     private baseUrl = `${environment.apiUrl}/strike-areas`;
     private get headers() { return { 'x-access-token': this.authService.jwtToken }; }
-
-    constructor(private http: HttpClient, private authService: AuthService) {}
 
     getAreas(): Observable<Area[]> {
         return this.http.get<Area[]>(this.baseUrl, { headers: this.headers });

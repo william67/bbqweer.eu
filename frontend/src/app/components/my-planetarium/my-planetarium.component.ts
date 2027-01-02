@@ -1,7 +1,7 @@
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
-import { Component, AfterViewInit, ViewChild, ElementRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, AfterViewInit, ElementRef, OnDestroy, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -34,8 +34,14 @@ interface PlottedStar { star: Star; x: number; y: number; hitR: number; }
     styleUrls: ['./my-planetarium.component.css']
 })
 export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
+    private starsService = inject(StarsService);
+    private calc = inject(PlanetariumCalcService);
+    satellitesSvc = inject(SatellitesService);
+    private http = inject(HttpClient);
+    private localStorage = inject(LocalStorageService);
 
-    @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
+
+    readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
     lat =  52.0;
     lng =   5.0;
@@ -47,7 +53,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     private pendingLng =  5.0;
     private locMap:    L.Map    | null = null;
     private locMarker: L.Marker | null = null;
-    @ViewChild('locationMapEl') locationMapEl!: ElementRef;
+    readonly locationMapEl = viewChild.required<ElementRef>('locationMapEl');
 
     loading = true;
     currentTime = new Date();
@@ -114,23 +120,15 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
 
     satPositions: SatellitePosition[] = [];
 
-    constructor(
-        private starsService: StarsService,
-        private calc: PlanetariumCalcService,
-        public satellitesSvc: SatellitesService,
-        private http: HttpClient,
-        private localStorage: LocalStorageService
-    ) {}
-
     ngAfterViewInit(): void {
-        this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
+        this.ctx = this.canvasRef().nativeElement.getContext('2d')!;
         this.updateSize();
 
         this.resizeObserver = new ResizeObserver(() => {
             this.updateSize();
             if (!this.loading) this.draw();
         });
-        this.resizeObserver.observe(this.canvasRef.nativeElement);
+        this.resizeObserver.observe(this.canvasRef().nativeElement);
 
         const stored = this.localStorage.getData(PLANETARIUM_LOCATION_KEY);
         if (stored) {
@@ -155,7 +153,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     }
 
     private updateSize(): void {
-        const canvas = this.canvasRef.nativeElement;
+        const canvas = this.canvasRef().nativeElement;
         if (this.viewMode === 'dome') {
             const size = canvas.parentElement!.clientWidth || 900;
             this.cx     = size / 2;
@@ -246,7 +244,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         this.plotted = [];
 
         ctx.fillStyle = '#080818';
-        ctx.fillRect(0, 0, this.canvasRef.nativeElement.width, this.canvasRef.nativeElement.height);
+        ctx.fillRect(0, 0, this.canvasRef().nativeElement.width, this.canvasRef().nativeElement.height);
 
         ctx.beginPath();
         ctx.arc(this.cx, this.cy, this.radius, 0, Math.PI * 2);
@@ -581,9 +579,9 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
     }
 
     onMouseMove(event: MouseEvent): void {
-        const rect  = this.canvasRef.nativeElement.getBoundingClientRect();
-        const scaleX = this.canvasRef.nativeElement.width  / rect.width;
-        const scaleY = this.canvasRef.nativeElement.height / rect.height;
+        const rect  = this.canvasRef().nativeElement.getBoundingClientRect();
+        const scaleX = this.canvasRef().nativeElement.width  / rect.width;
+        const scaleY = this.canvasRef().nativeElement.height / rect.height;
         const mx = (event.clientX - rect.left) * scaleX;
         const my = (event.clientY - rect.top)  * scaleY;
 
@@ -615,9 +613,9 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
 
     onMouseDown(event: MouseEvent): void {
         if (this.viewMode === 'dome') {
-            const rect = this.canvasRef.nativeElement.getBoundingClientRect();
-            const scaleX = this.canvasRef.nativeElement.width / rect.width;
-            const scaleY = this.canvasRef.nativeElement.height / rect.height;
+            const rect = this.canvasRef().nativeElement.getBoundingClientRect();
+            const scaleX = this.canvasRef().nativeElement.width / rect.width;
+            const scaleY = this.canvasRef().nativeElement.height / rect.height;
             const mx = (event.clientX - rect.left) * scaleX;
             const my = (event.clientY - rect.top)  * scaleY;
             this.isDragging        = true;
@@ -778,7 +776,7 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
 
     private initLocMap() {
         if (this.locMap) return;
-        this.locMap = L.map(this.locationMapEl.nativeElement, {
+        this.locMap = L.map(this.locationMapEl().nativeElement, {
             center: [this.pendingLat, this.pendingLng],
             zoom: 10
         });

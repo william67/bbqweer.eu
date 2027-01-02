@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { twoline2satrec, propagate, gstime,
@@ -29,12 +29,12 @@ export interface PassInfo {
 
 @Injectable({ providedIn: 'root' })
 export class SatellitesService {
+    private http = inject(HttpClient);
+
 
     private records: { name: string; satrec: SatRec }[] = [];
     loaded = false;
     recordCount = 0;
-
-    constructor(private http: HttpClient) {}
 
     loadTles(group?: string): void {
         let url = `${environment.apiUrl}/satellites/tle`;

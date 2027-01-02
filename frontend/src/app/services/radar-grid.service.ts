@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -60,8 +60,9 @@ export interface RadarDay {
 // The radar grids that weather-maps keeps in MongoDB (backend/routes/radargrid.route.js, docs/radar-grids.md)
 @Injectable({ providedIn: 'root' })
 export class RadarGridService {
+    private http = inject(HttpClient);
+
     private apiUrl = environment.apiUrl;
-    constructor(private http: HttpClient) {}
 
     // from/to = ISO UTC strings, at most 2 days apart
     getFrames(set: RadarGridSet, range?: { from: string; to: string }, forecast = false): Observable<RadarGridFrames> {

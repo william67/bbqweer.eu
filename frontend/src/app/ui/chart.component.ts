@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, NgZone, OnChanges, OnDestroy, ViewChild, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, NgZone, OnChanges, OnDestroy, inject, input, ChangeDetectionStrategy, viewChild } from '@angular/core';
 import Chart from 'chart.js/auto';
 
 // A Chart.js chart on a canvas. Rebuilt when an input changes; the host takes the size it is given.
@@ -15,7 +15,7 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     options = input<any>();
     plugins = input<any[]>([]);
 
-    @ViewChild('canvas', { static: true }) private canvas!: ElementRef<HTMLCanvasElement>;
+    private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
     private zone = inject(NgZone);
     private chart: Chart | null = null;
@@ -33,7 +33,7 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
         const onClick = options.onClick;
         if (onClick) options.onClick = (...args: any[]) => this.zone.run(() => onClick(...args));
         this.zone.runOutsideAngular(() => {
-            this.chart = new Chart(this.canvas.nativeElement, {
+            this.chart = new Chart(this.canvas().nativeElement, {
                 type: this.type() as any, data: this.data(), options, plugins: this.plugins(),
             });
         });

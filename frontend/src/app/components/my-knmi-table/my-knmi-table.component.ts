@@ -3,7 +3,7 @@ import { MatFormField } from '@angular/material/input';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, ChangeDetectionStrategy, inject, input } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -22,8 +22,11 @@ import { SelectComponent } from '../../ui/select.component';
     styleUrls: ['./my-knmi-table.component.scss']
 })
 export class MyKnmiTableComponent implements OnChanges {
-    @Input() tableData: any[] | undefined;
-    @Input() tableFieldsToSkip: string[] | undefined;
+    private http = inject(HttpClient);
+    auth = inject(AuthService);
+
+    readonly tableData = input<any[]>();
+    readonly tableFieldsToSkip = input<string[]>();
 
     cols: TableColumn[] = [];
     private columnMapping: any[] = [];
@@ -47,7 +50,7 @@ export class MyKnmiTableComponent implements OnChanges {
         { label: 'timestamp', value: 'timestamp' },
     ];
 
-    constructor(private http: HttpClient, public auth: AuthService) {
+    constructor() {
         this.loadMapping();
     }
 
@@ -56,11 +59,11 @@ export class MyKnmiTableComponent implements OnChanges {
             next: data => {
                 this.columnMapping = data;
                 this.mappingLoaded = true;
-                if (this.tableData?.length) this.buildCols();
+                if (this.tableData()?.length) this.buildCols();
             },
             error: () => {
                 this.mappingLoaded = true;
-                if (this.tableData?.length) this.buildCols();
+                if (this.tableData()?.length) this.buildCols();
             }
         });
     }
@@ -72,10 +75,10 @@ export class MyKnmiTableComponent implements OnChanges {
     }
 
     private buildCols() {
-        const rows = this.tableData || [];
+        const rows = this.tableData() || [];
         if (!rows.length) { this.cols = []; return; }
 
-        const skip = this.tableFieldsToSkip || [];
+        const skip = this.tableFieldsToSkip() || [];
         const keys = Object.keys(rows[0]).filter(k => !skip.includes(k));
 
         this.cols = keys.map(key => {

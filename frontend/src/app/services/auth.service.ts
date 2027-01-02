@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, Subject, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { LocalStorageService } from './local-storage.service';
@@ -10,6 +10,9 @@ import { jwtDecode } from 'jwt-decode';
   providedIn: 'root'
 })
 export class AuthService {
+  private http = inject(HttpClient);
+  private localStorageService = inject(LocalStorageService);
+
   private apiUrl = environment.apiUrl;
 
   userId!: number;
@@ -32,7 +35,7 @@ export class AuthService {
     this._authChanged$.next();
   }
 
-  constructor(private http: HttpClient, private localStorageService: LocalStorageService) {
+  constructor() {
     const stored = this.localStorageService.getData('jwtToken');
     if (stored) { this.jwtToken = stored; }
   }

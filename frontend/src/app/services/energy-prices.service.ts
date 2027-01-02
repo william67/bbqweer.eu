@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -12,7 +12,8 @@ export interface PriceRow {
 
 @Injectable({ providedIn: 'root' })
 export class EnergyPricesService {
-    constructor(private http: HttpClient) {}
+    private http = inject(HttpClient);
+
 
     getPrices(date?: string): Observable<PriceRow[]> {
         const options = date ? { params: { date } } : {};

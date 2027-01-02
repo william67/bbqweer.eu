@@ -1,6 +1,6 @@
 import { MatIcon } from '@angular/material/icon';
 import { OverlayModule, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, ElementRef, ViewChild, booleanAttribute, input, model, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, booleanAttribute, input, model, signal, ChangeDetectionStrategy, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { CalendarComponent } from './calendar.component';
@@ -46,7 +46,7 @@ export class DatePickerComponent {
     readonly    = input(false, { transform: booleanAttribute });
     clearable   = input(false, { transform: booleanAttribute });
 
-    @ViewChild('field') private field!: ElementRef<HTMLInputElement>;
+    private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
     readonly positions = POSITIONS;
     open = signal(false);
@@ -66,7 +66,7 @@ export class DatePickerComponent {
 
     close() {
         this.open.set(false);
-        this.field.nativeElement.focus();
+        this.field().nativeElement.focus();
     }
 
     // Escape closes only the calendar, not a dialog around the field
@@ -79,7 +79,7 @@ export class DatePickerComponent {
 
     // A typed date that cannot be used is put back to the previous one
     typed() {
-        const field = this.field.nativeElement;
+        const field = this.field().nativeElement;
         const date = parseDate(field.value);
         if (date && this.usable(date)) this.value.set(date);
         else if (!field.value.trim() && this.clearable()) this.value.set(null);

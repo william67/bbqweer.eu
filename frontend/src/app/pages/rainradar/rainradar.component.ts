@@ -1,6 +1,6 @@
 'use strict';
 
-import { Component, AfterViewInit, OnDestroy, ElementRef, ViewChild, HostListener, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { RadarGridService, RadarFrame, RadarFrameInfo, RadarDay } from 'src/app/services/radar-grid.service';
@@ -65,12 +65,17 @@ const DEFAULT_OPACITY = 0.7;
     templateUrl: './rainradar.component.html',
     styleUrls: ['./rainradar.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
+    host: { '(window:keydown)': 'onKey($event)' },
     imports: [MatButton, MatIcon, MyMapSettingsComponent, SelectComponent, FormsModule, MatTooltip, DialogComponent, DatePickerComponent]
 })
 export class RainRadarMapComponent implements AfterViewInit, OnDestroy {
+    private gridService = inject(RadarGridService);
+    private storage = inject(LocalStorageService);
+    private cdr = inject(ChangeDetectorRef);
 
-    @ViewChild('mapElement') mapElement!: ElementRef;
-    @ViewChild('topEl') topEl?: ElementRef<HTMLDivElement>;       // the time at the top: the player opens just below it
+
+    readonly mapElement = viewChild.required<ElementRef>('mapElement');
+    readonly topEl = viewChild<ElementRef<HTMLDivElement>>('topEl');       // the time at the top: the player opens just below it
 
     map: L.Map | undefined;
     private streetLayer!: L.TileLayer;
@@ -134,8 +139,7 @@ export class RainRadarMapComponent implements AfterViewInit, OnDestroy {
     private timeFmt = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', minute: '2-digit' });
     private liveFmt = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });   // zo 1 nov, 13:00
 
-    constructor(private gridService: RadarGridService, private storage: LocalStorageService,
-                private cdr: ChangeDetectorRef) {
+    constructor() {
         this.loadView();
     }
 
@@ -179,7 +183,7 @@ export class RainRadarMapComponent implements AfterViewInit, OnDestroy {
     // ---------------------------------------------------------------- lifecycle
 
     ngAfterViewInit() {
-        this.map = L.map(this.mapElement.nativeElement, {
+        this.map = L.map(this.mapElement().nativeElement, {
             center: this.startView ? [this.startView.lat, this.startView.lng] : [52.1, 5.3],
             zoom: this.startView ? this.startView.zoom : 8,
             minZoom: 5,
@@ -204,7 +208,7 @@ export class RainRadarMapComponent implements AfterViewInit, OnDestroy {
         this.map.on('click', (e: L.LeafletMouseEvent) => this.onMapClick(e));
         this.map.on('moveend', () => this.saveView());
         this.updateLegend();
-        this.stopResizeWatch = watchResize(this.map, this.mapElement.nativeElement);     // see utils/map-view.util.ts
+        this.stopResizeWatch = watchResize(this.map, this.mapElement().nativeElement);     // see utils/map-view.util.ts
 
         this.loadLive();
         this.refreshTimer = setInterval(() => { if (this.mode === 'live') this.loadLive(); }, REFRESH_MS);
@@ -222,7 +226,6 @@ export class RainRadarMapComponent implements AfterViewInit, OnDestroy {
     }
 
     // Space = play/pause, arrows = step (not while typing in the date field or using a control)
-    @HostListener('window:keydown', ['$event'])
     onKey(event: KeyboardEvent) {
         const tag = (event.target as HTMLElement | null)?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
@@ -773,7 +776,7 @@ export class RainRadarMapComponent implements AfterViewInit, OnDestroy {
     }
 
     openPlayer() {
-        const r = this.topEl?.nativeElement.getBoundingClientRect();
+        const r = this.topEl()?.nativeElement.getBoundingClientRect();
         if (r) this.playerTop = Math.round(r.bottom + 8);
         this.playerVisible = true;
     }

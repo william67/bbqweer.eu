@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import * as L from 'leaflet';
 import { HttpClient } from '@angular/common/http';
 import { ForecastService } from 'src/app/services/forecast.service';
@@ -80,6 +80,10 @@ const FORECAST_CHARTS: Record<string, { label: string; unit: string; bar?: boole
     imports: [MatButton, MatIcon, SimpleTableComponent, MatTooltip, DialogComponent, MyWeatherChartComponent, DecimalPipe]
 })
 export class ForecastComponent implements OnInit, OnDestroy {
+    private svc = inject(ForecastService);
+    private localStorage = inject(LocalStorageService);
+    private http = inject(HttpClient);
+
 
     selectedLocation = LOCATIONS[0];
 
@@ -102,9 +106,7 @@ export class ForecastComponent implements OnInit, OnDestroy {
     savingLocation   = false;
     private map: L.Map | null = null;
     private marker: L.Marker | null = null;
-    @ViewChild('mapEl') mapEl!: ElementRef;
-
-    constructor(private svc: ForecastService, private localStorage: LocalStorageService, private http: HttpClient) {}
+    readonly mapEl = viewChild.required<ElementRef>('mapEl');
 
     ngOnInit() {
         const stored = this.localStorage.getData(FORECAST_LOCATION_KEY);
@@ -173,7 +175,7 @@ export class ForecastComponent implements OnInit, OnDestroy {
 
     private initMap() {
         if (this.map) return;
-        this.map = L.map(this.mapEl.nativeElement, {
+        this.map = L.map(this.mapEl().nativeElement, {
             center: [this.pendingLocation.lat, this.pendingLocation.lon],
             zoom: 8
         });

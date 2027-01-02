@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
@@ -41,6 +41,10 @@ const DAYS = 7;
     imports: [MatIcon, RouterLink, DialogComponent, MatButton, DecimalPipe]
 })
 export class BbqComponent implements OnInit, OnDestroy {
+    private svc = inject(ForecastService);
+    private storage = inject(LocalStorageService);
+    private http = inject(HttpClient);
+
 
     location = DEFAULT_LOCATION;
     evenings: Evening[] = [];
@@ -54,10 +58,8 @@ export class BbqComponent implements OnInit, OnDestroy {
     mapDialogVisible = false;
     pending: Location = DEFAULT_LOCATION;
     private map: L.Map | null = null;
-    @ViewChild('mapEl') mapEl!: ElementRef;
+    readonly mapEl = viewChild.required<ElementRef>('mapEl');
     private sub?: Subscription;
-
-    constructor(private svc: ForecastService, private storage: LocalStorageService, private http: HttpClient) {}
 
     ngOnInit() {
         let stored: Location | null = null;
@@ -111,7 +113,7 @@ export class BbqComponent implements OnInit, OnDestroy {
     private initMap() {
         if (this.map) return;
         const at: L.LatLngTuple = [this.pending.lat, this.pending.lon];
-        this.map = L.map(this.mapEl.nativeElement, { center: at, zoom: 8 });
+        this.map = L.map(this.mapEl().nativeElement, { center: at, zoom: 8 });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(this.map);
         const marker = L.marker(at, { draggable: true }).addTo(this.map);
         const pick = (p: L.LatLng) => {

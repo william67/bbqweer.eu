@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnChanges, ChangeDetectionStrategy, input } from '@angular/core';
 
 import { ChartComponent } from 'src/app/ui/chart.component';
 import { localDateTime } from 'src/app/utils/local-time.util';
@@ -28,11 +28,14 @@ export interface WeatherChartSeries {
     styles: [`.weather-chart-wrapper { position: relative; height: 420px; width: 100%; }`]
 })
 export class MyWeatherChartComponent implements OnChanges {
-    @Input() times:  string[] = [];                         // UTC 'YYYY-MM-DDTHH:mm', one per point
-    @Input() series: WeatherChartSeries[] = [];
-    @Input() unit = '';
-    @Input() refLine: { value: number; label: string } | null = null;
-    @Input() highlightDate: string | null = null;           // local date 'YYYY-MM-DD' to shade (the day chosen in the table)
+    readonly times = input<string[]>([]);                         // UTC 'YYYY-MM-DDTHH:mm', one per point
+    readonly series = input<WeatherChartSeries[]>([]);
+    readonly unit = input('');
+    readonly refLine = input<{
+    value: number;
+    label: string;
+} | null>(null);
+    readonly highlightDate = input<string | null>(null);           // local date 'YYYY-MM-DD' to shade (the day chosen in the table)
 
     chartType: 'bar' | 'line' = 'line';
     chartData:    any = null;
@@ -51,21 +54,24 @@ export class MyWeatherChartComponent implements OnChanges {
     }
 
     private build(): void {
-        if (!this.times.length || !this.series.length) { this.chartData = null; return; }
+        const times = this.times();
+        const series = this.series();
+        if (!times.length || !series.length) { this.chartData = null; return; }
 
-        const lt = this.times.map(t => localDateTime(t));
+        const lt = times.map(t => localDateTime(t));
         this.localDates = lt.map(x => x.date);
         this.localTimes = lt.map(x => x.time);
-        const labels = this.times.map((_, i) => `${this.dayLabel(this.localDates[i])} ${this.localTimes[i]}`);
+        const labels = times.map((_, i) => `${this.dayLabel(this.localDates[i])} ${this.localTimes[i]}`);
 
-        const hasBar = this.series.some(s => s.type === 'bar');
+        const hasBar = series.some(s => s.type === 'bar');
         this.chartType = hasBar ? 'bar' : 'line';
 
-        const datasets: any[] = this.series.map(s => s.type === 'bar'
+        const datasets: any[] = series.map(s => s.type === 'bar'
             ? { type: 'bar', label: s.label, data: s.data, backgroundColor: s.color, borderColor: s.color, barPercentage: 1, categoryPercentage: 0.9 }
             : { type: 'line', label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25, spanGaps: false, borderDash: s.dashed ? [6, 4] : [] });
-        if (this.refLine) {
-            datasets.push({ type: 'line', label: this.refLine.label, data: this.times.map(() => this.refLine!.value), borderColor: '#ef4444', borderWidth: 1, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 0, fill: false });
+        const refLine = this.refLine();
+        if (refLine) {
+            datasets.push({ type: 'line', label: refLine.label, data: times.map(() => this.refLine()!.value), borderColor: '#ef4444', borderWidth: 1, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 0, fill: false });
         }
         this.chartData = { labels, datasets };
 
@@ -76,7 +82,10 @@ export class MyWeatherChartComponent implements OnChanges {
             interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: { display: datasets.length > 1 },
-                tooltip: { callbacks: { label: (c: any) => c.parsed.y == null ? '' : `${c.dataset.label}: ${c.parsed.y}${this.unit ? ' ' + this.unit : ''}` } }
+                tooltip: { callbacks: { label: (c: any) => {
+          const unit = this.unit();
+          return c.parsed.y == null ? '' : `${c.dataset.label}: ${c.parsed.y}${unit ? ' ' + unit : ''}`;
+        } } }
             },
             scales: {
                 x: {
@@ -87,13 +96,13 @@ export class MyWeatherChartComponent implements OnChanges {
                         callback: (_v: any, i: number) => (localTimes[i] === '00:00' ? this.dayLabel(localDates[i]) : '')
                     }
                 },
-                y: { title: { display: !!this.unit, text: this.unit }, beginAtZero: hasBar }
+                y: { title: { display: !!this.unit(), text: this.unit() }, beginAtZero: hasBar }
             },
             layout: { padding: { right: 4 } }
         };
 
         // shade the day that is selected in the table
-        const highlight = this.highlightDate;
+        const highlight = this.highlightDate();
         this.plugins = [{
             id: 'dayHighlight',
             beforeDatasetsDraw: (chart: any) => {

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, retry, throwError, timer } from 'rxjs';
 
@@ -14,7 +14,8 @@ const PARAMS = [
 
 @Injectable({ providedIn: 'root' })
 export class ForecastService {
-    constructor(private http: HttpClient) {}
+    private http = inject(HttpClient);
+
 
     getForecast(lat: number, lon: number): Observable<any> {
         return this.http.get<any>(BASE, { params: {

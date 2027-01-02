@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -48,9 +48,10 @@ export interface DownloadBucket {
 
 @Injectable({ providedIn: 'root' })
 export class ServerTaskRunsService {
-    private url = `${environment.apiUrl}/server-tasks/runs`;
+    private http = inject(HttpClient);
+    private auth = inject(AuthService);
 
-    constructor(private http: HttpClient, private auth: AuthService) {}
+    private url = `${environment.apiUrl}/server-tasks/runs`;
 
     private get headers() {
         return new HttpHeaders({ 'x-access-token': this.auth.jwtToken ?? '' });

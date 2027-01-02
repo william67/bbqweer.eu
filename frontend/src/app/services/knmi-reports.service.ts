@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -8,8 +8,9 @@ const BASE = `${environment.apiUrl}/knmi-reports`;
 
 @Injectable({ providedIn: 'root' })
 export class KnmiReportsService {
+    private http = inject(HttpClient);
+    private auth = inject(AuthService);
 
-    constructor(private http: HttpClient, private auth: AuthService) {}
 
     private get authHeaders() {
         return { 'x-access-token': this.auth.jwtToken };

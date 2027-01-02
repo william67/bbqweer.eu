@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, forwardRef, inject, input, numberAttribute } from '@angular/core';
+import { Directive, ElementRef, forwardRef, inject, input, numberAttribute } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 // Number field in Dutch notation with fixed decimals and the unit in the text ("5.000 W", "3,0").
@@ -6,7 +6,14 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 @Directive({
     selector: 'input[appNumber]',
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NumberDirective), multi: true }],
-    host: { inputmode: 'decimal' },
+    host: {
+        inputmode: 'decimal',
+        '(input)': 'typed()',
+        '(blur)': 'leave()',
+        '(keydown.enter)': 'leave()',
+        '(keydown.arrowup)': 'arrow($event, 1)',
+        '(keydown.arrowdown)': 'arrow($event, -1)',
+    },
 })
 export class NumberDirective implements ControlValueAccessor {
     min      = input(-Infinity, { transform: numberAttribute });
@@ -26,21 +33,16 @@ export class NumberDirective implements ControlValueAccessor {
     setDisabledState(disabled: boolean)        { this.el.disabled = disabled; }
 
     // While typing only values inside the range are passed on; the rest is corrected on leaving
-    @HostListener('input')
     typed() {
         const n = this.parse(this.el.value);
         if (n !== null && n >= this.min() && n <= this.max()) this.set(n);
     }
 
-    @HostListener('blur')
-    @HostListener('keydown.enter')
     leave() {
         this.commit(this.parse(this.el.value) ?? this.value ?? 0);
         this.onTouched();
     }
 
-    @HostListener('keydown.arrowup', ['$event', '1'])
-    @HostListener('keydown.arrowdown', ['$event', '-1'])
     arrow(event: Event, direction: number) {
         event.preventDefault();
         this.commit((this.parse(this.el.value) ?? 0) + direction * this.step());

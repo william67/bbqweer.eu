@@ -12,17 +12,17 @@
 <app-dialog [(visible)]="areasListDialogVisible" width="380px" height="650px" top="135px" left="245px" header="Gebieden" styleClass="areas-list-dialog form-fluid">
   
     <mat-form-field class="w-full block mt-4 mb-4"><mat-icon matIconPrefix class="pl-3 pr-2">search</mat-icon><input matInput type="text" (input)="onGlobalFilter($event)" placeholder="Zoeken..." /></mat-form-field>
-    @if (showIncidentCount && allAreas[0]?.lastCalculatedAt) {
+    @if (showIncidentCount() && allAreas[0]?.lastCalculatedAt) {
       <div class="text-sm text-color-secondary mb-2">Laatst berekend: {{ allAreas[0].lastCalculatedAt | date:'HH:mm:ss' }}</div>
     }
     <app-simple-table [rows]="filteredAreas" gridlines striped hover [loading]="loadingAreas"
       empty="Nog geen gebieden — teken er een op de kaart">
       <ng-template #head>
         <tr>
-          <th [style.width]="showIncidentCount ? '45%' : '60%'">Naam</th>
-          <th [style.width]="showIncidentCount ? '25%' : '40%'">Kleur</th>
-          @if (showIncidentCount) {
-            <th style="width:30%">{{ incidentCountLabel }}</th>
+          <th [style.width]="showIncidentCount() ? '45%' : '60%'">Naam</th>
+          <th [style.width]="showIncidentCount() ? '25%' : '40%'">Kleur</th>
+          @if (showIncidentCount()) {
+            <th style="width:30%">{{ incidentCountLabel() }}</th>
           }
         </tr>
       </ng-template>
@@ -32,7 +32,7 @@
           <td>
             <span [style.background]="area.color" style="display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid #ccc;vertical-align:middle;margin-right:4px"></span>
           </td>
-          @if (showIncidentCount) {
+          @if (showIncidentCount()) {
             <td (click)="$event.stopPropagation(); incidentClick.emit(area)">
               <a style="cursor:pointer;text-decoration:underline">{{ area.incidentCount ?? 0 }}</a>
             </td>
@@ -47,9 +47,9 @@
 <app-dialog [(visible)]="areaClickMenuVisible" [modal]="true" [closable]="false">
   <div app-header>
       <div class="font-bold">{{ selectedArea?.name }}</div>
-      @if (showIncidentCount) {
+      @if (showIncidentCount()) {
         <div class="text-sm text-color-secondary">
-          {{ selectedArea?.incidentCount ?? 0 }} {{ incidentCountLabel }}
+          {{ selectedArea?.incidentCount ?? 0 }} {{ incidentCountLabel() }}
           @if (selectedArea?.lastCalculatedAt) {
             <span> · {{ selectedArea?.lastCalculatedAt | date:'HH:mm:ss' }}</span>
           }
@@ -83,7 +83,7 @@
         <span>#{{ editAreaColor }}</span>
       </div>
     </div>
-    @if (showIncidentCount) {
+    @if (showIncidentCount()) {
       <div class="field-checkbox">
         <mat-checkbox id="editAreaNotifyEnabled" [(ngModel)]="editAreaNotifyEnabled"></mat-checkbox>
         <label for="editAreaNotifyEnabled-input" class="ml-2">Berichten versturen</label>

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -16,9 +16,9 @@ export interface Star {
 
 @Injectable({ providedIn: 'root' })
 export class StarsService {
-    private apiUrl = environment.apiUrl;
+    private http = inject(HttpClient);
 
-    constructor(private http: HttpClient) {}
+    private apiUrl = environment.apiUrl;
 
     getStars(maxMag = 6.5, raMin?: number, raMax?: number, declMin?: number, declMax?: number): Observable<Star[]> {
         const params: any = { maxMag };

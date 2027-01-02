@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
@@ -9,9 +9,9 @@ import { WeatherMapModel, WeatherMapField } from 'src/app/api/weather-maps';
     providedIn: 'root',
 })
 export class WeatherMapsService {
-    private apiUrl = environment.apiUrl + '/weather-maps';
+    private http = inject(HttpClient);
 
-    constructor(private http: HttpClient) {}
+    private apiUrl = environment.apiUrl + '/weather-maps';
 
     // The current run of every model and grid
     getModels(): Observable<WeatherMapModel[]> {

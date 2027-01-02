@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { AuthService } from 'src/app/services/auth.service';
 import { DownloadBucket, ServerTaskRunsService } from 'src/app/services/server-task-runs.service';
@@ -39,6 +39,9 @@ interface Day { key: string; date: Date; byKey: Map<string, number>; hours: Map<
     imports: [MatCheckbox, FormsModule, MatButtonToggleGroup, MatButtonToggle, MatButton, MatIcon, ChartComponent, SimpleTableComponent, DecimalPipe, DatePipe]
 })
 export class DownloadsComponent implements OnInit, OnDestroy {
+    private runsService = inject(ServerTaskRunsService);
+    private auth = inject(AuthService);
+
 
     loading = false;
     errorMessage: string | null = null;
@@ -67,8 +70,6 @@ export class DownloadsComponent implements OnInit, OnDestroy {
     shareOptions: any;
 
     readonly formatBytes = formatBytes;
-
-    constructor(private runsService: ServerTaskRunsService, private auth: AuthService) {}
 
     ngOnInit(): void {
         this.initOptions();

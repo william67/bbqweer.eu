@@ -2,7 +2,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import * as L from 'leaflet';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import {
@@ -28,12 +28,14 @@ import { DialogComponent } from '../../ui/dialog.component';
     styleUrls: ['./my-map-settings.component.css']
 })
 export class MyMapSettingsComponent implements OnInit, OnChanges {
+    private storage = inject(LocalStorageService);
 
-    @Input() map: L.Map | null | undefined;
-    @Input() storageKey = '';                       // where this page keeps its settings in the browser
-    @Input() showOpacity = false;                   // the page has a layer on the map whose opacity can be set
-    @Input() defaultOpacity = 0.7;
-    @Output() opacityChange = new EventEmitter<number>();
+
+    readonly map = input<L.Map | null>();
+    readonly storageKey = input('');                       // where this page keeps its settings in the browser
+    readonly showOpacity = input(false);                   // the page has a layer on the map whose opacity can be set
+    readonly defaultOpacity = input(0.7);
+    readonly opacityChange = output<number>();
 
     visible = false;
     zoomSteps = ZOOM_STEPS;
@@ -44,10 +46,8 @@ export class MyMapSettingsComponent implements OnInit, OnChanges {
     readonly wheelMax = WHEEL_MAX;
     readonly wheelStep = WHEEL_STEP;
 
-    constructor(private storage: LocalStorageService) {}
-
     get tooltip(): string {
-        return this.showOpacity ? 'Settings: opacity and zoom' : 'Settings: zoom';
+        return this.showOpacity() ? 'Settings: opacity and zoom' : 'Settings: zoom';
     }
 
     get wheelLabel(): string {
@@ -55,13 +55,14 @@ export class MyMapSettingsComponent implements OnInit, OnChanges {
     }
 
     ngOnInit(): void {
-        this.opacity = this.defaultOpacity;
+        this.opacity = this.defaultOpacity();
         this.load();
-        if (this.showOpacity && this.opacity !== this.defaultOpacity) this.opacityChange.emit(this.opacity);   // the page gets the saved value
+        if (this.showOpacity() && this.opacity !== this.defaultOpacity()) this.opacityChange.emit(this.opacity);   // the page gets the saved value
     }
 
     ngOnChanges(changes: SimpleChanges): void {
-        if (changes['map'] && this.map) applyZoomPrefs(this.map, { zoomStep: this.zoomStep, wheelPx: this.wheelPx });
+        const map = this.map();
+        if (changes['map'] && map) applyZoomPrefs(map, { zoomStep: this.zoomStep, wheelPx: this.wheelPx });
     }
 
     onOpacity(event: Event): void {
@@ -85,21 +86,23 @@ export class MyMapSettingsComponent implements OnInit, OnChanges {
     reset(): void {
         this.zoomStep = DEFAULT_ZOOM_STEP;
         this.wheelPx = DEFAULT_WHEEL_PX;
-        this.opacity = this.defaultOpacity;
+        this.opacity = this.defaultOpacity();
         this.apply();
-        if (this.showOpacity) this.opacityChange.emit(this.opacity);
+        if (this.showOpacity()) this.opacityChange.emit(this.opacity);
         this.save();
     }
 
     private apply(): void {
-        if (this.map) applyZoomPrefs(this.map, { zoomStep: this.zoomStep, wheelPx: this.wheelPx });
+        const map = this.map();
+        if (map) applyZoomPrefs(map, { zoomStep: this.zoomStep, wheelPx: this.wheelPx });
     }
 
     // The stored values are checked: a value that is not usable leaves the default
     private load(): void {
-        if (!this.storageKey) return;
+        const storageKey = this.storageKey();
+        if (!storageKey) return;
         try {
-            const raw = this.storage.getData(this.storageKey);
+            const raw = this.storage.getData(storageKey);
             if (!raw) return;
             const s = JSON.parse(raw);
             if (typeof s.opacity === 'number' && s.opacity >= 0.2 && s.opacity <= 1) this.opacity = s.opacity;
@@ -111,9 +114,10 @@ export class MyMapSettingsComponent implements OnInit, OnChanges {
     }
 
     private save(): void {
-        if (!this.storageKey) return;
+        const storageKey = this.storageKey();
+        if (!storageKey) return;
         try {
-            this.storage.saveData(this.storageKey, JSON.stringify({ opacity: this.opacity, zoomStep: this.zoomStep, wheelPx: this.wheelPx }));
+            this.storage.saveData(storageKey, JSON.stringify({ opacity: this.opacity, zoomStep: this.zoomStep, wheelPx: this.wheelPx }));
         } catch {
             // storage not available (private window): the settings just are not kept
         }

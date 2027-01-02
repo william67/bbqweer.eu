@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
 import { SolarService, SolarConfig, SolarForecast, SolarDay, Inverter, InverterType, PanelArray, Station, BacktestResult, BacktestHour } from 'src/app/services/solar.service';
@@ -61,8 +61,11 @@ const DEFAULT_ARRAY: PanelArray = { panels: 6, wp: 400, tilt: 35, azimuth: 0 };
     imports: [MatButton, MatIcon, FormsModule, MatFormField, MatInput, NumberDirective, MatTooltip, MatProgressSpinner, ChartComponent, SelectComponent, DatePickerComponent, DialogComponent, DecimalPipe]
 })
 export class SolarComponent implements OnInit, OnDestroy {
+    private svc = inject(SolarService);
+    private http = inject(HttpClient);
 
-    @ViewChild('locationMapEl') locationMapEl!: ElementRef;
+
+    readonly locationMapEl = viewChild.required<ElementRef>('locationMapEl');
 
     cfg: FullConfig = this.cloneDefault();
 
@@ -156,7 +159,7 @@ export class SolarComponent implements OnInit, OnDestroy {
 
     private initLocationMap() {
         if (this.locMap) return;
-        this.locMap = L.map(this.locationMapEl.nativeElement, {
+        this.locMap = L.map(this.locationMapEl().nativeElement, {
             center: [this.pendingLat, this.pendingLng],
             zoom: 11,
         });
@@ -182,8 +185,6 @@ export class SolarComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() { this.destroyLocationMap(); }
-
-    constructor(private svc: SolarService, private http: HttpClient) {}
 
     ngOnInit() {
         this.loadConfig();

@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import { AuthService } from 'src/app/services/auth.service';
@@ -56,8 +56,14 @@ L.Icon.Default.mergeOptions({
     imports: [AreaManagerComponent, MatButton, MatIcon, DialogComponent, SimpleTableComponent]
 })
 export class FileAlertsComponent implements AfterViewInit, OnDestroy {
+    authService = inject(AuthService);
+    private messageServiceWrapper = inject(MessageServiceWrapper);
+    private tomtomService = inject(TomtomService);
+    private ntfyService = inject(NtfyService);
+    areasService = inject(FileAreasService);
 
-    @ViewChild('mapEl') mapEl!: ElementRef;
+
+    readonly mapEl = viewChild.required<ElementRef>('mapEl');
 
     map: L.Map | undefined;
     mapZoom = 11;
@@ -93,14 +99,6 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
     private tomtomRefreshTimer: any;
     private authSub?: Subscription;
 
-    constructor(
-        public authService: AuthService,
-        private messageServiceWrapper: MessageServiceWrapper,
-        private tomtomService: TomtomService,
-        private ntfyService: NtfyService,
-        public areasService: FileAreasService
-    ) {}
-
     ngAfterViewInit() {
         setTimeout(() => this.initMap());
         this.authSub = this.authService.authChanged$.subscribe(() => {
@@ -114,7 +112,7 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
             (TOMTOM_BBOX.minLat + TOMTOM_BBOX.maxLat) / 2,
             (TOMTOM_BBOX.minLng + TOMTOM_BBOX.maxLng) / 2
         ];
-        this.map = L.map(this.mapEl.nativeElement, { center: bboxCenter, zoom: 11 });
+        this.map = L.map(this.mapEl().nativeElement, { center: bboxCenter, zoom: 11 });
 
         this.streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { LightningService } from '../services/lightning.service';
@@ -14,14 +14,16 @@ import { AppLoginComponent } from '../components/login/app.login.component';
     imports: [RouterLink, RouterLinkActive, MatIcon, MatTooltip, AppLoginComponent]
 })
 export class AppTopbarComponent implements OnInit, OnDestroy {
+    private lightningSvc = inject(LightningService);
+    authService = inject(AuthService);
+    private router = inject(Router);
+
 
     lightningActive = 0;
     lightningTotal  = 0;
     menuOpen = false;
     private sub?: Subscription;
     private navSub?: Subscription;
-
-    constructor(private lightningSvc: LightningService, public authService: AuthService, private router: Router) {}
 
     ngOnInit(): void {
         // also closes the menu on the back button

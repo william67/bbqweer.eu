@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import * as L from 'leaflet';
 import { WeatherMapsService } from 'src/app/services/weather-maps.service';
@@ -37,9 +37,13 @@ type Layer = 'none' | 'wind' | 'temp' | 'rain';
     imports: [MatIcon, SelectComponent, FormsModule, MyMapSettingsComponent, MatButton, DialogComponent, MatSlider, MatSliderThumb]
 })
 export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy {
+    private svc = inject(WeatherMapsService);
+    private storage = inject(LocalStorageService);
+    private cdr = inject(ChangeDetectorRef);
 
-    @ViewChild('mapEl', { static: true }) mapEl!: ElementRef<HTMLDivElement>;
-    @ViewChild('dateEl') dateEl?: ElementRef<HTMLDivElement>;     // the time at the top: the player opens just below it
+
+    readonly mapEl = viewChild.required<ElementRef<HTMLDivElement>>('mapEl');
+    readonly dateEl = viewChild<ElementRef<HTMLDivElement>>('dateEl');     // the time at the top: the player opens just below it
 
     models: WeatherMapModel[] = [];
     modelOptions: { label: string; value: string }[] = [];
@@ -98,7 +102,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     // the time of the last draw, per step (ms); loads that run side by side are added up
     private stat = { n: 0, fetch: 0, decode: 0, image: 0, arrows: 0, hl: 0, iso: 0, lines: 0, segments: 0 };
 
-    constructor(private svc: WeatherMapsService, private storage: LocalStorageService, private cdr: ChangeDetectorRef) {
+    constructor() {
         // the position and the choices of the last visit (not the model and the run: a saved run may have been replaced since)
         this.savedView = loadSavedView(this.storage, VIEW_KEY);
         const e = pickExtra(this.savedView, {
@@ -128,7 +132,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
 
     ngAfterViewInit(): void {
         const saved = this.savedView;
-        this.map = L.map(this.mapEl.nativeElement, { center: saved ? [saved.lat, saved.lng] : [52, 8], zoom: saved ? saved.zoom : 5, zoomSnap: 0.25, worldCopyJump: true });   // worldCopyJump: panning round the world stays on the copy that has the data
+        this.map = L.map(this.mapEl().nativeElement, { center: saved ? [saved.lat, saved.lng] : [52, 8], zoom: saved ? saved.zoom : 5, zoomSnap: 0.25, worldCopyJump: true });   // worldCopyJump: panning round the world stays on the copy that has the data
         if (saved) this.fitted = true;                  // the user's position and zoom win over fitting to the data
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Modeldata: ECMWF Open Data (CC BY 4.0), DWD ICON-EU, NOAA GFS, KNMI HARMONIE (CC BY 4.0)',
@@ -144,7 +148,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
         this.mapReady = true;
         // the container gets its final size after the first render (padding removed, sidebar, window resize): without
         // this Leaflet keeps loading tiles for the old size and parts of the map stay empty (utils/map-view.util.ts)
-        this.stopResizeWatch = watchResize(this.map, this.mapEl.nativeElement);
+        this.stopResizeWatch = watchResize(this.map, this.mapEl().nativeElement);
         this.draw();
         this.settingsMap = this.map;
         this.cdr.detectChanges();                       // the settings button gets the map in the same pass (no ExpressionChanged error)
@@ -252,7 +256,7 @@ export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy 
     }
 
     openPlayer(): void {
-        const r = this.dateEl?.nativeElement.getBoundingClientRect();
+        const r = this.dateEl()?.nativeElement.getBoundingClientRect();
         if (r) this.playerTop = Math.round(r.bottom + 8);
         this.playerVisible = true;
     }

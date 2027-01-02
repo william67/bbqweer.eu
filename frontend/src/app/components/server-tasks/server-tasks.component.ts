@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ServerTasksService } from 'src/app/services/server-tasks.service';
 import { NtfyService } from 'src/app/services/ntfy.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
@@ -22,6 +22,11 @@ import { DatePipe } from '@angular/common';
     imports: [DialogComponent, MatButton, MatIcon, SimpleTableComponent, MatProgressBar, MatTooltip, MatButtonToggleGroup, FormsModule, MatButtonToggle, MatCheckbox, DatePipe]
 })
 export class ServerTasksComponent implements OnDestroy {
+    private svc = inject(ServerTasksService);
+    private ntfyService = inject(NtfyService);
+    private messageServiceWrapper = inject(MessageServiceWrapper);
+    private runsService = inject(ServerTaskRunsService);
+
 
     visible = false;
     tasks: any[] = [];
@@ -40,13 +45,6 @@ export class ServerTasksComponent implements OnDestroy {
 
     readonly formatBytes = formatBytes;
     readonly formatDuration = formatDuration;
-
-    constructor(
-        private svc: ServerTasksService,
-        private ntfyService: NtfyService,
-        private messageServiceWrapper: MessageServiceWrapper,
-        private runsService: ServerTaskRunsService
-    ) {}
 
     open() {
         this.visible = true;
