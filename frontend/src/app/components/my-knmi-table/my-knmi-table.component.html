@@ -1,5 +1,5 @@
 <div class="mt-3">
-  <app-table [rows]="tableData()" [columns]="cols" [pageSizes]="[12, 31, 366]" [editable]="auth.isLoggedIn" (edit)="openEditMapping($event)"></app-table>
+  <app-table [rows]="tableData()" [columns]="cols" [pageSizes]="[12, 31, 366]" [editable]="auth.isLoggedIn()" (edit)="openEditMapping($event)"></app-table>
 </div>
 
 <app-dialog [(visible)]="editDialogVisible" [header]="editIsNew ? 'Add Column Mapping' : 'Edit Column Mapping'" [modal]="true" width="380px">

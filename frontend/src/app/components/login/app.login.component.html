@@ -1,6 +1,6 @@
 <div class="topbar-right">
     <mat-menu #menu="matMenu">
-      @for (item of menuItems; track $index) {
+      @for (item of menuItems(); track $index) {
         @if (item.separator) {
           <mat-divider></mat-divider>
         } @else {
@@ -10,7 +10,7 @@
     </mat-menu>
     <a class="cursor-pointer flex align-items-center topbar-login-link" tabindex="0" [matMenuTriggerFor]="menu">
         <mat-icon>person</mat-icon>
-        <span class="profile-name ml-2">{{ authService.firstName }}</span>
+        <span class="profile-name ml-2">{{ authService.firstName() }}</span>
         <mat-icon class="ml-1 text-sm">keyboard_arrow_down</mat-icon>
     </a>
 </div>
@@ -28,7 +28,7 @@
         </div>
     
     <ng-container ngProjectAs="[app-footer]">
-        <button matButton type="button" (click)="loginDialogVisible = false"><mat-icon>close</mat-icon> Cancel</button>
+        <button matButton type="button" (click)="loginDialogVisible.set(false)"><mat-icon>close</mat-icon> Cancel</button>
         <button matButton="filled" type="button" (click)="login()"><mat-icon>check</mat-icon> Login</button>
     </ng-container>
 </app-dialog>
@@ -56,7 +56,7 @@
         </div>
     
     <ng-container ngProjectAs="[app-footer]">
-        <button matButton type="button" class="btn-secondary" (click)="editProfileDialogVisible = false">Cancel</button>
+        <button matButton type="button" class="btn-secondary" (click)="editProfileDialogVisible.set(false)">Cancel</button>
         <button matButton="filled" type="button" (click)="saveProfile()"><mat-icon>check</mat-icon> Save</button>
     </ng-container>
 </app-dialog>

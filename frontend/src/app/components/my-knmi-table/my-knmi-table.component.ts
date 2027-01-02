@@ -101,7 +101,7 @@ export class MyKnmiTableComponent implements OnChanges {
     }
 
     openEditMapping(col: TableColumn) {
-        if (!this.auth.isLoggedIn) return;
+        if (!this.auth.isLoggedIn()) return;
         const mapping = this.columnMapping.find(m => m.field === col.field);
         this.editIsNew     = !mapping;
         this.editField     = col.field;

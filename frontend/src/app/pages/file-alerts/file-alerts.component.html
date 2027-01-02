@@ -3,7 +3,7 @@
   <div class="map-container" #mapEl></div>
 
   <div class="toolbar-container">
-    @if (authService.isLoggedIn) {
+    @if (authService.isLoggedIn()) {
       <app-area-manager [map]="map" [areasService]="areasService" [showIncidentCount]="true" (incidentClick)="showAreaIncidents($event)"></app-area-manager>
       <button matButton="filled" type="button" class="btn-secondary" (click)="sendTestMessage()"><mat-icon>send</mat-icon> Test bericht</button>
     }
@@ -26,7 +26,7 @@
   </div>
 
     <!-- Area incidents dialog -->
-    @if (authService.isLoggedIn) {
+    @if (authService.isLoggedIn()) {
     <app-dialog [(visible)]="areaIncidentsDialogVisible" width="600px" [modal]="true" header="Filemeldingen — {{ areaIncidentsForArea?.name }}">
       
         <app-simple-table [rows]="areaIncidents" gridlines striped [loading]="loadingAreaIncidents" empty="Geen filemeldingen in dit gebied">

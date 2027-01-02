@@ -4,7 +4,7 @@
             <img src="assets/logo.png" alt="bbqweer.eu" class="topbar-logo-img" />
         </a>
     </div>
-    <div class="topbar-nav" [class.open]="menuOpen" (click)="menuOpen = false">
+    <div class="topbar-nav" [class.open]="menuOpen()" (click)="menuOpen.set(false)">
         <a class="topbar-nav-link" [routerLink]="['/bbq']" routerLinkActive="active">
             <mat-icon class="mr-2">home</mat-icon>BBQ-weer
         </a>
@@ -30,7 +30,7 @@
             <mat-icon class="mr-2">bolt</mat-icon>Bliksem
             <span class="lightning-index-badge"
                 matTooltip="Central Europe bliksem-index: totaal aantal strikes laatste 10 minuten / aantal actieve strikes laatste 30 seconden"
-                matTooltipPosition="below">{{ lightningTotal }} / {{ lightningActive }}</span>
+                matTooltipPosition="below">{{ lightningTotal() }} / {{ lightningActive() }}</span>
         </a>
         <a class="topbar-nav-link" [routerLink]="['/knmidata']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
             <mat-icon class="mr-2">bar_chart</mat-icon>KNMI Data
@@ -40,10 +40,10 @@
         </a>
     </div>
     <app-login></app-login>
-    <button type="button" class="nav-toggle" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Menu">
-        <mat-icon>{{ menuOpen ? 'close' : 'menu' }}</mat-icon>
+    <button type="button" class="nav-toggle" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-label="Menu">
+        <mat-icon>{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
     </button>
-    @if (menuOpen) {
-        <div class="nav-backdrop" (click)="menuOpen = false"></div>
+    @if (menuOpen()) {
+        <div class="nav-backdrop" (click)="menuOpen.set(false)"></div>
     }
 </div>

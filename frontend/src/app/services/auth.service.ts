@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Observable, Subject, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { LocalStorageService } from './local-storage.service';
@@ -16,8 +16,6 @@ export class AuthService {
   private apiUrl = environment.apiUrl;
 
   userId!: number;
-  firstName: string = 'Not logged in';
-  lastName: string = '';
   email!: string;
   userRoles: string[] = [];
   jwtToken: string = '';
@@ -28,10 +26,15 @@ export class AuthService {
   private _authChanged$ = new Subject<void>();
   authChanged$ = this._authChanged$.asObservable();
 
-  private _isLoggedIn = false;
-  get isLoggedIn(): boolean { return this._isLoggedIn; }
-  set isLoggedIn(value: boolean) {
-    this._isLoggedIn = value;
+  private readonly _isLoggedIn = signal(false);
+  private readonly _firstName = signal('Not logged in');
+  private readonly _lastName = signal('');
+  readonly isLoggedIn = this._isLoggedIn.asReadonly();
+  readonly firstName = this._firstName.asReadonly();
+  readonly lastName = this._lastName.asReadonly();
+
+  private setLoggedIn(value: boolean) {
+    this._isLoggedIn.set(value);
     this._authChanged$.next();
   }
 
@@ -46,30 +49,30 @@ export class AuthService {
 
   logout() {
     this.userId = 0;
-    this.firstName = 'Not logged in';
-    this.lastName = '';
+    this._firstName.set('Not logged in');
+    this._lastName.set('');
     this.userRoles = [];
     this.jwtToken = '';
     this.localStorageService.removeData('jwtToken');
     this.decodedJwtToken = undefined;
     this.iat = undefined;
     this.exp = undefined;
-    this.isLoggedIn = false;
+    this.setLoggedIn(false);
   }
 
   userLogin(body: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/auth/login`, body).pipe(
       tap((response: any) => {
         this.userId = response.userId;
-        this.firstName = response.firstName;
-        this.lastName = response.lastName ?? '';
+        this._firstName.set(response.firstName);
+        this._lastName.set(response.lastName ?? '');
         this.userRoles = response.userRoles ?? ['admin'];
         this.jwtToken = response.token;
         this.localStorageService.saveData('jwtToken', response.token);
         this.decodedJwtToken = jwtDecode(response.token);
         this.iat = new Date(this.decodedJwtToken.iat * 1000);
         this.exp = new Date(this.decodedJwtToken.exp * 1000);
-        this.isLoggedIn = true;
+        this.setLoggedIn(true);
       }),
       catchError((error: HttpErrorResponse) => {
         this.logout();
@@ -82,14 +85,14 @@ export class AuthService {
     return this.http.post<any>(`${this.apiUrl}/auth/checktoken`, body).pipe(
       tap((response: any) => {
         this.userId = response.userId;
-        this.firstName = response.firstName;
-        this.lastName = response.lastName ?? '';
+        this._firstName.set(response.firstName);
+        this._lastName.set(response.lastName ?? '');
         this.userRoles = response.userRoles ?? ['admin'];
         this.jwtToken = body.token;
         this.decodedJwtToken = jwtDecode(body.token);
         this.iat = new Date(this.decodedJwtToken.iat * 1000);
         this.exp = new Date(this.decodedJwtToken.exp * 1000);
-        this.isLoggedIn = true;
+        this.setLoggedIn(true);
       }),
       catchError((error: HttpErrorResponse) => {
         this.logout();
@@ -105,8 +108,8 @@ export class AuthService {
       headers: { 'x-access-token': this.jwtToken }
     }).pipe(
       tap(() => {
-        this.firstName = data.firstName;
-        this.lastName = data.lastName;
+        this._firstName.set(data.firstName);
+        this._lastName.set(data.lastName);
       }),
       catchError((error: HttpErrorResponse) => this.handleError(error))
     );

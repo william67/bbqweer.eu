@@ -1,5 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService } from 'src/app/services/auth.service';
 import { DownloadBucket, ServerTaskRunsService } from 'src/app/services/server-task-runs.service';
 import { formatBytes } from 'src/app/utils/format.util';
@@ -35,88 +34,39 @@ interface Day { key: string; date: Date; byKey: Map<string, number>; hours: Map<
 @Component({
     selector: 'app-downloads',
     templateUrl: './downloads.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCheckbox, FormsModule, MatButtonToggleGroup, MatButtonToggle, MatButton, MatIcon, ChartComponent, SimpleTableComponent, DecimalPipe, DatePipe]
 })
-export class DownloadsComponent implements OnInit, OnDestroy {
+export class DownloadsComponent {
     private runsService = inject(ServerTaskRunsService);
     private auth = inject(AuthService);
 
+    readonly loggedIn = this.auth.isLoggedIn;
+    readonly loading = signal(false);
+    readonly errorMessage = signal<string | null>(null);
 
-    loading = false;
-    errorMessage: string | null = null;
-    loggedIn = false;
+    readonly range = signal(7);
+    readonly rangeOptions = [{ label: '7 dagen', value: 7 }, { label: '30 dagen', value: 30 }];
+    readonly withoutCharts = signal(false);
 
-    range = 7;
-    rangeOptions = [{ label: '7 dagen', value: 7 }, { label: '30 dagen', value: 30 }];
-    withoutCharts = false;
+    private readonly buckets = signal<DownloadBucket[]>([]);
+    private readonly selectedDay = signal<string | null>(null);
 
-    private buckets: DownloadBucket[] = [];
-    private days: Day[] = [];                 // the last 30 local days, oldest first
-    private firstLogDay: string | null = null; // the log started during this day
-    private dayKeys: string[] = [];           // the days in the chart, for the click
-    private authSub?: Subscription;
-    selectedDay: string | null = null;
-    selectedDate: Date | null = null;
-
-    // Cached (not getters): these feed child components
-    tiles: { title: string; value: string; note: string }[] = [];
-    shares: Share[] = [];
-    dayData: any = { labels: [], datasets: [] };
-    hourData: any = { labels: [], datasets: [] };
-    shareData: any = { labels: [], datasets: [] };
-    dayOptions: any;
-    hourOptions: any;
-    shareOptions: any;
-
-    readonly formatBytes = formatBytes;
-
-    ngOnInit(): void {
-        this.initOptions();
-        this.loggedIn = this.auth.isLoggedIn;
-        if (this.loggedIn) this.load();
-        this.authSub = this.auth.authChanged$.subscribe(() => {
-            this.loggedIn = this.auth.isLoggedIn;
-            if (this.loggedIn) this.load();
-            else { this.buckets = []; this.build(); }
-        });
-    }
-
-    ngOnDestroy(): void {
-        this.authSub?.unsubscribe();
-    }
-
-    load() {
-        this.loading = true;
-        this.errorMessage = null;
-        this.runsService.getDownloads().subscribe({
-            next: buckets => {
-                this.buckets = buckets;
-                this.loading = false;
-                this.build();
-            },
-            error: err => {
-                this.loading = false;
-                this.errorMessage = err.error?.error || err.message || 'Er is een fout opgetreden';
-            }
-        });
-    }
-
-    // Groups the UTC hours into local days and hours, then refreshes everything on screen
-    build() {
+    // The UTC hours grouped into local days and hours: the last 30 days, oldest first
+    private readonly log = computed(() => {
+        const buckets = this.buckets();
+        const withoutCharts = this.withoutCharts();
+        const days: Day[] = [];
         const byDay = new Map<string, Day>();
-        this.days = [];
         const now = new Date();
         for (let i = 29; i >= 0; i--) {
             const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
             const day: Day = { key: this.dayKey(date), date, byKey: new Map(), hours: Array.from({ length: 24 }, () => new Map()) };
-            this.days.push(day);
+            days.push(day);
             byDay.set(day.key, day);
         }
-        const first = this.buckets.reduce((min, b) => Math.min(min, new Date(b.hour).getTime()), Infinity);
-        this.firstLogDay = isFinite(first) ? this.dayKey(new Date(first)) : null;
-        for (const b of this.buckets) {
-            if (this.withoutCharts && b.key.startsWith(CHARTS_PREFIX)) continue;
+        const first = buckets.reduce((min, b) => Math.min(min, new Date(b.hour).getTime()), Infinity);
+        for (const b of buckets) {
+            if (withoutCharts && b.key.startsWith(CHARTS_PREFIX)) continue;
             const time = new Date(b.hour);
             const day = byDay.get(this.dayKey(time));
             if (!day) continue;
@@ -124,66 +74,101 @@ export class DownloadsComponent implements OnInit, OnDestroy {
             const hour = day.hours[time.getHours()];
             hour.set(b.key, (hour.get(b.key) ?? 0) + b.bytes);
         }
-        if (!this.selectedDay || !byDay.has(this.selectedDay)) this.selectedDay = this.days[29].key;
-        this.buildTiles();
-        this.buildRange();
-        this.buildHours();
-    }
+        return { days, firstLogDay: isFinite(first) ? this.dayKey(new Date(first)) : null };   // the log started during this day
+    });
 
-    buildRange() {
-        const days = this.days.slice(-this.range);
-        this.dayKeys = days.map(d => d.key);
-        const present = this.componentsIn(days.map(d => d.byKey));
-        this.dayData = {
-            labels: days.map(d => d.date.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit' })),
-            datasets: present.map(c => ({ label: c.label, backgroundColor: c.color, data: days.map(d => d.byKey.get(c.key) ?? 0) }))
-        };
+    private readonly selected = computed(() => this.log().days.find(d => d.key === this.selectedDay()) ?? this.log().days[29]);
+    readonly selectedDate = computed(() => this.selected().date);
 
-        // Average over whole days only; the log may be younger than the range
-        const whole = days.filter(d => this.isWholeDay(d));
-        const totals = present.map(c => ({ ...c, total: days.reduce((s, d) => s + (d.byKey.get(c.key) ?? 0), 0) }));
-        const sum = totals.reduce((s, c) => s + c.total, 0) || 1;
-        this.shares = totals
-            .map(c => ({
-                ...c,
-                perDay: whole.length ? whole.reduce((s, d) => s + (d.byKey.get(c.key) ?? 0), 0) / whole.length : null,
-                share: c.total / sum * 100
-            }))
-            .sort((a, b) => b.total - a.total);
-        this.shareData = {
-            labels: this.shares.map(s => s.label),
-            datasets: [{ data: this.shares.map(s => s.total), backgroundColor: this.shares.map(s => s.color) }]
-        };
-    }
-
-    buildHours() {
-        const day = this.days.find(d => d.key === this.selectedDay);
-        if (!day) return;
-        this.selectedDate = day.date;
-        const present = this.componentsIn(day.hours);
-        this.hourData = {
-            labels: day.hours.map((_, h) => String(h).padStart(2, '0') + ':00'),
-            datasets: present.map(c => ({ label: c.label, backgroundColor: c.color, data: day.hours.map(h => h.get(c.key) ?? 0) }))
-        };
-    }
-
-    private buildTiles() {
+    readonly tiles = computed(() => {
+        const days = this.log().days;
         const total = (d: Day) => Array.from(d.byKey.values()).reduce((s, v) => s + v, 0);
-        const today = this.days[29], yesterday = this.days[28];
-        const week = this.days.slice(22, 29).filter(d => this.isWholeDay(d));
-        const month = this.days.filter(d => d.byKey.size > 0);
-        this.tiles = [
+        const today = days[29], yesterday = days[28];
+        const week = days.slice(22, 29).filter(d => this.isWholeDay(d));
+        const month = days.filter(d => d.byKey.size > 0);
+        return [
             { title: 'Vandaag', value: formatBytes(total(today)), note: 'tot nu toe' },
             { title: 'Gisteren', value: formatBytes(total(yesterday)), note: yesterday.date.toLocaleDateString('nl-NL') },
             { title: 'Gemiddeld per dag', value: week.length ? formatBytes(week.reduce((s, d) => s + total(d), 0) / week.length) : '–',
               note: week.length === 1 ? '1 hele dag' : `${week.length} hele dagen (max. 7)` },
             { title: 'Totaal', value: formatBytes(month.reduce((s, d) => s + total(d), 0)), note: `${month.length} dagen in de log` },
         ];
+    });
+
+    // The days of the chosen range: the chart per day and the share of each component
+    private readonly inRange = computed(() => {
+        const days = this.log().days.slice(-this.range());
+        const present = this.componentsIn(days.map(d => d.byKey));
+        // Average over whole days only; the log may be younger than the range
+        const whole = days.filter(d => this.isWholeDay(d));
+        const totals = present.map(c => ({ ...c, total: days.reduce((s, d) => s + (d.byKey.get(c.key) ?? 0), 0) }));
+        const sum = totals.reduce((s, c) => s + c.total, 0) || 1;
+        const shares: Share[] = totals
+            .map(c => ({
+                ...c,
+                perDay: whole.length ? whole.reduce((s, d) => s + (d.byKey.get(c.key) ?? 0), 0) / whole.length : null,
+                share: c.total / sum * 100
+            }))
+            .sort((a, b) => b.total - a.total);
+        return {
+            dayKeys: days.map(d => d.key),      // for the click in the chart
+            shares,
+            dayData: {
+                labels: days.map(d => d.date.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit' })),
+                datasets: present.map(c => ({ label: c.label, backgroundColor: c.color, data: days.map(d => d.byKey.get(c.key) ?? 0) }))
+            },
+        };
+    });
+    readonly shares = computed(() => this.inRange().shares);
+    readonly dayData = computed(() => this.inRange().dayData);
+    readonly shareData = computed(() => ({
+        labels: this.shares().map(s => s.label),
+        datasets: [{ data: this.shares().map(s => s.total), backgroundColor: this.shares().map(s => s.color) }]
+    }));
+
+    readonly hourData = computed(() => {
+        const day = this.selected();
+        const present = this.componentsIn(day.hours);
+        return {
+            labels: day.hours.map((_, h) => String(h).padStart(2, '0') + ':00'),
+            datasets: present.map(c => ({ label: c.label, backgroundColor: c.color, data: day.hours.map(h => h.get(c.key) ?? 0) }))
+        };
+    });
+
+    dayOptions: any;
+    hourOptions: any;
+    shareOptions: any;
+
+    readonly formatBytes = formatBytes;
+
+    constructor() {
+        this.initOptions();
+        // loads at the start and after logging in, empties after logging out
+        effect(() => {
+            const loggedIn = this.loggedIn();
+            untracked(() => loggedIn ? this.load() : this.buckets.set([]));
+        });
+    }
+
+    load() {
+        this.loading.set(true);
+        this.errorMessage.set(null);
+        this.runsService.getDownloads().subscribe({
+            next: buckets => {
+                this.buckets.set(buckets);
+                this.loading.set(false);
+            },
+            error: err => {
+                this.loading.set(false);
+                this.errorMessage.set(err.error?.error || err.message || 'Er is een fout opgetreden');
+            }
+        });
     }
 
     // Not today (still running) and not the day the log started
     private isWholeDay(day: Day): boolean {
-        return day.byKey.size > 0 && day !== this.days[29] && day.key !== this.firstLogDay;
+        const { days, firstLogDay } = this.log();
+        return day.byKey.size > 0 && day !== days[29] && day.key !== firstLogDay;
     }
 
     private componentsIn(maps: Map<string, number>[]) {
@@ -239,8 +224,7 @@ export class DownloadsComponent implements OnInit, OnDestroy {
             ...bars(),
             onClick: (_: any, elements: any[]) => {
                 if (!elements.length) return;
-                this.selectedDay = this.dayKeys[elements[0].index];
-                this.buildHours();
+                this.selectedDay.set(this.inRange().dayKeys[elements[0].index]);
             },
             onHover: (event: any, elements: any[]) => event.native.target.style.cursor = elements.length ? 'pointer' : 'default'
         };

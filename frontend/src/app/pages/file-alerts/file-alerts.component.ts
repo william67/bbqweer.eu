@@ -102,7 +102,7 @@ export class FileAlertsComponent implements AfterViewInit, OnDestroy {
     ngAfterViewInit() {
         setTimeout(() => this.initMap());
         this.authSub = this.authService.authChanged$.subscribe(() => {
-            if (!this.authService.isLoggedIn) this.areaIncidentsDialogVisible = false;
+            if (!this.authService.isLoggedIn()) this.areaIncidentsDialogVisible = false;
         });
     }
 

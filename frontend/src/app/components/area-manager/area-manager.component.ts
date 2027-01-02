@@ -91,12 +91,12 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
             this.mapInitialized = true;
             this.areasLayerGroup.addTo(map);
             map.on('click', this.mapClickHandler);
-            if (this.authService.isLoggedIn) this.loadAreas();
+            if (this.authService.isLoggedIn()) this.loadAreas();
         }
     }
 
     private onAuthChanged() {
-        if (this.authService.isLoggedIn) {
+        if (this.authService.isLoggedIn()) {
             if (this.mapInitialized) this.loadAreas();
         } else {
             this.loadedAreas.forEach(polygon => polygon.remove());
@@ -365,7 +365,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
     // ── Area click menu ───────────────────────────────────────────────────────
 
     onAreaClick(id: number) {
-        if (this.areaEditMode || !this.authService.isLoggedIn) return;
+        if (this.areaEditMode || !this.authService.isLoggedIn()) return;
         this.selectedArea = this.loadedAreaData.get(id) ?? null;
         if (this.selectedArea) {
             this.areaClickMenuVisible = true;

@@ -6,32 +6,32 @@
           <h5 class="m-0">Downloads</h5>
           <span class="text-sm text-color-secondary">Wat de geplande taken hebben gedownload, uit de runlog (30 dagen bewaard). Opvragingen door bezoekers tellen niet mee.</span>
         </div>
-        @if (loggedIn) {
+        @if (loggedIn()) {
           <div class="flex flex-wrap align-items-center gap-3">
             <span class="flex align-items-center gap-2">
-              <mat-checkbox id="withoutCharts" [(ngModel)]="withoutCharts" (change)="build()"></mat-checkbox>
+              <mat-checkbox id="withoutCharts" [(ngModel)]="withoutCharts"></mat-checkbox>
               <label for="withoutCharts-input" class="cursor-pointer">Zonder weerkaarten</label>
             </span>
-            <mat-button-toggle-group [(ngModel)]="range" (change)="buildRange()" hideSingleSelectionIndicator>
+            <mat-button-toggle-group [(ngModel)]="range" hideSingleSelectionIndicator>
               @for (o of rangeOptions; track o.value) {
                 <mat-button-toggle [value]="o.value">{{ o.label }}</mat-button-toggle>
               }
             </mat-button-toggle-group>
-            <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="loading" (click)="load()">@if (loading) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>refresh</mat-icon>}</button>
+            <button matButton type="button" class="btn-secondary btn-sm btn-icon" [disabled]="loading()" (click)="load()">@if (loading()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>refresh</mat-icon>}</button>
           </div>
         }
       </div>
-      @if (!loggedIn) {
+      @if (!loggedIn()) {
         <div class="mt-3 p-3 border-round surface-100">Log in om de downloads te zien.</div>
       }
-      @if (errorMessage) {
-        <div class="mt-3 p-3 border-round surface-100 text-red-500">{{ errorMessage }}</div>
+      @if (errorMessage()) {
+        <div class="mt-3 p-3 border-round surface-100 text-red-500">{{ errorMessage() }}</div>
       }
     </div>
   </div>
 
-  @if (loggedIn) {
-    @for (tile of tiles; track tile.title) {
+  @if (loggedIn()) {
+    @for (tile of tiles(); track tile.title) {
       <div class="col-12 sm:col-6 xl:col-3">
         <div class="card mb-0 h-full">
           <div class="text-color-secondary font-semibold mb-2">{{ tile.title }}</div>
@@ -46,24 +46,24 @@
         <h5 class="mb-1">Per dag</h5>
         <div class="text-sm text-color-secondary mb-3">Klik op een dag voor de uren.</div>
         <div style="height: 22rem">
-          <app-chart type="bar" [data]="dayData" [options]="dayOptions" style="height:100%"></app-chart>
+          <app-chart type="bar" [data]="dayData()" [options]="dayOptions" style="height:100%"></app-chart>
         </div>
       </div>
     </div>
 
     <div class="col-12">
       <div class="card mb-0">
-        <h5 class="mb-3">Per uur · {{ selectedDate | date:'dd-MM-yyyy' }}</h5>
+        <h5 class="mb-3">Per uur · {{ selectedDate() | date:'dd-MM-yyyy' }}</h5>
         <div style="height: 18rem">
-          <app-chart type="bar" [data]="hourData" [options]="hourOptions" style="height:100%"></app-chart>
+          <app-chart type="bar" [data]="hourData()" [options]="hourOptions" style="height:100%"></app-chart>
         </div>
       </div>
     </div>
 
     <div class="col-12 xl:col-8">
       <div class="card mb-0 h-full">
-        <h5 class="mb-3">Per onderdeel · laatste {{ range }} dagen</h5>
-        <app-simple-table [rows]="shares" empty="Nog geen downloads in de runlog.">
+        <h5 class="mb-3">Per onderdeel · laatste {{ range() }} dagen</h5>
+        <app-simple-table [rows]="shares()" empty="Nog geen downloads in de runlog.">
           <ng-template #head>
             <tr>
               <th>Onderdeel</th>
@@ -96,7 +96,7 @@
     <div class="col-12 xl:col-4">
       <div class="card mb-0 h-full flex align-items-center justify-content-center">
         <div style="height: 20rem; width: 100%">
-          <app-chart type="doughnut" [data]="shareData" [options]="shareOptions" style="height:100%"></app-chart>
+          <app-chart type="doughnut" [data]="shareData()" [options]="shareOptions" style="height:100%"></app-chart>
         </div>
       </div>
     </div>

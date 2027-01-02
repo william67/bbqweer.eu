@@ -63,7 +63,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
             <button matButton="filled" type="button" class="btn-help btn-sm" [disabled]="!rawRows.length" (click)="exportExcel()"><mat-icon>upload</mat-icon> Export</button>
             <button matButton="filled" type="button" class="btn-secondary btn-sm" (click)="openSettingsDialog()"><mat-icon>tune</mat-icon> Standaard instellingen</button>
-            @if (authService.isLoggedIn) {
+            @if (authService.isLoggedIn()) {
               <button matButton="filled" type="button" class="btn-secondary btn-sm" [matMenuTriggerFor]="adminMenu"><mat-icon>settings</mat-icon> Beheer</button>
               <mat-menu #adminMenu="matMenu">
                 @for (item of adminMenuItems; track $index) {

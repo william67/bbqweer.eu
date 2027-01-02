@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { ServerTasksService } from 'src/app/services/server-tasks.service';
 import { NtfyService } from 'src/app/services/ntfy.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
@@ -18,7 +18,6 @@ import { DatePipe } from '@angular/common';
 @Component({
     selector: 'app-server-tasks',
     templateUrl: './server-tasks.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DialogComponent, MatButton, MatIcon, SimpleTableComponent, MatProgressBar, MatTooltip, MatButtonToggleGroup, FormsModule, MatButtonToggle, MatCheckbox, DatePipe]
 })
 export class ServerTasksComponent implements OnDestroy {
@@ -28,70 +27,70 @@ export class ServerTasksComponent implements OnDestroy {
     private runsService = inject(ServerTaskRunsService);
 
 
-    visible = false;
-    tasks: any[] = [];
+    readonly visible = signal(false);
+    readonly tasks = signal<any[]>([]);
     private pollTimer: any;
 
     // Run history of one task
-    private tasksWithRuns = new Set<string>();
-    runsVisible = false;
-    runsTask = '';
-    runsRange: TaskRunRange = '24h';
-    runsOnlyDownloads = false;
-    runsData: TaskRunsResponse | null = null;
-    runsError = '';
-    runsLoading = false;
+    private readonly tasksWithRuns = signal(new Set<string>());
+    readonly runsVisible = signal(false);
+    readonly runsTask = signal('');
+    readonly runsRange = signal<TaskRunRange>('24h');
+    readonly runsOnlyDownloads = signal(false);
+    readonly runsData = signal<TaskRunsResponse | null>(null);
+    readonly runsError = signal('');
+    readonly runsLoading = signal(false);
     rangeOptions = [{ label: '24 uur', value: '24h' }, { label: '7 dagen', value: '7d' }, { label: '30 dagen', value: '30d' }];
 
     readonly formatBytes = formatBytes;
     readonly formatDuration = formatDuration;
 
     open() {
-        this.visible = true;
+        this.visible.set(true);
         this.load();
         this.runsService.getTasksWithRuns().subscribe({
-            next: codes => this.tasksWithRuns = new Set(codes),
+            next: codes => this.tasksWithRuns.set(new Set(codes)),
             error: () => {}
         });
         this.pollTimer = setInterval(() => this.load(), 2000);
     }
 
     close() {
-        this.visible = false;
+        this.visible.set(false);
         clearInterval(this.pollTimer);
     }
 
     private load() {
         this.svc.getTasks().subscribe({
-            next: data => this.tasks = data,
+            next: data => this.tasks.set(data),
             error: () => {}
         });
     }
 
     hasHistory(taskCode: string): boolean {
-        return this.tasksWithRuns.has(taskCode);
+        return this.tasksWithRuns().has(taskCode);
     }
 
     openRuns(taskCode: string) {
-        this.runsTask = taskCode;
-        this.runsData = null;
-        this.runsVisible = true;
+        this.runsTask.set(taskCode);
+        this.runsData.set(null);
+        this.runsVisible.set(true);
         this.loadRuns();
     }
 
     loadRuns() {
-        this.runsLoading = true;
-        this.runsError = '';
-        const task = this.runsTask;
-        this.runsService.getRuns(task, this.runsRange, this.runsOnlyDownloads).subscribe({
+        this.runsLoading.set(true);
+        this.runsError.set('');
+        const task = this.runsTask();
+        this.runsService.getRuns(task, this.runsRange(), this.runsOnlyDownloads()).subscribe({
             next: data => {
-                if (task !== this.runsTask) return;
-                this.runsData = data;
-                this.runsLoading = false;
+                if (task !== this.runsTask()) return;
+                this.runsData.set(data);
+                this.runsLoading.set(false);
             },
             error: err => {
-                this.runsLoading = false;
-                this.runsError = err.error?.error || err.message || 'Er is een fout opgetreden';
+                this.runsLoading.set(false);
+                this.runsError.set(err.error?.error || err.message || 'Er is een fout opgetreden');
             }
         });
     }

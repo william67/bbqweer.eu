@@ -4,7 +4,7 @@
             <button matButton type="button" class="btn-secondary" (click)="sendTestMessage()"><mat-icon>send</mat-icon> Test bericht</button>
         </div>
 
-    <app-simple-table [rows]="tasks" gridlines empty="Geen taken gevonden">
+    <app-simple-table [rows]="tasks()" gridlines empty="Geen taken gevonden">
         <ng-template #head>
             <tr>
                 <th style="width:160px">Taak</th>
@@ -65,7 +65,7 @@
 </app-dialog>
 
 <!-- Run history of one task: one row per run, with the parts (model, KNMI dataset) that downloaded something -->
-<app-dialog [(visible)]="runsVisible" [header]="'Historie · ' + runsTask" [modal]="true" [dismissableMask]="true" width="1200px">
+<app-dialog [(visible)]="runsVisible" [header]="'Historie · ' + runsTask()" [modal]="true" [dismissableMask]="true" width="1200px">
     <div class="flex flex-wrap align-items-center gap-3 mb-3">
         <mat-button-toggle-group [(ngModel)]="runsRange" (change)="loadRuns()" hideSingleSelectionIndicator>
               @for (o of rangeOptions; track o.value) {
@@ -78,12 +78,12 @@
         </span>
     </div>
 
-    @if (runsError) {
-        <div class="mb-3 p-3 border-round surface-100 text-red-500">{{ runsError }}</div>
+    @if (runsError()) {
+        <div class="mb-3 p-3 border-round surface-100 text-red-500">{{ runsError() }}</div>
     }
 
-    @if (runsData) {
-        <div class="text-sm mb-2" [class.opacity-60]="runsLoading">
+    @if (runsData(); as runsData) {
+        <div class="text-sm mb-2" [class.opacity-60]="runsLoading()">
             <b>{{ runsData.totals.runs }}</b> runs · <b>{{ runsData.totals.withDownload }}</b> met download
             · <b>{{ runsData.totals.failed }}</b> mislukt · <b>{{ runsData.totals.partial }}</b> deels
             · gedownload <b>{{ formatBytes(runsData.totals.bytes) }}</b>
@@ -123,7 +123,7 @@
                 </tr>
             </ng-template>
         </app-simple-table>
-    } @else if (!runsError) {
+    } @else if (!runsError()) {
         <div class="p-4 text-center text-color-secondary">Laden...</div>
     }
 </app-dialog>
