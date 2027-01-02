@@ -6,6 +6,11 @@ import { MessageServiceWrapper } from 'src/app/services/message.service';
 import { FileArea, FileAreasService } from 'src/app/services/file-areas.service';
 import { TomtomService, TomtomIncident } from 'src/app/services/tomtom.service';
 import { NtfyService } from 'src/app/services/ntfy.service';
+import { AreaManagerComponent } from '../../components/area-manager/area-manager.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { DialogComponent } from '../../ui/dialog.component';
+import { SimpleTableComponent } from '../../ui/simple-table.component';
 
 // Matches the backend cache refresh cadence (backend/helpers/tomtom.helper.js, 10 min
 // 07:00-19:00 Amsterdam time) — polling faster would just re-fetch the same cached data.
@@ -48,7 +53,7 @@ L.Icon.Default.mergeOptions({
     templateUrl: './file-alerts.component.html',
     styleUrls: ['./file-alerts.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [AreaManagerComponent, MatButton, MatIcon, DialogComponent, SimpleTableComponent]
 })
 export class FileAlertsComponent implements AfterViewInit, OnDestroy {
 

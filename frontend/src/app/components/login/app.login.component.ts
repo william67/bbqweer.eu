@@ -5,12 +5,19 @@ import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
 import { ServerTasksComponent } from '../server-tasks/server-tasks.component';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatDivider } from '@angular/material/divider';
+import { MatIcon } from '@angular/material/icon';
+import { DialogComponent } from '../../ui/dialog.component';
+import { MatFormField, MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 
 @Component({
     selector: 'app-login',
     templateUrl: './app.login.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatMenu, MatDivider, MatMenuItem, MatIcon, MatMenuTrigger, DialogComponent, MatFormField, MatInput, FormsModule, MatButton, ServerTasksComponent]
 })
 export class AppLoginComponent implements OnInit, OnDestroy {
 

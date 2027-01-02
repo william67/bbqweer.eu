@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ChartComponent } from 'src/app/ui/chart.component';
 
 // Light grey band on every other major step of the y-axis, counted from the bottom, behind grid and series
@@ -24,7 +24,7 @@ const yBandsPlugin = {
 @Component({
     selector: 'app-my-knmi-chartjs',
     standalone: true,
-    imports: [CommonModule, ChartComponent],
+    imports: [ChartComponent],
     templateUrl: './my-knmi-chartjs.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './my-knmi-chartjs.component.css',

@@ -6,6 +6,18 @@ import { ExcelExportService } from 'src/app/services/excel-export.service';
 import { KnmiReportsService } from 'src/app/services/knmi-reports.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { SelectComponent } from '../../ui/select.component';
+import { FormsModule } from '@angular/forms';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatDivider } from '@angular/material/divider';
+import { MyKnmiTableComponent } from '../../components/my-knmi-table/my-knmi-table.component';
+import { MyKnmiChartjsComponent } from '../../components/my-knmi-chartjs/my-knmi-chartjs.component';
+import { DialogComponent } from '../../ui/dialog.component';
+import { MatFormField, MatInput } from '@angular/material/input';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatTooltip } from '@angular/material/tooltip';
 
 const SETTINGS_KEY = 'knmidata-settings';
 
@@ -26,7 +38,7 @@ const FILTER_TYPES = [
     templateUrl: './knmidata.component.html',
     styleUrls: ['./knmidata.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatButton, MatIcon, SelectComponent, FormsModule, MatMenuTrigger, MatMenu, MatDivider, MatMenuItem, MyKnmiTableComponent, MyKnmiChartjsComponent, DialogComponent, MatFormField, MatInput, MatCheckbox, MatTooltip]
 })
 export class KnmiDataComponent implements OnInit, OnDestroy {
     filtersOpen = true;

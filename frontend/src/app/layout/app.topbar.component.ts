@@ -1,14 +1,17 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { LightningService } from '../services/lightning.service';
 import { AuthService } from '../services/auth.service';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { AppLoginComponent } from '../components/login/app.login.component';
 
 @Component({
     selector: 'app-topbar',
     templateUrl: './app.topbar.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [RouterLink, RouterLinkActive, MatIcon, MatTooltip, AppLoginComponent]
 })
 export class AppTopbarComponent implements OnInit, OnDestroy {
 

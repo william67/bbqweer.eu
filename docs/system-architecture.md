@@ -138,12 +138,12 @@ Progress is tracked in the `server-tasks` table (`knmidata-sync`, `satellites-sy
 
 ## Frontend
 
-- Angular 22, NgModule-based (not standalone for pages)
+- Angular 22, standalone components, no NgModules
 - Angular Material with own UI components in `src/app/ui/` (dialog, select, date picker, tables, toasts); own utility classes (`assets/styles/_utilities.scss`) for layout, Material Symbols (`<mat-icon>`) for icons
 - Hash routing (`/#/knmidata`, `/#/planetarium`)
-- Two lazy-loaded modules: `KnmiDataModule`, `PlanetariumModule`
+- Every page is lazy loaded with `loadComponent` (`src/app/app.routes.ts`)
 - Charts: Chart.js (own `app-chart`)
-- `zone.js` polyfill configured in `angular.json` + `provideZoneChangeDetection()` in `main.ts`
+- `zone.js` polyfill configured in `angular.json` + `provideZoneChangeDetection()` in `app.config.ts`
 - Production build output: `frontend/dist/frontend/browser/` — served by nginx
 
 ---

@@ -6,6 +6,11 @@ import { ForecastService } from 'src/app/services/forecast.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { localDateTime } from 'src/app/utils/local-time.util';
 import { BbqScore, BbqWindow, bbqScore, beaufort } from 'src/app/utils/bbq-score';
+import { MatIcon } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
+import { DialogComponent } from '../../ui/dialog.component';
+import { MatButton } from '@angular/material/button';
+import { DecimalPipe } from '@angular/common';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -33,7 +38,7 @@ const DAYS = 7;
     templateUrl: './bbq.component.html',
     styleUrls: ['./bbq.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatIcon, RouterLink, DialogComponent, MatButton, DecimalPipe]
 })
 export class BbqComponent implements OnInit, OnDestroy {
 

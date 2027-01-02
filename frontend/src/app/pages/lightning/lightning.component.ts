@@ -8,6 +8,10 @@ import { AuthService } from 'src/app/services/auth.service';
 import { NtfyService } from 'src/app/services/ntfy.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
 import { StrikeAreasService } from 'src/app/services/strike-areas.service';
+import { AreaManagerComponent } from '../../components/area-manager/area-manager.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 
 const RING_SPEED       = 343;
 const RING_MAX_M       = 10_000;
@@ -252,7 +256,7 @@ interface StrikeEntry {
     templateUrl: './lightning.component.html',
     styleUrls: ['./lightning.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [AreaManagerComponent, MatButton, MatIcon, MatTooltip]
 })
 export class LightningComponent implements OnInit, AfterViewInit, OnDestroy {
 

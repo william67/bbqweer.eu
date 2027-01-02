@@ -2,6 +2,18 @@ import { Component, OnInit, OnDestroy, ElementRef, ViewChild, ChangeDetectionStr
 import { HttpClient } from '@angular/common/http';
 import * as L from 'leaflet';
 import { SolarService, SolarConfig, SolarForecast, SolarDay, Inverter, InverterType, PanelArray, Station, BacktestResult, BacktestHour } from 'src/app/services/solar.service';
+import { DecimalPipe } from '@angular/common';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
+import { MatFormField, MatInput } from '@angular/material/input';
+import { NumberDirective } from '../../ui/number.directive';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { ChartComponent } from '../../ui/chart.component';
+import { SelectComponent } from '../../ui/select.component';
+import { DatePickerComponent } from '../../ui/date-picker.component';
+import { DialogComponent } from '../../ui/dialog.component';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -46,7 +58,7 @@ const DEFAULT_ARRAY: PanelArray = { panels: 6, wp: 400, tilt: 35, azimuth: 0 };
     templateUrl: './solar.component.html',
     styleUrls: ['./solar.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatButton, MatIcon, FormsModule, MatFormField, MatInput, NumberDirective, MatTooltip, MatProgressSpinner, ChartComponent, SelectComponent, DatePickerComponent, DialogComponent, DecimalPipe]
 })
 export class SolarComponent implements OnInit, OnDestroy {
 

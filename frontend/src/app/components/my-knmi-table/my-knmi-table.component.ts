@@ -1,16 +1,22 @@
-import { UiModule } from 'src/app/ui/ui.module';
+import { MatInput } from '@angular/material/input';
+import { MatFormField } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { TableColumn, TableComponent } from 'src/app/ui/table.component';
 import { environment } from 'src/environments/environment';
 import { AuthService } from 'src/app/services/auth.service';
+import { DialogComponent } from '../../ui/dialog.component';
+import { SelectComponent } from '../../ui/select.component';
 
 @Component({
     selector: 'app-my-knmi-table',
     standalone: true,
-    imports: [CommonModule, FormsModule, TableComponent, UiModule],
+    imports: [FormsModule, TableComponent, DialogComponent, SelectComponent, MatButton, MatIcon, MatFormField, MatInput],
     templateUrl: './my-knmi-table.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-knmi-table.component.scss']

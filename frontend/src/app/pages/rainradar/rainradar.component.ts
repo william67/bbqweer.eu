@@ -12,6 +12,14 @@ import {
 } from 'src/app/utils/radar-grid.util';
 
 import * as L from 'leaflet';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MyMapSettingsComponent } from '../../components/my-map-settings/my-map-settings.component';
+import { SelectComponent } from '../../ui/select.component';
+import { FormsModule } from '@angular/forms';
+import { MatTooltip } from '@angular/material/tooltip';
+import { DialogComponent } from '../../ui/dialog.component';
+import { DatePickerComponent } from '../../ui/date-picker.component';
 
 type RadarMode = 'live' | 'history';
 
@@ -57,7 +65,7 @@ const DEFAULT_OPACITY = 0.7;
     templateUrl: './rainradar.component.html',
     styleUrls: ['./rainradar.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatButton, MatIcon, MyMapSettingsComponent, SelectComponent, FormsModule, MatTooltip, DialogComponent, DatePickerComponent]
 })
 export class RainRadarMapComponent implements AfterViewInit, OnDestroy {
 

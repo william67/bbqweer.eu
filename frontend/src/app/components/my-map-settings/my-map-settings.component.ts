@@ -1,10 +1,14 @@
-import { UiModule } from 'src/app/ui/ui.module';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import * as L from 'leaflet';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import {
     DEFAULT_WHEEL_PX, DEFAULT_ZOOM_STEP, LEAFLET_WHEEL_PX, WHEEL_MAX, WHEEL_MIN, WHEEL_STEP, ZOOM_STEPS, applyZoomPrefs
 } from 'src/app/utils/map-view.util';
+import { DialogComponent } from '../../ui/dialog.component';
 
 // The settings of a Leaflet map in one place: a gear button and a (not modal) dialog with the zoom step, the mouse wheel and, when the
 // page has a layer on the map, its opacity. The component keeps the choices in the browser (LocalStorageService, under `storageKey`),
@@ -18,7 +22,7 @@ import {
 // Settings of the page itself go between the tags and appear in the dialog above the Reset button (see the rain radar: Area).
 @Component({
     selector: 'app-my-map-settings',
-    imports: [UiModule],
+    imports: [DialogComponent, MatButton, MatIcon, MatTooltip],
     templateUrl: './my-map-settings.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-map-settings.component.css']

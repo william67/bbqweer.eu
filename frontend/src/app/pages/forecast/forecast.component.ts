@@ -5,6 +5,13 @@ import { ForecastService } from 'src/app/services/forecast.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { WeatherChartSeries } from 'src/app/components/my-weather-chart/my-weather-chart.component';
 import { localDateTime } from 'src/app/utils/local-time.util';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { SimpleTableComponent } from '../../ui/simple-table.component';
+import { MatTooltip } from '@angular/material/tooltip';
+import { DialogComponent } from '../../ui/dialog.component';
+import { MyWeatherChartComponent } from '../../components/my-weather-chart/my-weather-chart.component';
+import { DecimalPipe } from '@angular/common';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -70,7 +77,7 @@ const FORECAST_CHARTS: Record<string, { label: string; unit: string; bar?: boole
     templateUrl: './forecast.component.html',
     styleUrls: ['./forecast.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatButton, MatIcon, SimpleTableComponent, MatTooltip, DialogComponent, MyWeatherChartComponent, DecimalPipe]
 })
 export class ForecastComponent implements OnInit, OnDestroy {
 

@@ -4,12 +4,22 @@ import { NtfyService } from 'src/app/services/ntfy.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
 import { ServerTaskRunsService, TaskRunRange, TaskRunsResponse } from 'src/app/services/server-task-runs.service';
 import { formatBytes, formatDuration } from 'src/app/utils/format.util';
+import { DialogComponent } from '../../ui/dialog.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { SimpleTableComponent } from '../../ui/simple-table.component';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatButtonToggleGroup, MatButtonToggle } from '@angular/material/button-toggle';
+import { FormsModule } from '@angular/forms';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { DatePipe } from '@angular/common';
 
 @Component({
     selector: 'app-server-tasks',
     templateUrl: './server-tasks.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [DialogComponent, MatButton, MatIcon, SimpleTableComponent, MatProgressBar, MatTooltip, MatButtonToggleGroup, FormsModule, MatButtonToggle, MatCheckbox, DatePipe]
 })
 export class ServerTasksComponent implements OnDestroy {
 

@@ -18,16 +18,16 @@ Running locally and deployed to Hetzner VPS at https://bbqweer.eu (HTTPS, Let's 
 ## Project Structure
 ```
 C:\Apps\bbqweer.eu\
-├── frontend/               — Angular 22, NgModule-based, Angular Material + own UI components, Chart.js
+├── frontend/               — Angular 22, standalone components, Angular Material + own UI components, Chart.js
 │   ├── src/app/
-│   │   │   ├── pages/knmidata/ — KnmiDataComponent + ForecastComponent (lazy module)
-│   │   ├── pages/planetarium/ — PlanetariumComponent (lazy module)
-│   │   ├── pages/energy-prices/ — EnergyPricesComponent (lazy module)
-│   │   ├── pages/solar/    — SolarComponent (lazy module)
-│   │   ├── pages/lightning/ — LightningComponent (lazy module) — real-time strike map
-│   │   ├── pages/weathercharts/ — WeatherChartsComponent (lazy module) — public model weather maps (isobars, wind/temp/rain layers)
-│   │   ├── pages/rainradar/ — RainRadarMapComponent (lazy module) — public KNMI radar grids (precipitation, echo top, hail), Live + History, see docs/rain-radar.md
-│   │   ├── pages/file-alerts/ — FileAlertsComponent (lazy module) — traffic jam alert areas; TomTom incidents public, areas login-only
+│   │   │   ├── pages/knmidata/ — KnmiDataComponent + ForecastComponent
+│   │   ├── pages/planetarium/ — PlanetariumComponent
+│   │   ├── pages/energy-prices/ — EnergyPricesComponent
+│   │   ├── pages/solar/    — SolarComponent
+│   │   ├── pages/lightning/ — LightningComponent — real-time strike map
+│   │   ├── pages/weathercharts/ — WeatherChartsComponent — public model weather maps (isobars, wind/temp/rain layers)
+│   │   ├── pages/rainradar/ — RainRadarMapComponent — public KNMI radar grids (precipitation, echo top, hail), Live + History, see docs/rain-radar.md
+│   │   ├── pages/file-alerts/ — FileAlertsComponent — traffic jam alert areas; TomTom incidents public, areas login-only
 │   │   ├── components/     — my-map-settings (Settings button + dialog of the map pages), my-knmi-chartjs, my-knmi-table,
 │   │   │                     my-planetarium, login, area-manager (AreaManagerComponent — shared
 │   │   │                     draw/edit/list UI for both file_areas and strike_areas, see "Area
@@ -37,7 +37,7 @@ C:\Apps\bbqweer.eu\
 │   │   │                     energy-prices, solar, lightning, file-areas, strike-areas,
 │   │   │                     area.types (shared Area/AreaPoint/AreaCrudService interfaces),
 │   │   │                     tomtom, ntfy
-│   │   └── layout/         — topbar, footer, layout (AppLayoutModule)
+│   │   └── layout/         — topbar, footer, layout
 │   └── proxy.conf.json     — deleted; not needed (environment.ts uses full localhost:3031 URL directly)
 ├── backend/                — Node.js/Express, CommonJS
 │   ├── app.js              — Express + Socket.IO + node-cron wiring
@@ -251,19 +251,18 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 ```
 
 ## Angular Setup Notes
-- Angular 22.3, TypeScript 6, NgModule-based (NOT standalone for pages), Zone.js
+- Angular 22.3, TypeScript 6, standalone components only (no NgModules), Zone.js. Config in `src/app/app.config.ts`, routes in `src/app/app.routes.ts` (pages with `loadComponent`). A component imports what its template uses: a missing import of a directive with a fixed value (`matTooltip="..."`) gives no build error, it just does nothing
 - **Angular 22 makes `OnPush` the default.** All components carry `changeDetection: ChangeDetectionStrategy.Eager` (added by the update); give a new component the same, or drive its template only with signals. Without it a value set after an HTTP call or timer does not show
 - **UI: Material (`src/app/ui/ui.module.ts`) plus own components in `src/app/ui/`: `app-chart`, `app-date-picker` (own calendar), `app-dialog`, `app-select`, `app-table` (columns from a list, sort and pages), `app-simple-table` (own rows), own toasts via `MessageServiceWrapper`. Menus: `mat-menu`, tooltips: `matTooltip`. Not `MatDialog`, `mat-select`, `mat-datepicker` or `mat-paginator`.** PrimeNG was removed (2027-01, version 22 is commercial): do not add it again, see `c:\Apps\dev-standards\frontend\primeng-to-material.md`. Colour variables: `assets/styles/_tokens.scss` (names still `--p-*`), theme: `_material.scss`, tables: `_tables.scss`. Utility classes (`flex`, spacing, `text-*`, `grid`) are in `assets/styles/_utilities.scss` (taken from PrimeFlex, which is removed): only what the app uses, so add a new class there first. Icons: `<mat-icon>name</mat-icon>` with Material Symbols (PrimeIcons is removed); the font in `assets/fonts/` holds only the names listed in `frontend/scripts/fetch-icons.mjs`, so for a new icon add the name there and run `node scripts/fetch-icons.mjs`, otherwise the name shows as text. Sizes and the `spin` class: `assets/styles/_icons.scss`
 - Font: Nunito (Google Fonts)
 - Hash routing (`useHash: true`) — `/#/knmidata`, `/#/planetarium`
 - `zone.js` installed and configured — required for automatic change detection after async ops
   - `"polyfills": ["zone.js"]` in `angular.json` build options
-  - `provideZoneChangeDetection()` in `src/main.ts` bootstrap options
-- Ten lazy-loaded modules: `BbqModule`, `KnmiDataModule`, `ForecastModule`, `WeatherChartsModule`, `RainRadarMapModule`, `PlanetariumModule`, `EnergyPricesModule`, `SolarModule`, `LightningModule`, `FileAlertsModule`
+  - `provideZoneChangeDetection()` in `src/app/app.config.ts`
+- Every page is its own lazy chunk (`loadComponent`)
 - `socket.io-client` installed; added to `allowedCommonJsDependencies`; `environment.wsUrl` points to backend Socket.IO server (`http://localhost:3031` dev, `''` prod)
 - Budget limit raised to `2MB` warn / `3MB` error in `angular.json`
-- `"hmr": false` in `angular.json` serve options — required; HMR is unreliable with NgModule apps
-- `platformBrowserDynamic` (from `@angular/platform-browser-dynamic`) required in `main.ts` — `platformBrowser` breaks live reload
+- `"hmr": false` in `angular.json` serve options — required; HMR was unreliable (with NgModules, not retested since)
 - No proxy config — `environment.ts` uses `http://localhost:3031/api` directly; backend has `cors()` enabled
 - `allowedCommonJsDependencies: [file-saver, crypto-js]` in `angular.json` — suppresses CommonJS warnings
 - `preloading.css` in `angular.json` styles array (not in `index.html`) — avoids build-time path resolution warning
@@ -339,7 +338,7 @@ shows the count with no drilldown).
 ## Pages / Nav
 - BBQ-weer (`/bbq`) — start page, public; BBQ score 0-10 per evening (17:00-19:00) for 7 days, via Open-Meteo. Score rules in `frontend/src/app/utils/bbq-score.ts`; place from the browser or a map pick, shared with the forecast page (`forecast_location`)
 - KNMI Data (`/knmidata`) — weather data charts + admin (Beheer menu); chart-type buttons show text labels (Tabel/Chart.js) with active state highlighted
-- Weersverwachting (`/forecast`) — own lazy module (`ForecastModule`); 10-day hourly forecast via Open-Meteo (KNMI Seamless model); columns: temp, humidity, pressure, wind, rain, snow, cloud cover, radiation (GTI); location picked via Leaflet map dialog (saved in `localStorage` key `forecast_location`); Nominatim reverse geocoding resolves city name on save
+- Weersverwachting (`/forecast`) — own lazy page; 10-day hourly forecast via Open-Meteo (KNMI Seamless model); columns: temp, humidity, pressure, wind, rain, snow, cloud cover, radiation (GTI); location picked via Leaflet map dialog (saved in `localStorage` key `forecast_location`); Nominatim reverse geocoding resolves city name on save
 - Weerkaarten (`/weathercharts`) — public, no login; model grids (ECMWF, ICON-EU, GFS, HARMONIE) served from MongoDB by `/api/weather-maps` (rate-limited in nginx), drawn client-side (isobars, wind/temperature/rain layers, time slider, tooltip). ECMWF and GFS also as a 0.5° world grid (since 2026-12-27); ICON-EU on the new DWD layout via `weather-maps/maps/sources/dwd.py`, with a stale-source alarm (`stale_hours`). Data attribution in the Leaflet attribution control is required — keep it. Full details and memory notes: `docs/weather-charts.md`
 - Regenradar (`/rainradar`) — public, no login; menu item right after Weerkaarten. Real KNMI radar values from MongoDB (`/api/radar-grid`, rate-limited in nginx, `/frame` cached 1 h by nginx): layers Precipitation (default, with 2-hour forecast), Echo top, Hail; Live and History (14 days, date picker, rain strip), time at the top with ‹ › + play, Player dialog, click on the map for the value, Satellite/Street map button, dashed area outline of the radar picture, Settings (opacity, area outline on/off). Port of wo-ict.nl's rainradar **without** the KNMI WMS layer. Attribution "Radar: KNMI (CC-BY 4.0)" is required — keep it. See `docs/rain-radar.md`
 - Planetarium (`/planetarium`) — interactive star map with satellites + pass predictions; location picked via Leaflet map dialog (saved in `localStorage` key `planetarium_location`); Nominatim reverse geocoding resolves city name on save; uses default coords if no stored location (no geolocation)

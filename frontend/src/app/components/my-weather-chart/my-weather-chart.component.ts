@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ChartComponent } from 'src/app/ui/chart.component';
 import { localDateTime } from 'src/app/utils/local-time.util';
 
@@ -17,7 +17,7 @@ export interface WeatherChartSeries {
 @Component({
     selector: 'app-my-weather-chart',
     standalone: true,
-    imports: [CommonModule, ChartComponent],
+    imports: [ChartComponent],
     template: `
         @if (chartData) {
           <div class="weather-chart-wrapper">

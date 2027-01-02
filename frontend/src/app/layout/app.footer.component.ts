@@ -5,8 +5,7 @@ import { AppUpdateService } from 'src/app/services/app-update.service';
 @Component({
     selector: 'app-footer',
     templateUrl: './app.footer.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AppFooterComponent {
     buildTime = environment.buildTime;

@@ -8,6 +8,13 @@ import { WIND_BANDS, sampleBilinear, sampleNearest, buildSpeedImage, buildColour
 import { TEMP_LEGEND, RAIN_BANDS, RainBand, SNOW_BANDS, MIX_BANDS, FREEZING_BANDS, SNOW_RATIO, SNOW_CM_PER_MM, PRECIP_NAMES, tempColour, tempRgb, rainColour, precipColour, encodePrecip } from 'src/app/utils/layers.util';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { SavedView, loadView as loadSavedView, saveView as saveSavedView, pickExtra, watchResize } from 'src/app/utils/map-view.util';
+import { MatIcon } from '@angular/material/icon';
+import { SelectComponent } from '../../ui/select.component';
+import { FormsModule } from '@angular/forms';
+import { MyMapSettingsComponent } from '../../components/my-map-settings/my-map-settings.component';
+import { MatButton } from '@angular/material/button';
+import { DialogComponent } from '../../ui/dialog.component';
+import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 
 const MODEL_NAMES: Record<string, string> = { 'ecmwf': 'ECMWF IFS', 'gfs': 'NOAA GFS', 'icon-eu': 'DWD ICON-EU', 'harmonie': 'KNMI HARMONIE', 'dmi': 'DMI HARMONIE DINI' };
 const GRID_NOTES: Record<string, string> = { 'ecmwf/0.5': ' wereld', 'gfs/0.5': ' wereld', 'ecmwf/0.25': ' Europa', 'gfs/0.25': ' Europa' };   // the same model on two areas
@@ -27,7 +34,7 @@ type Layer = 'none' | 'wind' | 'temp' | 'rain';
     templateUrl: './weathercharts.component.html',
     styleUrls: ['./weathercharts.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatIcon, SelectComponent, FormsModule, MyMapSettingsComponent, MatButton, DialogComponent, MatSlider, MatSliderThumb]
 })
 export class WeatherChartsComponent implements OnInit, AfterViewInit, OnDestroy {
 

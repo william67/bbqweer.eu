@@ -1,12 +1,17 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { EnergyPricesService, PriceRow } from 'src/app/services/energy-prices.service';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { ChartComponent } from '../../ui/chart.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { DatePickerComponent } from '../../ui/date-picker.component';
 
 @Component({
     selector: 'app-energy-prices',
     templateUrl: './energy-prices.component.html',
     styleUrls: ['./energy-prices.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatProgressSpinner, ChartComponent, MatButton, MatIcon, DatePickerComponent]
 })
 export class EnergyPricesComponent implements OnInit {
 

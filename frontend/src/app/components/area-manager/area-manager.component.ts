@@ -4,6 +4,14 @@ import * as L from 'leaflet';
 import { AuthService } from 'src/app/services/auth.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
 import { Area, AreaPoint, AreaCrudService } from 'src/app/services/area.types';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { DialogComponent } from '../../ui/dialog.component';
+import { MatFormField, MatPrefix, MatInput } from '@angular/material/input';
+import { SimpleTableComponent } from '../../ui/simple-table.component';
+import { FormsModule } from '@angular/forms';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { DatePipe } from '@angular/common';
 
 // Matches backend/tasks/file-area-incidents.js's own recompute cadence — only relevant
 // when showIncidentCount is on (Filemeldingen), skipped otherwise (e.g. Bliksem).
@@ -19,7 +27,7 @@ const AREAS_LIST_REFRESH_MS = 15 * 1000;
     templateUrl: './area-manager.component.html',
     styleUrls: ['./area-manager.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatButton, MatIcon, DialogComponent, MatFormField, MatPrefix, MatInput, SimpleTableComponent, FormsModule, MatCheckbox, DatePipe]
 })
 export class AreaManagerComponent implements OnChanges, OnDestroy {
 

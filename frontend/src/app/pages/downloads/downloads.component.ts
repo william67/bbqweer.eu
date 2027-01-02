@@ -3,6 +3,14 @@ import { Subscription } from 'rxjs';
 import { AuthService } from 'src/app/services/auth.service';
 import { DownloadBucket, ServerTaskRunsService } from 'src/app/services/server-task-runs.service';
 import { formatBytes } from 'src/app/utils/format.util';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { FormsModule } from '@angular/forms';
+import { MatButtonToggleGroup, MatButtonToggle } from '@angular/material/button-toggle';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { ChartComponent } from '../../ui/chart.component';
+import { SimpleTableComponent } from '../../ui/simple-table.component';
+import { DecimalPipe, DatePipe } from '@angular/common';
 
 // Fixed order and colour per component, so a component keeps its colour in every chart and range
 const COMPONENTS: { key: string; label: string; color: string }[] = [
@@ -28,7 +36,7 @@ interface Day { key: string; date: Date; byKey: Map<string, number>; hours: Map<
     selector: 'app-downloads',
     templateUrl: './downloads.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [MatCheckbox, FormsModule, MatButtonToggleGroup, MatButtonToggle, MatButton, MatIcon, ChartComponent, SimpleTableComponent, DecimalPipe, DatePipe]
 })
 export class DownloadsComponent implements OnInit, OnDestroy {
 

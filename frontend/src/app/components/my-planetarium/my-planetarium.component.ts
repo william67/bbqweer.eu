@@ -1,4 +1,6 @@
-import { UiModule } from 'src/app/ui/ui.module';
+import { MatIcon } from '@angular/material/icon';
+import { MatButton } from '@angular/material/button';
+
 import { Component, AfterViewInit, ViewChild, ElementRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +10,8 @@ import { StarsService, Star } from 'src/app/services/stars.service';
 import { PlanetariumCalcService, PlanetInfo } from 'src/app/services/planetarium-calc.service';
 import { SatellitesService, SatellitePosition, PassInfo } from 'src/app/services/satellites.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { DialogComponent } from '../../ui/dialog.component';
+import { SelectComponent } from '../../ui/select.component';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -24,7 +28,7 @@ interface PlottedStar { star: Star; x: number; y: number; hitR: number; }
 @Component({
     selector: 'app-my-planetarium',
     standalone: true,
-    imports: [CommonModule, FormsModule, UiModule, SlicePipe],
+    imports: [CommonModule, FormsModule, DialogComponent, SelectComponent, SlicePipe, MatButton, MatIcon],
     templateUrl: './my-planetarium.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-planetarium.component.css']
