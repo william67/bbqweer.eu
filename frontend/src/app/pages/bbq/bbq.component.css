@@ -37,7 +37,6 @@ h2 { font-size: 1.4rem; margin: 2.5rem 0 1rem; }
 button:focus-visible { outline: 3px solid var(--flame); outline-offset: 2px; }
 h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.02; margin: 1.5rem 0 0.75rem; color: #fff; text-wrap: balance; }
 .reason { font-size: 1.2rem; margin: 0 0 1.5rem; }
-.message { margin: 1rem 0 0; color: var(--flame); }
 
 .score { display: flex; align-items: center; gap: 1.25rem; }
 .number { font-size: 5rem; line-height: 1; color: var(--flame); min-width: 1.4em; }

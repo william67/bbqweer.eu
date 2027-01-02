@@ -336,6 +336,7 @@
     </div>
 
     <ng-container ngProjectAs="[app-footer]">
+        <app-current-location style="margin-right:auto" (located)="useLocation($event)" />
         <button matButton="filled" type="button" class="btn-secondary" (click)="cancelLocation()"><mat-icon>close</mat-icon> Annuleren</button>
         <button matButton="filled" type="button" [disabled]="savingLocation()" (click)="saveLocation()">@if (savingLocation()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
     </ng-container>

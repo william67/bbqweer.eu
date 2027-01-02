@@ -161,10 +161,10 @@ ssh -L 3316:127.0.0.1:3306 root@65.109.129.96   # keep open while working
 On the VPS, MySQL is published as `127.0.0.1:3306` (changed 2026-10-05; was `0.0.0.0:3307`), so the tunnel's remote side is 3306. Local side is 3316 to avoid clashing with the local Docker MySQL on 3306. Portainer is VPN-only (WireGuard, `10.20.20.254:9000`). See `c:\Apps\dev-standards\infra\docker-exposure-and-vpn-admin.md`.
 
 ## Build Timestamp
-- Footer shows `bbqweer.eu v1.0009 — YYYY-MM-DD HH:MM:SS` (version/timestamp in smaller font)
+- No footer: the topbar shows the version (`v0150`) next to the logo, with the build time as tooltip
 - `environment.production.ts` contains `buildTime: 'BUILD_TIME_PLACEHOLDER'`
 - The build command above injects the real timestamp before `ng build`, then restores the placeholder
-- Footer label is `v` + commit count (`git rev-list --count HEAD`, 4 digits) from `version.json`, which the frontend deploy writes into `dist/frontend/browser/`. `AppUpdateService` polls it every 60 s and shows a red "Nieuwe versie beschikbaar" bar when the deploy timestamp changes or a lazy chunk fails to load (dev-standards `frontend/version-check.md`). No `version.json` in local dev: no label, no bar. nginx already serves it `no-cache`.
+- The version label is `v` + commit count (`git rev-list --count HEAD`, 4 digits) from `version.json`, which the frontend deploy writes into `dist/frontend/browser/`. `AppUpdateService` polls it every 60 s and shows a red "Nieuwe versie beschikbaar" bar when the deploy timestamp changes or a lazy chunk fails to load (dev-standards `frontend/version-check.md`). No `version.json` in local dev: no label, no bar. nginx already serves it `no-cache`.
 - **Never commit with a real timestamp** — always restore `BUILD_TIME_PLACEHOLDER` after building
 
 ## Config / Secrets
@@ -269,7 +269,7 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 - `onDatasetChange`/`onTimebaseChange`: never pre-clear rows or filterOptions — execute() replaces atomically
 - Chart.js: only rebuild `chartOptions` when configJson/timebase changes
 - `filteredRows` is a cached property, never a getter
-- Chart height: `calc(100vh - 360px)`
+- Chart height: `calc(100vh - 296px)`
 
 ## Report Config Workflow
 - Configs live in `database/knmi reports/` as JSON files (one per dataset)
@@ -333,7 +333,7 @@ shows the count with no drilldown).
 - **Top-center pill** (Bliksem's strike counter pill) — `left: 50%; transform: translateX(-50%)`.
 
 ## Pages / Nav
-- BBQ-weer (`/bbq`) — start page, public; BBQ score 0-10 per evening (17:00-19:00) for 7 days, via Open-Meteo. Score rules in `frontend/src/app/utils/bbq-score.ts`; place from the browser or a map pick, shared with the forecast page (`forecast_location`)
+- BBQ-weer (`/bbq`) — start page, public; BBQ score 0-10 per evening (17:00-19:00) for 7 days, via Open-Meteo. Score rules in `frontend/src/app/utils/bbq-score.ts`; place picked on the map (De Bilt until one is chosen), shared with the forecast page (`forecast_location`)
 - KNMI Data (`/knmidata`) — weather data charts + admin (Beheer menu); chart-type buttons show text labels (Tabel/Chart.js) with active state highlighted
 - Weersverwachting (`/forecast`) — own lazy page; 10-day hourly forecast via Open-Meteo (KNMI Seamless model); columns: temp, humidity, pressure, wind, rain, snow, cloud cover, radiation (GTI); location picked via Leaflet map dialog (saved in `localStorage` key `forecast_location`); Nominatim reverse geocoding resolves city name on save
 - Weerkaarten (`/weathercharts`) — public, no login; model grids (ECMWF, ICON-EU, GFS, HARMONIE) served from MongoDB by `/api/weather-maps` (rate-limited in nginx), drawn client-side (isobars, wind/temperature/rain layers, time slider, tooltip). ECMWF and GFS also as a 0.5° world grid (since 2026-12-27); ICON-EU on the new DWD layout via `weather-maps/maps/sources/dwd.py`, with a stale-source alarm (`stale_hours`). Data attribution in the Leaflet attribution control is required — keep it. Full details and memory notes: `docs/weather-charts.md`
@@ -369,6 +369,9 @@ shows the count with no drilldown).
 - 3-day forecast with day tab selector (Vandaag / Morgen / Overmorgen)
 - Location picker: `app-dialog` with draggable Leaflet map, Nominatim reverse geocoding, Save/Cancel — opened via "Locatie op kaart" button in the page header (top-right, next to city label); city label + coordinates stored in `localStorage` under key `solar_location`
 - "Verliezen" section (collapsible): 4 loss inputs only; "Standaard" button resets only those 4 values — inverters/arrays are not affected
+
+## Location of the visitor
+**Never ask the browser for the position at start-up or page load.** Only on a click: the button `<app-current-location>` ("Huidige locatie ophalen") in the four location picker dialogs; it moves the pin, the user confirms with Opslaan.
 
 ## Leaflet Map — Critical Pattern
 **Always use `@ViewChild` + `setTimeout` to initialize Leaflet — never `getElementById`.**

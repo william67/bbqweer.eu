@@ -23,6 +23,12 @@
             display: block;
         }
 
+        .topbar-version {
+            margin-left: 0.5rem;
+            font-size: 0.7rem;
+            color: var(--text-muted-color);
+        }
+
         .horizontal-logo {
             display: none;
         }

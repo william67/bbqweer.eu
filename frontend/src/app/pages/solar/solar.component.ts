@@ -14,6 +14,7 @@ import { ChartComponent } from '../../ui/chart.component';
 import { SelectComponent } from '../../ui/select.component';
 import { DatePickerComponent } from '../../ui/date-picker.component';
 import { DialogComponent } from '../../ui/dialog.component';
+import { CurrentLocationComponent } from 'src/app/components/current-location/current-location.component';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -57,7 +58,7 @@ const DEFAULT_ARRAY: PanelArray = { panels: 6, wp: 400, tilt: 35, azimuth: 0 };
     selector: 'app-solar',
     templateUrl: './solar.component.html',
     styleUrls: ['./solar.component.scss'],
-    imports: [MatButton, MatIcon, FormsModule, MatFormField, MatInput, NumberDirective, MatTooltip, MatProgressSpinner, ChartComponent, SelectComponent, DatePickerComponent, DialogComponent, DecimalPipe]
+    imports: [MatButton, MatIcon, FormsModule, MatFormField, MatInput, NumberDirective, MatTooltip, MatProgressSpinner, ChartComponent, SelectComponent, DatePickerComponent, DialogComponent, DecimalPipe, CurrentLocationComponent]
 })
 export class SolarComponent implements OnInit, OnDestroy {
     private svc = inject(SolarService);
@@ -117,6 +118,13 @@ export class SolarComponent implements OnInit, OnDestroy {
         this.pendingLat = this.cfg().lat;
         this.pendingLng = this.cfg().lon;
         this.mapDialogVisible.set(true);
+    }
+
+    useLocation(at: { lat: number; lng: number }) {
+        this.pendingLat = Math.round(at.lat * 10000) / 10000;
+        this.pendingLng = Math.round(at.lng * 10000) / 10000;
+        this.locMarker?.setLatLng([this.pendingLat, this.pendingLng]);
+        this.locMap?.setView([this.pendingLat, this.pendingLng], 11);
     }
 
     onLocationDialogShow() {

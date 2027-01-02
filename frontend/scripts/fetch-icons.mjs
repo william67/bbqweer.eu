@@ -41,6 +41,7 @@ const ICONS = [
     'manage_accounts',
     'map',
     'menu',
+    'my_location',
     'pause',
     'person',
     'play_arrow',

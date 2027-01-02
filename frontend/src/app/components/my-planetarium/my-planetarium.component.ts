@@ -1,5 +1,6 @@
 import { MatIcon } from '@angular/material/icon';
 import { MatButton } from '@angular/material/button';
+import { CurrentLocationComponent } from 'src/app/components/current-location/current-location.component';
 
 import { Component, AfterViewInit, ElementRef, OnDestroy, inject, viewChild, signal } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
@@ -28,7 +29,7 @@ interface PlottedStar { star: Star; x: number; y: number; hitR: number; }
 @Component({
     selector: 'app-my-planetarium',
     standalone: true,
-    imports: [CommonModule, FormsModule, DialogComponent, SelectComponent, SlicePipe, MatButton, MatIcon],
+    imports: [CommonModule, FormsModule, DialogComponent, SelectComponent, SlicePipe, MatButton, MatIcon, CurrentLocationComponent],
     templateUrl: './my-planetarium.component.html',
     styleUrls: ['./my-planetarium.component.css']
 })
@@ -771,6 +772,13 @@ export class MyPlanetariumComponent implements AfterViewInit, OnDestroy {
         this.localStorage.saveData(PLANETARIUM_LOCATION_KEY, JSON.stringify({ lat, lng, label }));
         this.savingLocation.set(false);
         this.mapDialogVisible.set(false);
+    }
+
+    useLocation(at: { lat: number; lng: number }) {
+        this.pendingLat = at.lat;
+        this.pendingLng = at.lng;
+        this.locMarker?.setLatLng([at.lat, at.lng]);
+        this.locMap?.setView([at.lat, at.lng], 11);
     }
 
     private initLocMap() {

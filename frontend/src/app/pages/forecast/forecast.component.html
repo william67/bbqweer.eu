@@ -39,7 +39,7 @@
         </div>
 
         <!-- Hourly table -->
-        <app-simple-table [rows]="filteredHours()" striped scrollHeight="calc(100vh - 380px)">
+        <app-simple-table [rows]="filteredHours()" striped scrollHeight="calc(100vh - 316px)">
           <ng-template #head>
             <tr>
               <th style="width:70px">Tijd</th>
@@ -112,6 +112,7 @@
   </div>
 
   <ng-container ngProjectAs="[app-footer]">
+    <app-current-location style="margin-right:auto" (located)="useLocation($event)" />
     <button matButton="filled" type="button" class="btn-secondary" (click)="cancelMap()"><mat-icon>close</mat-icon> Annuleren</button>
     <button matButton="filled" type="button" [disabled]="savingLocation()" (click)="saveLocation()">@if (savingLocation()) {<mat-icon class="spin">progress_activity</mat-icon>} @else {<mat-icon>check</mat-icon>} Opslaan</button>
   </ng-container>

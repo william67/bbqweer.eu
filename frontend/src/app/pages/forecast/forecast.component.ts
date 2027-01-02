@@ -12,6 +12,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DialogComponent } from '../../ui/dialog.component';
 import { MyWeatherChartComponent } from '../../components/my-weather-chart/my-weather-chart.component';
 import { DecimalPipe } from '@angular/common';
+import { CurrentLocationComponent } from 'src/app/components/current-location/current-location.component';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -76,7 +77,7 @@ const FORECAST_CHARTS: Record<string, { label: string; unit: string; bar?: boole
     selector: 'app-forecast',
     templateUrl: './forecast.component.html',
     styleUrls: ['./forecast.component.css'],
-    imports: [MatButton, MatIcon, SimpleTableComponent, MatTooltip, DialogComponent, MyWeatherChartComponent, DecimalPipe]
+    imports: [MatButton, MatIcon, SimpleTableComponent, MatTooltip, DialogComponent, MyWeatherChartComponent, DecimalPipe, CurrentLocationComponent]
 })
 export class ForecastComponent implements OnInit, OnDestroy {
     private svc = inject(ForecastService);
@@ -153,6 +154,14 @@ export class ForecastComponent implements OnInit, OnDestroy {
 
     onMapDialogHide() {
         this.destroyMap();
+    }
+
+    useLocation(at: { lat: number; lng: number }) {
+        const lat = Math.round(at.lat * 1000) / 1000;
+        const lon = Math.round(at.lng * 1000) / 1000;
+        this.pendingLocation.update(loc => ({ ...loc, lat, lon }));
+        this.marker?.setLatLng([lat, lon]);
+        this.map?.setView([lat, lon], 11);
     }
 
     saveLocation() {

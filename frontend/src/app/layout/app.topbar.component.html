@@ -3,6 +3,9 @@
         <a class="topbar-logo" [routerLink]="['/']">
             <img src="assets/logo.png" alt="bbqweer.eu" class="topbar-logo-img" />
         </a>
+        @if (updateService.buildLabel()) {
+            <span class="topbar-version" [matTooltip]="'Build ' + buildTime" matTooltipPosition="below">{{ updateService.buildLabel() }}</span>
+        }
     </div>
     <div class="topbar-nav" [class.open]="menuOpen()" (click)="menuOpen.set(false)">
         <a class="topbar-nav-link" [routerLink]="['/bbq']" routerLinkActive="active">

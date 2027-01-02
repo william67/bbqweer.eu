@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { DialogComponent } from '../../ui/dialog.component';
 import { MatButton } from '@angular/material/button';
 import { DecimalPipe } from '@angular/common';
+import { CurrentLocationComponent } from 'src/app/components/current-location/current-location.component';
 
 delete (L.Icon.Default.prototype as any)._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -37,7 +38,7 @@ const DAYS = 7;
     selector: 'app-bbq',
     templateUrl: './bbq.component.html',
     styleUrls: ['./bbq.component.css'],
-    imports: [MatIcon, RouterLink, DialogComponent, MatButton, DecimalPipe]
+    imports: [MatIcon, RouterLink, DialogComponent, MatButton, DecimalPipe, CurrentLocationComponent]
 })
 export class BbqComponent implements OnInit, OnDestroy {
     private svc = inject(ForecastService);
@@ -50,14 +51,13 @@ export class BbqComponent implements OnInit, OnDestroy {
     // the first evening, until another one is chosen; back to the first with a new forecast
     readonly selected = linkedSignal<Evening | null>(() => this.evenings()[0] ?? null);
     readonly loading = signal(false);
-    readonly locating = signal(false);
-    readonly message = signal<string | null>(null);
     readonly briquettes = Array.from({ length: 10 }, (_, i) => i);
     readonly beaufort = beaufort;
 
     readonly mapDialogVisible = signal(false);
     private readonly pending = signal<Location>(DEFAULT_LOCATION);
     private map: L.Map | null = null;
+    private marker: L.Marker | null = null;
     readonly mapEl = viewChild.required<ElementRef>('mapEl');
     private sub?: Subscription;
 
@@ -66,30 +66,11 @@ export class BbqComponent implements OnInit, OnDestroy {
         try { stored = JSON.parse(this.storage.getData(LOCATION_KEY) || 'null'); } catch {}
         if (stored) this.location.set(stored);
         this.load();
-        if (!stored) this.useMyLocation();
     }
 
     ngOnDestroy() {
         this.sub?.unsubscribe();
         this.destroyMap();
-    }
-
-    useMyLocation() {
-        if (!navigator.geolocation) { this.message.set('Je browser kan je plaats niet bepalen. Kies hem op de kaart.'); return; }
-        this.locating.set(true);
-        this.message.set(null);
-        navigator.geolocation.getCurrentPosition(
-            pos => {
-                const lat = Math.round(pos.coords.latitude * 100) / 100;
-                const lon = Math.round(pos.coords.longitude * 100) / 100;
-                this.saveLocation(lat, lon);
-            },
-            () => {
-                this.locating.set(false);
-                this.message.set(`Je plaats is niet gedeeld, dit is ${this.location().label}. Kies je eigen plaats op de kaart.`);
-            },
-            { timeout: 10000, maximumAge: 600000 }
-        );
     }
 
     openMap() {
@@ -102,11 +83,19 @@ export class BbqComponent implements OnInit, OnDestroy {
     destroyMap() {
         this.map?.remove();
         this.map = null;
+        this.marker = null;
+    }
+
+    useLocation(at: { lat: number; lng: number }) {
+        const lat = Math.round(at.lat * 1000) / 1000;
+        const lon = Math.round(at.lng * 1000) / 1000;
+        this.pending.update(loc => ({ ...loc, lat, lon }));
+        this.marker?.setLatLng([lat, lon]);
+        this.map?.setView([lat, lon], 11);
     }
 
     confirmMap() {
         this.mapDialogVisible.set(false);
-        this.message.set(null);
         this.saveLocation(this.pending().lat, this.pending().lon);
     }
 
@@ -115,7 +104,7 @@ export class BbqComponent implements OnInit, OnDestroy {
         const at: L.LatLngTuple = [this.pending().lat, this.pending().lon];
         this.map = L.map(this.mapEl().nativeElement, { center: at, zoom: 8 });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(this.map);
-        const marker = L.marker(at, { draggable: true }).addTo(this.map);
+        const marker = this.marker = L.marker(at, { draggable: true }).addTo(this.map);
         const pick = (p: L.LatLng) => {
             marker.setLatLng(p);
             this.pending.update(loc => ({ ...loc, lat: Math.round(p.lat * 1000) / 1000, lon: Math.round(p.lng * 1000) / 1000 }));
@@ -127,7 +116,6 @@ export class BbqComponent implements OnInit, OnDestroy {
     // Looks up the place name, remembers the location and reloads
     private saveLocation(lat: number, lon: number) {
         const done = (label: string) => {
-            this.locating.set(false);
             this.location.set({ label, lat, lon });
             this.storage.saveData(LOCATION_KEY, JSON.stringify(this.location()));
             this.load();
