@@ -11,7 +11,7 @@ import { AppTopbarComponent } from './app.topbar.component';
 import { AppFooterComponent } from './app.footer.component';
 import { AppLoginComponent } from '../components/login/app.login.component';
 import { ServerTasksComponent } from '../components/server-tasks/server-tasks.component';
-import { TableModule } from 'primeng/table';
+import { SimpleTableComponent } from 'src/app/ui/simple-table.component';
 
 @NgModule({
     declarations: [
@@ -29,7 +29,7 @@ import { TableModule } from 'primeng/table';
         HttpClientModule,
         RouterModule,
         UiModule,
-        TableModule,
+        SimpleTableComponent,
     ],
     exports: [
         AppLayoutComponent

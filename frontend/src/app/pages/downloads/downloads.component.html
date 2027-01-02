@@ -63,8 +63,8 @@
     <div class="col-12 xl:col-8">
       <div class="card mb-0 h-full">
         <h5 class="mb-3">Per onderdeel · laatste {{ range }} dagen</h5>
-        <p-table [value]="shares" styleClass="p-datatable-sm">
-          <ng-template pTemplate="header">
+        <app-simple-table [rows]="shares" empty="Nog geen downloads in de runlog.">
+          <ng-template #head>
             <tr>
               <th>Onderdeel</th>
               <th class="text-right">Totaal</th>
@@ -72,7 +72,7 @@
               <th style="width: 40%">Aandeel</th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-s>
+          <ng-template #row let-s>
             <tr>
               <td>
                 <span class="inline-block border-round mr-2" style="width: .75rem; height: .75rem" [style.background]="s.color"></span>{{ s.label }}
@@ -89,10 +89,7 @@
               </td>
             </tr>
           </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr><td colspan="4" class="text-center text-color-secondary">Nog geen downloads in de runlog.</td></tr>
-          </ng-template>
-        </p-table>
+        </app-simple-table>
       </div>
     </div>
 

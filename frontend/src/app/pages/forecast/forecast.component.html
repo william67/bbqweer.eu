@@ -39,9 +39,8 @@
         </div>
 
         <!-- Hourly table -->
-        <p-table [value]="filteredHours" [scrollable]="true" scrollHeight="calc(100vh - 380px)"
-          styleClass="p-datatable-sm p-datatable-striped">
-          <ng-template pTemplate="header">
+        <app-simple-table [rows]="filteredHours" striped scrollHeight="calc(100vh - 380px)">
+          <ng-template #head>
             <tr>
               <th style="width:70px">Tijd</th>
               <th style="width:60px">Weer</th>
@@ -58,7 +57,7 @@
               <th style="width:90px" class="chart-click" matTooltip="Klik voor een grafiek" matTooltipPosition="above" (click)="openChart('radiation')">Straling (W/m²)</th>
             </tr>
           </ng-template>
-          <ng-template pTemplate="body" let-row>
+          <ng-template #row let-row>
             <tr>
               <td>{{ row.timeLabel }}</td>
               <td>
@@ -87,7 +86,7 @@
               </td>
             </tr>
           </ng-template>
-        </p-table>
+        </app-simple-table>
 
         <!-- Source -->
         <div style="border-top:1px solid var(--surface-border);margin-top:1rem;padding-top:0.5rem;font-size:0.72rem;color:var(--text-color-secondary)">

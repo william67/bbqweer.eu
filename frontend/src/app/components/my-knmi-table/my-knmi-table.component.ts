@@ -3,23 +3,14 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { TableModule } from 'primeng/table';
+import { TableColumn, TableComponent } from 'src/app/ui/table.component';
 import { environment } from 'src/environments/environment';
 import { AuthService } from 'src/app/services/auth.service';
-
-interface Column {
-    field:      string;
-    header:     string;
-    sort?:      string;
-    format?:    string;
-    decimals?:  number;
-    flexWidth?: string;
-}
 
 @Component({
     selector: 'app-my-knmi-table',
     standalone: true,
-    imports: [CommonModule, FormsModule, TableModule, UiModule],
+    imports: [CommonModule, FormsModule, TableComponent, UiModule],
     templateUrl: './my-knmi-table.component.html',
     styleUrls: ['./my-knmi-table.component.scss']
 })
@@ -27,7 +18,7 @@ export class MyKnmiTableComponent implements OnChanges {
     @Input() tableData: any[] | undefined;
     @Input() tableFieldsToSkip: string[] | undefined;
 
-    cols: Column[] = [];
+    cols: TableColumn[] = [];
     private columnMapping: any[] = [];
     private mappingLoaded = false;
 
@@ -89,17 +80,17 @@ export class MyKnmiTableComponent implements OnChanges {
                 : mapping ? mapping.header : key;
 
             return {
-                field:     key,
+                field:    key,
                 header,
-                sort:      mapping?.sort_field || key,
-                decimals:  mapping?.decimals   ?? undefined,
-                format:    mapping?.format     || undefined,
-                flexWidth: mapping?.flex_width || '5',
+                sort:     mapping?.sort_field || key,
+                decimals: mapping?.decimals ?? undefined,
+                type:     this.getColType(key, mapping?.format || undefined, mapping?.decimals ?? undefined),
+                width:    parseFloat(mapping?.flex_width) || 5,
             };
         });
     }
 
-    openEditMapping(col: Column) {
+    openEditMapping(col: TableColumn) {
         if (!this.auth.isLoggedIn) return;
         const mapping = this.columnMapping.find(m => m.field === col.field);
         this.editIsNew     = !mapping;
@@ -143,19 +134,11 @@ export class MyKnmiTableComponent implements OnChanges {
         });
     }
 
-    getColType(field: string, format: string | undefined, decimals: number | undefined): string {
+    private getColType(field: string, format: string | undefined, decimals: number | undefined): TableColumn['type'] {
         if (format === 'date')      return 'date';
         if (format === 'timestamp') return 'timestamp';
         if (format === 'number' || decimals !== undefined) return 'number';
         if (field === 'datum')      return 'date';   // legacy fallback
-        return 'default';
-    }
-
-    isNumber(value: any): boolean {
-        return typeof value === 'number';
-    }
-
-    trackById(index: number, row: any) {
-        return row.id ?? index;
+        return 'text';
     }
 }

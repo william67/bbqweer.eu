@@ -1,0 +1,31 @@
+@if (columns().length) {
+  <div class="scroll">
+    <table mat-table matSort matSortDisableClear (matSortChange)="onSort($event)" [dataSource]="visible()" class="app-grid gridlines striped">
+      @for (c of columns(); track c.field) {
+        <ng-container [matColumnDef]="c.field">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header [style.width.%]="share(c)" [class.sorted]="sorting().active === c.field">
+            {{ c.header }}
+            <i class="pi sort" [class]="sortIcon(c)"></i>
+            @if (editable()) {
+              <i class="pi pi-pencil edit" title="Edit column mapping" (click)="$event.stopPropagation(); edit.emit(c)"></i>
+            }
+          </th>
+          <td mat-cell *matCellDef="let r">
+            @switch (c.type) {
+              @case ('date') { {{ r[c.field] | date: 'dd-MM-yyyy' }} }
+              @case ('timestamp') { {{ r[c.field] | date: 'dd-MM-yyyy' }}&nbsp;&nbsp;&nbsp;{{ r[c.field] | date: 'HH:mm:ss' }} }
+              @case ('number') { {{ r[c.field] | number: digits(c) }} }
+              @default { {{ r[c.field] }} }
+            }
+          </td>
+        </ng-container>
+      }
+      <tr mat-header-row *matHeaderRowDef="names()"></tr>
+      <tr mat-row *matRowDef="let r; columns: names()"></tr>
+    </table>
+  </div>
+  @if (pageSizes().length) {
+    <app-paginator [length]="rows()?.length ?? 0" [page]="page()" [pageSize]="pageSize()" [pageSizes]="pageSizes()"
+                   (pageChange)="page.set($event)" (sizeChange)="onSize($event)"></app-paginator>
+  }
+}

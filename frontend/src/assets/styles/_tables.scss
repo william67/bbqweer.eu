@@ -1,0 +1,47 @@
+// The one look of all tables: app-table and app-simple-table.
+// Global, because the cells of app-simple-table come from the template of the page.
+
+.app-grid {
+    width: 100%;
+    border-collapse: separate;      // sticky headers keep their lines
+    border-spacing: 0;
+    background: var(--p-surface-0);
+    color: var(--p-surface-700);
+    text-align: left;
+    font-size: 1rem;
+    line-height: 1.35;
+
+    th, td {
+        border-bottom: 1px solid var(--p-content-border-color);
+        text-align: left;
+    }
+
+    // selectors with thead / tbody: stronger than Material's own cell rules
+    thead > tr > th {
+        padding: 0.5rem;
+        background: #f8f9fa;
+        color: var(--p-surface-700);
+        font-weight: 600;
+    }
+
+    tbody > tr > td { padding: 0.3rem 0.5rem; }
+
+    thead > tr > th.text-right, tbody > tr > td.text-right { text-align: right; }
+    thead > tr > th.text-center, tbody > tr > td.text-center { text-align: center; }
+
+    &.gridlines {
+        th, td { border-right: 1px solid var(--p-content-border-color); }
+        tr > :first-child { border-left: 1px solid var(--p-content-border-color); }
+        thead tr:first-child > th { border-top: 1px solid var(--p-content-border-color); }
+    }
+
+    &.striped tbody > tr:nth-child(even) > td { background: #f8f9fa; }
+    &.hover tbody > tr:hover > td { background: var(--p-surface-100); }
+}
+
+.app-grid-empty {
+    padding: 0.5rem;
+    text-align: center;
+    color: var(--p-surface-500);
+    border-bottom: 1px solid var(--p-content-border-color);
+}

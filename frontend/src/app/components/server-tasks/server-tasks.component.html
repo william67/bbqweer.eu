@@ -4,8 +4,8 @@
             <button matButton type="button" class="btn-secondary" (click)="sendTestMessage()"><i class="pi pi-send"></i> Test bericht</button>
         </div>
 
-    <p-table [value]="tasks" styleClass="p-datatable-sm p-datatable-gridlines">
-        <ng-template pTemplate="header">
+    <app-simple-table [rows]="tasks" gridlines empty="Geen taken gevonden">
+        <ng-template #head>
             <tr>
                 <th style="width:160px">Taak</th>
                 <th style="width:100px">Status</th>
@@ -20,7 +20,7 @@
                 <th style="width:60px">Historie</th>
             </tr>
         </ng-template>
-        <ng-template pTemplate="body" let-t>
+        <ng-template #row let-t>
             <tr>
                 <td><strong>{{ t.taskCode }}</strong></td>
                 <td>
@@ -56,10 +56,7 @@
                 </td>
             </tr>
         </ng-template>
-        <ng-template pTemplate="emptymessage">
-            <tr><td colspan="11" class="text-center text-color-secondary p-3">Geen taken gevonden</td></tr>
-        </ng-template>
-    </p-table>
+    </app-simple-table>
 
     <ng-container ngProjectAs="[app-footer]">
         <small class="text-color-secondary">Ververst elke 2 seconden</small>
@@ -93,8 +90,8 @@
             · duur gemiddeld <b>{{ formatDuration(runsData.totals.avgDurationSec) }}</b>, langste <b>{{ formatDuration(runsData.totals.maxDurationSec) }}</b>
             @if (runsData.truncated) { <span class="text-color-secondary"> (de nieuwste {{ runsData.runs.length }} staan in de lijst)</span> }
         </div>
-        <p-table [value]="runsData.runs" [scrollable]="true" scrollHeight="26rem" styleClass="p-datatable-sm p-datatable-gridlines">
-            <ng-template pTemplate="header">
+        <app-simple-table [rows]="runsData.runs" gridlines scrollHeight="26rem" empty="Geen runs in deze periode">
+            <ng-template #head>
                 <tr>
                     <th style="width:10rem">Gestart</th>
                     <th style="width:10rem">Klaar</th>
@@ -105,7 +102,7 @@
                     <th style="min-width:22rem">Bericht</th>
                 </tr>
             </ng-template>
-            <ng-template pTemplate="body" let-r>
+            <ng-template #row let-r>
                 <tr>
                     <td class="text-sm white-space-nowrap">{{ r.startedAt | date:'dd-MM-yy HH:mm:ss' }}</td>
                     <td class="text-sm white-space-nowrap">{{ r.finishedAt ? (r.finishedAt | date:'dd-MM-yy HH:mm:ss') : '—' }}</td>
@@ -125,10 +122,7 @@
                     </td>
                 </tr>
             </ng-template>
-            <ng-template pTemplate="emptymessage">
-                <tr><td colspan="7" class="text-center text-color-secondary p-3">Geen runs in deze periode</td></tr>
-            </ng-template>
-        </p-table>
+        </app-simple-table>
     } @else if (!runsError) {
         <div class="p-4 text-center text-color-secondary">Laden...</div>
     }

@@ -1,0 +1,73 @@
+:host { display: block; min-width: 0; }
+
+.scroll { overflow-x: auto; }
+
+// fixed layout: the columns keep their share, long text is cut off
+table.app-grid {
+    table-layout: fixed;
+
+    th, td {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-family: inherit;
+        font-size: 1rem;
+        line-height: 1.35;
+        letter-spacing: normal;
+        height: auto;
+    }
+
+    // not Material's own row heights
+    tr.mat-mdc-header-row, tr.mat-mdc-row { height: auto; }
+
+    th {
+        position: relative;
+        cursor: pointer;
+
+        // a ring for the keyboard only, no line under the header after a click
+        &:has(:focus-visible) { outline: 2px solid var(--p-primary-500); outline-offset: -2px; }
+    }
+
+    // grey header: Material's own rule (background: inherit) is stronger than the one in _tables.scss
+    th.mat-mdc-header-cell { background: #f8f9fa; }
+
+    // thead is made by Material itself: a selector through it would not match here
+    th.mat-mdc-header-cell.sorted { background: var(--p-primary-50); color: var(--p-primary-700); }
+
+    // Material takes the line under the last row away
+    tr.mat-mdc-row > td { border-bottom: 1px solid var(--p-content-border-color); }
+}
+
+// own sort icons, always visible; Material's arrow and underline are off
+th ::ng-deep .mat-sort-header-arrow { display: none; }
+th ::ng-deep .mat-sort-header-container { border-bottom: 0 !important; }
+
+.sort {
+    margin-left: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--p-surface-500);
+}
+th.sorted .sort { color: var(--p-primary-700); }
+
+.edit {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    font-size: 0.6rem;
+    opacity: 0.4;
+    cursor: pointer;
+}
+
+// phones: equal fixed columns and a horizontal scroll; the shares are overruled
+@media (max-width: 768px) {
+    table.app-grid {
+        table-layout: auto;
+        width: max-content;
+
+        th, td {
+            width: 13rem !important;
+            min-width: 13rem;
+            max-width: 13rem;
+        }
+    }
+}

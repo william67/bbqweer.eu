@@ -36,5 +36,5 @@
 @media (max-width: 768px) {
     .day-card { min-width: 92px; flex-shrink: 0; }
     :host ::ng-deep .flex.mb-4.flex-wrap { flex-wrap: nowrap !important; overflow-x: auto; }
-    :host ::ng-deep .p-datatable-table { min-width: 960px; }
+    :host ::ng-deep app-simple-table table { min-width: 960px; }
 }

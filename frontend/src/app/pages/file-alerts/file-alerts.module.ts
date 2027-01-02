@@ -1,10 +1,10 @@
 import { UiModule } from 'src/app/ui/ui.module';
 import { NgModule } from '@angular/core';
+import { SimpleTableComponent } from 'src/app/ui/simple-table.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FileAlertsRoutingModule } from './file-alerts-routing.module';
 import { FileAlertsComponent } from './file-alerts.component';
-import { TableModule } from 'primeng/table';
 import { AreaManagerModule } from 'src/app/components/area-manager/area-manager.module';
 
 @NgModule({
@@ -14,7 +14,7 @@ import { AreaManagerModule } from 'src/app/components/area-manager/area-manager.
         FormsModule,
         FileAlertsRoutingModule,
         UiModule,
-        TableModule,
+        SimpleTableComponent,
         AreaManagerModule,
     ]
 })

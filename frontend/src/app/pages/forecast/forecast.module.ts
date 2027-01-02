@@ -1,9 +1,9 @@
 import { UiModule } from 'src/app/ui/ui.module';
 import { NgModule } from '@angular/core';
+import { SimpleTableComponent } from 'src/app/ui/simple-table.component';
 import { CommonModule } from '@angular/common';
 import { ForecastRoutingModule } from './forecast-routing.module';
 import { ForecastComponent } from './forecast.component';
-import { TableModule } from 'primeng/table';
 import { MyWeatherChartComponent } from 'src/app/components/my-weather-chart/my-weather-chart.component';
 
 @NgModule({
@@ -11,7 +11,7 @@ import { MyWeatherChartComponent } from 'src/app/components/my-weather-chart/my-
         CommonModule,
         ForecastRoutingModule,
         UiModule,
-        TableModule,
+        SimpleTableComponent,
         MyWeatherChartComponent,
     ],
     declarations: [ForecastComponent]

@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
-import { Table } from 'primeng/table';
 import { AuthService } from 'src/app/services/auth.service';
 import { MessageServiceWrapper } from 'src/app/services/message.service';
 import { Area, AreaPoint, AreaCrudService } from 'src/app/services/area.types';
@@ -37,6 +36,7 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
 
     allAreas: Area[] = [];
     areasListDialogVisible = false;
+    private areaFilter = '';
     loadingAreas = false;
     private areasListRefreshTimer: any;
     private areaClickMenuRefreshTimer: any;
@@ -462,8 +462,14 @@ export class AreaManagerComponent implements OnChanges, OnDestroy {
         }
     }
 
-    onGlobalFilter(table: Table, event: Event) {
-        table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
+    onGlobalFilter(event: Event) {
+        this.areaFilter = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    }
+
+    // The areas of which the name or the description contains the search text
+    get filteredAreas() {
+        const text = this.areaFilter;
+        return text ? this.allAreas.filter(a => `${a.name} ${a.description ?? ''}`.toLowerCase().includes(text)) : this.allAreas;
     }
 
     ngOnDestroy(): void {

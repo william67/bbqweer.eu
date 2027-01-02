@@ -47,6 +47,12 @@ html {
     --mat-button-outlined-label-text-size: 1rem;
     --mat-button-protected-label-text-size: 1rem;
 
+    // narrow sides, as the buttons were
+    --mat-button-filled-horizontal-padding: 0.75rem;
+    --mat-button-text-horizontal-padding: 0.75rem;
+    --mat-button-outlined-horizontal-padding: 0.75rem;
+    --mat-button-protected-horizontal-padding: 0.75rem;
+
     // disabled keeps its own colour, faded
     --mat-button-text-disabled-label-text-color: color-mix(in srgb, var(--btn-color), transparent 55%);
     --mat-button-outlined-disabled-label-text-color: color-mix(in srgb, var(--btn-color), transparent 55%);
@@ -71,6 +77,9 @@ html {
     &.btn-help    { --btn-color: #a855f7; }
 
     &.btn-sm {
+        --mat-button-filled-horizontal-padding: 0.625rem;
+        --mat-button-text-horizontal-padding: 0.625rem;
+        --mat-button-outlined-horizontal-padding: 0.625rem;
         --mat-button-filled-container-height: 30px;
         --mat-button-text-container-height: 30px;
         --mat-button-outlined-container-height: 30px;
