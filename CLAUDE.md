@@ -269,7 +269,7 @@ unset BBQ_USER_EMAIL BBQ_USER_PASSWORD
 - `onDatasetChange`/`onTimebaseChange`: never pre-clear rows or filterOptions — execute() replaces atomically
 - Chart.js: only rebuild `chartOptions` when configJson/timebase changes
 - `filteredRows` is a cached property, never a getter
-- Chart height: `calc(100vh - 296px)`
+- Chart height: no fixed number; in the chart view the page fills `.layout-content` (host class `fill-height`) and the chart takes what is left, at least 400px
 
 ## Report Config Workflow
 - Configs live in `database/knmi reports/` as JSON files (one per dataset)

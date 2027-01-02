@@ -37,6 +37,7 @@ const FILTER_TYPES = [
     selector: 'app-knmidata',
     templateUrl: './knmidata.component.html',
     styleUrls: ['./knmidata.component.css'],
+    host: { '[class.fill-height]': "outputMode() === 'chartjs'" },
     imports: [MatButton, MatIcon, SelectComponent, FormsModule, MatMenuTrigger, MatMenu, MatDivider, MatMenuItem, MyKnmiTableComponent, MyKnmiChartjsComponent, DialogComponent, MatFormField, MatInput, MatCheckbox, MatTooltip]
 })
 export class KnmiDataComponent implements OnInit, OnDestroy {

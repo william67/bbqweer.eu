@@ -1,9 +1,14 @@
+:host { display: flex; flex-direction: column; }
+:host([hidden]) { display: none; }
+
+/* grows to the height the page has left; the chart lies on top of it, so its size never pushes the page */
 .chart-wrapper {
+    position: relative;
     width: 100%;
-    height: calc(100vh - 296px);
-    min-height: 400px;
+    flex: 1 0 400px;
 }
+.chart-wrapper app-chart { position: absolute; inset: 0; }
 
 @media (max-width: 768px) {
-    .chart-wrapper { height: 65dvh; min-height: 320px; }
+    .chart-wrapper { flex: none; height: 65dvh; min-height: 320px; }
 }
